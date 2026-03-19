@@ -566,8 +566,6 @@ class DocutilsRenderer(RendererProtocol):
             ("class", "id", "language"),
             aliases={"lexer": "language", "l": "language"},
         )
-        if "language" in node and "code" not in node["classes"]:
-            node["classes"].append("code")
         self.current_node.append(node)
 
     @staticmethod
