@@ -36,9 +36,10 @@ class Attribute(dict):
         return self.get(key, "")
 
     @property
+    @property
     def classes(self) -> list[str]:
         """Return 'class' attribute as list."""
-        return self["class"].split()
+        return self['class'].split()
 
     def __str__(self) -> str:
         """Return a htmlized representation for attributes."""
