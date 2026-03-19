@@ -154,53 +154,6 @@ class ResolveAnchorIds(Transform):
         # gather explicit references
         # this follows the same logic as Sphinx's StandardDomain.process_doc
         explicit: dict[str, tuple[str, None | str]] = {}
-        for name, is_explicit in self.document.nametypes.items():
-            if not is_explicit:
-                continue
-            labelid = self.document.nameids[name]
-            if labelid is None:
-                continue
-            if labelid is None:
-                continue
-            node = self.document.ids[labelid]
-            if isinstance(node, nodes.target) and "refid" in node:
-                # indirect hyperlink targets
-                node = self.document.ids.get(node["refid"])
-                labelid = node["names"][0]
-            if (
-                node.tagname == "footnote"
-                or "refuri" in node
-                or node.tagname.startswith("desc_")
-            ):
-                # ignore footnote labels, labels automatically generated from a
-                # link and object descriptions
-                continue
-
-            implicit_title = None
-            if node.tagname == "rubric":
-                implicit_title = clean_astext(node)
-            if implicit_title is None:
-                # handle sections and and other captioned elements
-                for subnode in node:
-                    if isinstance(subnode, nodes.caption | nodes.title):
-                        implicit_title = clean_astext(subnode)
-                        break
-            if implicit_title is None:
-                # handle definition lists and field lists
-                if (
-                    isinstance(node, nodes.definition_list | nodes.field_list)
-                    and node.children
-                ):
-                    node = node[0]
-                if (
-                    isinstance(node, nodes.field | nodes.definition_list_item)
-                    and node.children
-                ):
-                    node = node[0]
-                if isinstance(node, nodes.term | nodes.field_name):
-                    implicit_title = clean_astext(node)
-
-            explicit[name] = (labelid, implicit_title)
 
         for refnode in findall(self.document)(nodes.reference):
             if not refnode.get("id_link"):
