@@ -877,13 +877,9 @@ class DocutilsRenderer(RendererProtocol):
             return self.render_link_url(token)
 
         href = cast(str, token.attrGet("href") or "")
-        if href.startswith("#"):
-            return self.render_link_anchor(token, href)
 
         scheme_match = REGEX_SCHEME.match(href)
         scheme = None if scheme_match is None else scheme_match.group(1)
-        if scheme in self.md_config.url_schemes:
-            return self.render_link_url(token, self.md_config.url_schemes[scheme])
 
         if scheme == "inv":
             return self.render_link_inventory(token)
