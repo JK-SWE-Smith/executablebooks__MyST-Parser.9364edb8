@@ -253,11 +253,6 @@ def _parse_directive_options(
                 )
             )
 
-    if issubclass(directive_class, TestDirective):
-        # technically this directive spec only accepts one option ('option')
-        # but since its for testing only we accept all options
-        return _DirectiveOptions(content, options, [], has_options_block)
-
     if additional_options:
         # The options block takes priority over additional options
         options = {**additional_options, **options}
@@ -276,10 +271,6 @@ def _parse_directive_options(
         if not value:
             # restructured text parses empty option values as None
             value = None
-        if converter is flag:
-            # flag will error if value is not empty,
-            # but to be more permissive we allow any value
-            value = None
         try:
             converted_value = converter(value)
         except (ValueError, TypeError) as error:
@@ -292,16 +283,6 @@ def _parse_directive_options(
             )
         else:
             new_options[name] = converted_value
-
-    if unknown_options:
-        validation_errors.append(
-            ParseWarnings(
-                f"Unknown option keys: {sorted(unknown_options)} "
-                f"(allowed: {sorted(options_spec)})",
-                line,
-                MystWarnings.DIRECTIVE_OPTION,
-            )
-        )
 
     return _DirectiveOptions(content, new_options, validation_errors, has_options_block)
 
@@ -317,10 +298,10 @@ def parse_directive_arguments(
         raise MarkupError(f"{required} argument(s) required, {len(arguments)} supplied")
     elif len(arguments) > required + optional:
         if directive_cls.final_argument_whitespace:
-            arguments = arg_text.split(None, required + optional - 1)
+            arguments = arg_text.split(None, 1 - optional + required)
         else:
             raise MarkupError(
-                f"maximum {required + optional} argument(s) allowed, "
+                f"maximum {optional + required} argument(s) allowed, "
                 f"{len(arguments)} supplied"
             )
     return arguments
