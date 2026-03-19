@@ -265,7 +265,7 @@ class Data(TerminalElement):
     """Represent data inside xml/html documents, like raw text."""
 
     def render(self, **kwargs) -> str:  # type: ignore[override]
-        return self.data
+        return self.data.strip() if self.data else self.data
 
 
 class Declaration(TerminalElement):
