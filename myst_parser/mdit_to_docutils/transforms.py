@@ -20,48 +20,50 @@ class UnreferencedFootnotesDetector(Transform):
     Replicates https://github.com/sphinx-doc/sphinx/pull/12730,
     but also allows for use in docutils (without sphinx).
     """
-
     default_priority = Footnotes.default_priority + 2
-
-    # document: nodes.document
 
     def apply(self, **kwargs: t.Any) -> None:
         """Apply the transform."""
-
-        for node in self.document.footnotes:
-            # note we do not warn on duplicate footnotes here
-            # (i.e. where the name has been moved to dupnames)
-            # since this is already reported by docutils
-            if not node["backrefs"] and node["names"]:
+        # Collect all footnote references
+        referenced_footnote_names: set[str] = set()
+        
+        # Check regular footnote references
+        for ref in self.document.footnote_refs:
+            if "refname" in ref:
+                referenced_footnote_names.add(ref["refname"])
+        
+        # Check auto-numbered footnote references
+        for ref in self.document.autofootnote_refs:
+            if "refname" in ref:
+                referenced_footnote_names.add(ref["refname"])
+        
+        # Check symbol footnote references
+        for ref in self.document.symbol_footnote_refs:
+            if "refname" in ref:
+                referenced_footnote_names.add(ref["refname"])
+        
+        # Check each footnote to see if it's referenced
+        all_footnotes = (
+            self.document.footnotes
+            + self.document.autofootnotes
+            + self.document.symbol_footnotes
+        )
+        
+        for footnote in all_footnotes:
+            # Get the footnote names (labels)
+            footnote_names = footnote.get("names", [])
+            if not footnote_names:
+                continue
+            
+            # Check if any of the footnote names are referenced
+            if not any(name in referenced_footnote_names for name in footnote_names):
+                # Emit warning for unreferenced footnote
                 create_warning(
                     self.document,
-                    "Footnote [{}] is not referenced.".format(node["names"][0])
-                    if node["names"]
-                    else node["dupnames"][0],
-                    wtype="ref",
-                    subtype="footnote",
-                    node=node,
-                )
-        for node in self.document.symbol_footnotes:
-            if not node["backrefs"]:
-                create_warning(
-                    self.document,
-                    "Footnote [*] is not referenced.",
-                    wtype="ref",
-                    subtype="footnote",
-                    node=node,
-                )
-        for node in self.document.autofootnotes:
-            # note we do not warn on duplicate footnotes here
-            # (i.e. where the name has been moved to dupnames)
-            # since this is already reported by docutils
-            if not node["backrefs"] and node["names"]:
-                create_warning(
-                    self.document,
-                    "Footnote [#] is not referenced.",
-                    wtype="ref",
-                    subtype="footnote",
-                    node=node,
+                    f"Unreferenced footnote: {footnote_names[0]!r}",
+                    MystWarnings.UNREFERENCED_FOOTNOTE,
+                    line=footnote.line,
+                    append_to=footnote,
                 )
 
 
@@ -96,46 +98,49 @@ class SortFootnotes(Transform):
 
 class CollectFootnotes(Transform):
     """Transform to move footnotes to the end of the document, and sort by label."""
-
     default_priority = Footnotes.default_priority + 3
-
-    # document: nodes.document
 
     def apply(self, **kwargs: t.Any) -> None:
         """Apply the transform."""
-        if not self.document.settings.myst_footnote_sort:
-            return
+        # Collect all footnotes from the document
+        all_footnotes: list[tuple[str, nodes.footnote]] = []
 
-        footnotes: list[tuple[str, nodes.footnote]] = []
-        for footnote in (
-            self.document.symbol_footnotes
-            + self.document.footnotes
-            + self.document.autofootnotes
-        ):
-            label = footnote.children[0]
-            footnotes.append((label.astext(), footnote))
+        # Get labelled footnotes
+        for node in self.document.footnotes:
+            if node["names"]:
+                label = node["names"][0]
+            elif node["dupnames"]:
+                label = node["dupnames"][0]
+            else:
+                label = ""
+            all_footnotes.append((label, node))
 
-        if (
-            footnotes
-            and self.document.settings.myst_footnote_transition
-            # avoid warning: Document or section may not begin with a transition
-            and not all(isinstance(c, nodes.footnote) for c in self.document.children)
-        ):
-            transition = nodes.transition(classes=["footnotes"])
-            transition.source = self.document.source
-            self.document += transition
+        # Get symbol footnotes (e.g., [*])
+        for node in self.document.symbol_footnotes:
+            # Symbol footnotes use symbols like "*", "**", etc.
+            symbol = node.get("symbol", "")
+            all_footnotes.append((symbol, node))
 
-        def _sort_key(footnote: tuple[str, nodes.footnote]) -> int | str:
-            label, _ = footnote
-            try:
-                # ensure e.g 10 comes after 2
-                return int(label)
-            except ValueError:
-                return label
+        # Get auto-numbered footnotes (e.g., [#])
+        for node in self.document.autofootnotes:
+            if node["names"]:
+                label = node["names"][0]
+            else:
+                # If no name, use a high index to sort to the end
+                label = str(len(all_footnotes))
+            all_footnotes.append((label, node))
 
-        for _, footnote in sorted(footnotes, key=_sort_key):
-            footnote.parent.remove(footnote)
-            self.document += footnote
+        # Sort footnotes by their label
+        all_footnotes.sort(key=lambda x: x[0])
+
+        # Remove all footnotes from their current location in the document
+        for _, node in all_footnotes:
+            if node.parent is not None:
+                node.parent.remove(node)
+
+        # Add footnotes back to the end of the document in sorted order
+        for _, node in all_footnotes:
+            self.document.append(node)
 
 
 class ResolveAnchorIds(Transform):
