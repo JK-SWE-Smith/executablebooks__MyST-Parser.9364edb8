@@ -380,7 +380,6 @@ def _scan_flow_scalar(
     stream: StreamBuffer, style: Literal["'", '"'], is_key: bool = False
 ) -> KeyToken | ValueToken:
     double = style == '"'
-    chunks = []
     start_mark = stream.get_position()
     quote = stream.peek()
     stream.forward()
