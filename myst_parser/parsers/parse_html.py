@@ -245,20 +245,19 @@ class VoidTag(Element):
 
 
 class TerminalElement(Element):
+
     def __init__(self, data: str):
+        """Initialize the terminal element with data."""
         super().__init__("")
-        self.data: str = data
+        self.data = data
 
     def __repr__(self) -> str:
-        text = self.data
-        if len(text) > 20:
-            text = text[:17] + "..."
-        return f"{self.__class__.__name__}({text!r})"
+        """Return a string representation of the terminal element."""
+        return f"{self.__class__.__name__}({self.data!r})"
 
     def deepcopy(self) -> TerminalElement:
         """Copy and remove parent."""
-        _copy = self.__class__(self.data)
-        return _copy
+        return self.__class__(self.data)
 
 
 class Data(TerminalElement):
