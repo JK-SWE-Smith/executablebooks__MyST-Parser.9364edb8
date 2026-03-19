@@ -593,24 +593,26 @@ def _scan_block_scalar_indicators(
     return chomping, increment
 
 
-def _scan_block_scalar_ignored_line(
-    stream: StreamBuffer, start_mark: Position, state: State
-) -> None:
+def _scan_block_scalar_ignored_line(stream: StreamBuffer, start_mark: Position, state: State) -> bool:
+    """Scan an ignored line in a block scalar.
+    
+    This scans past any spaces, comments, and line breaks that may follow
+    the block scalar header indicators.
+    
+    :returns: True if a line break was found, False otherwise.
+    """
+    # Skip leading spaces
     while stream.peek() == " ":
         stream.forward()
+    
+    # Skip comment if present
     if stream.peek() == "#":
         state.has_comments = True
         while stream.peek() not in _CHARS_END_NEWLINE:
             stream.forward()
-    ch = stream.peek()
-    if ch not in _CHARS_END_NEWLINE:
-        raise TokenizeError(
-            f"expected a comment or a line break, but found {ch!r}",
-            stream.get_position(),
-            "while scanning a block scalar",
-            start_mark,
-        )
-    _scan_line_break(stream)
+    
+    # Scan line break
+    return bool(_scan_line_break(stream))
 
 
 def _scan_block_scalar_indentation(
