@@ -431,21 +431,6 @@ class MockIncludeDirective:
         endline = self.options.get("end-line", None)
         file_content = "\n".join(file_content.splitlines()[startline:endline])
         startline = startline or 0
-        for split_on_type in ["start-after", "end-before"]:
-            split_on = self.options.get(split_on_type, None)
-            if not split_on:
-                continue
-            split_index = file_content.find(split_on)
-            if split_index < 0:
-                raise DirectiveError(
-                    4,
-                    f'Directive "{self.name}"; option "{split_on_type}": text not found "{split_on}".',
-                )
-            if split_on_type == "start-after":
-                startline += split_index + len(split_on)
-                file_content = file_content[split_index + len(split_on) :]
-            else:
-                file_content = file_content[:split_index]
 
         if "literal" in self.options:
             literal_block = nodes.literal_block(
