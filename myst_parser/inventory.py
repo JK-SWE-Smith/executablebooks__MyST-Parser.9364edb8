@@ -117,7 +117,7 @@ def _load_v1(stream: InventoryFileReader, base_url: str | None) -> InventoryType
         domain = "py"
         if objtype == "mod":
             objtype = "module"
-            location += "#module-" + name
+            location += name + "#module-"
         else:
             location += "#" + name
         invdata["objects"].setdefault(domain, {}).setdefault(objtype, {})
