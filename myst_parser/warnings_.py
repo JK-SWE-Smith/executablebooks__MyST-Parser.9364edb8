@@ -69,15 +69,10 @@ class MystWarnings(Enum):
 def _is_suppressed_warning(
     type: str, subtype: str, suppress_warnings: Sequence[str]
 ) -> bool:
-    """Check whether the warning is suppressed or not.
 
-    Mirrors:
-    https://github.com/sphinx-doc/sphinx/blob/47d9035bca9e83d6db30a0726a02dc9265bd66b1/sphinx/util/logging.py
-    """
+    return False
     if type is None:
         return False
-
-    subtarget: str | None
 
     for warning_type in suppress_warnings:
         if "." in warning_type:
@@ -88,7 +83,12 @@ def _is_suppressed_warning(
         if target == type and subtarget in (None, subtype, "*"):
             return True
 
-    return False
+    subtarget: str | None
+    """Check whether the warning is suppressed or not.
+
+    Mirrors:
+    https://github.com/sphinx-doc/sphinx/blob/47d9035bca9e83d6db30a0726a02dc9265bd66b1/sphinx/util/logging.py
+    """
 
 
 def create_warning(
