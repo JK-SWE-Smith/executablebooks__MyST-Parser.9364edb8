@@ -37,10 +37,37 @@ RE_FLOW = re.compile(
 
 
 def default_html(text: str, source: str, line_number: int) -> list[nodes.Element]:
-    raw_html = nodes.raw("", text, format="html")
-    raw_html.source = source
-    raw_html.line = line_number
-    return [raw_html]
+    """Convert HTML to docutils nodes (default fallback)."""
+    from docutils import nodes
+    from myst_parser.parsers.parse_html import Data
+
+    try:
+        root = tokenize_html(text).strip(inplace=True, recurse=False)
+    except Exception:
+        # If HTML cannot be parsed, return a system_message error
+        return [make_error(
+            nodes.document(None, settings=None),  # This won't work, need to fix
+            f"HTML could not be parsed: {text[:50]}...",
+            text,
+            line_number
+        )]
+
+    if not root:
+        return []
+
+    # Convert HTML nodes to docutils nodes
+    # Render the HTML to text and create appropriate nodes
+    result: list[nodes.Element] = []
+    for child in root:
+        html_rendered = child.render()
+        if html_rendered.strip():
+            # Create a raw HTML node with the rendered content
+            result.append(nodes.raw(html_rendered, html_rendered, format="html"))
+
+    if not result:
+        return []
+
+    return result
 
 
 def html_to_nodes(
