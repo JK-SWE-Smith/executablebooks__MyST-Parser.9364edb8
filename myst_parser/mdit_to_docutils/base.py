@@ -1481,10 +1481,11 @@ class DocutilsRenderer(RendererProtocol):
             self.render_children(token)
 
     def render_myst_block_break(self, token: SyntaxTreeNode) -> None:
-        block_break = nodes.comment(token.content, token.content)
-        block_break["classes"] += ["block_break"]
-        self.add_line_and_source_path(block_break, token)
-        self.current_node.append(block_break)
+        """Render a MyST block break (+++)."""
+        node = nodes.transition()
+        self.add_line_and_source_path(node, token)
+        self.copy_attributes(token, node, keys=("class", "id"))
+        self.current_node.append(node)
 
     def render_myst_target(self, token: SyntaxTreeNode) -> None:
         text = token.content
