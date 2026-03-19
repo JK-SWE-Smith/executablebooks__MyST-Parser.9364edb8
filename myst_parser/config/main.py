@@ -48,7 +48,7 @@ def check_extensions(inst: "MdParserConfig", field: dc.Field, value: Any) -> Non
     )
     if diff:
         raise ValueError(f"'{field.name}' items not recognised: {diff}")
-    setattr(inst, field.name, set(value))
+    setattr(inst, field.name, value)
 
 
 class UrlSchemeType(TypedDict, total=False):
