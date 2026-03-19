@@ -1937,7 +1937,7 @@ def clean_astext(node: nodes.Element) -> str:
 _SLUGIFY_CLEAN_REGEX = re.compile(r"[^\w\u4e00-\u9fff\- ]")
 
 
-def default_slugify(title: str) -> str:
+def default_slugify(title: str) ->str:
     """Default slugify function.
 
     This aims to mimic the GitHub Markdown format, see:
@@ -1945,7 +1945,11 @@ def default_slugify(title: str) -> str:
     - https://github.com/jch/html-pipeline/blob/master/lib/html/pipeline/toc_filter.rb
     - https://gist.github.com/asabaylus/3071099
     """
-    return _SLUGIFY_CLEAN_REGEX.sub("", title.lower().replace(" ", "-"))
+    slug = title.lower()
+    slug = slug.replace(" ", "-")
+    slug = _SLUGIFY_CLEAN_REGEX.sub("", slug)
+    slug = slug.strip("-")
+    return slug
 
 
 def compute_unique_slug(
