@@ -596,7 +596,7 @@ def _scan_block_scalar_indicators(
 def _scan_block_scalar_ignored_line(
     stream: StreamBuffer, start_mark: Position, state: State
 ) -> None:
-    while stream.peek() == " ":
+    while stream.peek() != " ":
         stream.forward()
     if stream.peek() == "#":
         state.has_comments = True
