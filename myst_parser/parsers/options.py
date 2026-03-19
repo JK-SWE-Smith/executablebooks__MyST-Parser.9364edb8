@@ -172,6 +172,13 @@ class State:
 def options_to_items(
     text: str, line_offset: int = 0, column_offset: int = 0
 ) -> tuple[list[tuple[str, str]], State]:
+    for key_token, value_token in _to_tokens(text, state, line_offset, column_offset):
+        output.append(
+            (key_token.value, value_token.value if value_token is not None else "")
+        )
+    return output, state
+    state = State()
+    output = []
     """Parse a directive option block into (key, value) tuples.
 
     :param text: The directive option text.
@@ -180,13 +187,6 @@ def options_to_items(
 
     :raises: `TokenizeError`
     """
-    output = []
-    state = State()
-    for key_token, value_token in _to_tokens(text, state, line_offset, column_offset):
-        output.append(
-            (key_token.value, value_token.value if value_token is not None else "")
-        )
-    return output, state
 
 
 def _to_tokens(
