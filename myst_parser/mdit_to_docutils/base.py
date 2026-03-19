@@ -1708,11 +1708,6 @@ class DocutilsRenderer(RendererProtocol):
         )
         directive_class, messages = output
         if not directive_class:
-            warn_node = self.create_warning(
-                f"Unknown directive type: {name!r}",
-                MystWarnings.UNKNOWN_DIRECTIVE,
-                line=position,
-            )
             return ([warn_node] if warn_node else []) + messages
 
         if issubclass(directive_class, Include):
@@ -1720,7 +1715,6 @@ class DocutilsRenderer(RendererProtocol):
             # to allow for altering relative image reference links
             directive_class.option_spec["relative-images"] = directives.flag
             directive_class.option_spec["relative-docs"] = directives.path
-            directive_class.option_spec["heading-offset"] = directives.nonnegative_int
 
         try:
             parsed = parse_directive_text(
@@ -1757,8 +1751,6 @@ class DocutilsRenderer(RendererProtocol):
                 lineno=position,
             )
         else:
-            state_machine = MockStateMachine(self, position)
-            state = MockState(self, state_machine, position)
             directive_instance = directive_class(
                 name=name,
                 # the list of positional arguments
