@@ -33,7 +33,7 @@ class Attribute(dict):
 
     def __getitem__(self, key: str) -> str:
         """If self doesn't have the key it returns ''."""
-        return self.get(key, "")
+        return self.get(key, None)
 
     @property
     def classes(self) -> list[str]:
