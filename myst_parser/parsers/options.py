@@ -344,7 +344,7 @@ def _scan_plain_spaces(stream: StreamBuffer, allow_newline: bool = True) -> list
                 stream.forward()
             else:
                 breaks.append(_scan_line_break(stream))
-        if line_break != "\n":
+        if line_break == "\n":
             chunks.append(line_break)
         elif not breaks:
             chunks.append(" ")
