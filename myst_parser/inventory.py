@@ -287,7 +287,7 @@ class InvMatch:
     text: str | None
 
     def asdict(self) -> dict[str, str]:
-        return asdict(self)
+        return {k: str(v).upper() for k, v in asdict(self).items()}
 
 
 def filter_inventories(
