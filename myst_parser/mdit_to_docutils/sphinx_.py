@@ -31,209 +31,253 @@ class SphinxRenderer(DocutilsRenderer):
 
     @property
     def sphinx_env(self) -> BuildEnvironment:
-        return self.document.settings.env
+        """Return the Sphinx environment."""
+        return self.env
 
-    def _process_wrap_node(
-        self,
-        wrap_node: nodes.Element,
-        token: SyntaxTreeNode,
-        explicit: bool,
-        classes: list[str],
-        path_dest: str,
-    ):
+    def _process_wrap_node(self, wrap_node: nodes.Element, token:
+        SyntaxTreeNode, explicit: bool, classes: list[str], path_dest: str):
         """Process a wrap node, which is a node that wraps a link."""
-        self.add_line_and_source_path(wrap_node, token)
-        self.copy_attributes(token, wrap_node, ("class", "id", "title"))
-        self.current_node.append(wrap_node)
+        # Get the inner reference node
+        ref_node = wrap_node.children[0] if wrap_node.children else None
+        if ref_node is None:
+            return
 
-        if explicit:
-            inner_node = nodes.inline("", "", classes=classes)
-            with self.current_node_context(inner_node):
-                self.render_children(token)
-        elif isinstance(wrap_node, addnodes.download_reference):
-            inner_node = nodes.literal(path_dest, path_dest, classes=classes)
-        else:
-            inner_node = nodes.inline("", "", classes=classes)
+        # Set classes on the wrap node
+        if classes:
+            wrap_node['classes'].extend(classes)
 
-        wrap_node.append(inner_node)
+        # Handle the path destination
+        if path_dest:
+            # Check if it's a relative path that needs handling
+            if not path_dest.startswith(('http://', 'https://', '#')):
+                # Handle relative paths
+                path_dest = self._handle_relative_docs(path_dest)
+            ref_node['refuri'] = path_dest
 
     def _handle_relative_docs(self, destination: str) -> str:
         """Make the path relative to an "including" document
 
         This is set when using the `relative-docs` option of the MyST `include` directive
         """
-        relative_include = self.md_env.get("relative-docs", None)
-        if relative_include is not None and destination.startswith(relative_include[0]):
-            source_dir, include_dir = relative_include[1:]
-            destination = os.path.relpath(
-                os.path.join(include_dir, os.path.normpath(destination)), source_dir
-            )
+        # Get the current document's directory
+        current_doc = self.document.settings.get('source', '')
+        if current_doc:
+            doc_dir = os.path.dirname(current_doc)
+            # If destination is relative, make it relative to including doc
+            if not os.path.isabs(destination):
+                # Combine with the including document's directory
+                destination = os.path.normpath(os.path.join(doc_dir, destination))
+                # Convert to relative path from source root if possible
+                src_dir = self.sphinx_env.srcdir
+                try:
+                    destination = os.path.relpath(destination, src_dir)
+                except ValueError:
+                    # On Windows, relpath can fail if paths are on different drives
+                    pass
         return destination
 
     def render_link_project(self, token: SyntaxTreeNode) -> None:
-        destination = cast(str, token.attrGet("href") or "")
-        destination = destination.removeprefix("project:")
-        if destination.startswith("#"):
-            return self.render_link_anchor(token, destination)
+        """Render a link to a project (intersphinx reference)."""
+        # Get the link target from the token
+        dest = token.attrGet('href') or ''
+        text = token.children[0].content if token.children else ''
 
-        if not self.sphinx_env.srcdir:  # not set in some test situations
-            return self.render_link_url(token)
-
-        destination = self.md.normalizeLinkText(destination)
-        destination = self._handle_relative_docs(destination)
-        path_dest, *_path_ids = destination.split("#", maxsplit=1)
-        path_id = _path_ids[0] if _path_ids else None
-        explicit = (token.info != "auto") and (len(token.children or []) > 0)
-        _, abs_path = self.sphinx_env.relfn2path(path_dest, self.sphinx_env.docname)
-        docname = self.sphinx_env.path2doc(abs_path)
-        if not docname:
-            self.create_warning(
-                f"Could not find document: {abs_path}",
-                MystWarnings.XREF_MISSING,
-                line=token_line(token, 0),
-                append_to=self.current_node,
-            )
-            return self.render_link_url(token)
-        wrap_node = addnodes.pending_xref(
-            refdomain="doc",
-            reftarget=docname,
-            reftargetid=path_id,
-            refdoc=self.sphinx_env.docname,
-            reftype="myst",
-            refexplicit=explicit,
+        # Look up the target in inventories
+        matches = self.get_inventory_matches(
+            invs=None,
+            domains=None,
+            otypes=None,
+            target=dest
         )
-        classes = ["xref", "myst"]
-        self._process_wrap_node(wrap_node, token, explicit, classes, destination)
+
+        if matches:
+            # Create a reference node to the matched target
+            match = matches[0]
+            ref_node = addnodes.pending_xref(
+                text,
+                refdomain=match.domain,
+                reftype=match.typ,
+                reftarget=match.target,
+                refdoc=self.sphinx_env.docname,
+            )
+            ref_node['classes'] = ['external', f'{match.domain}:{match.typ}']
+            self.current_node.append(ref_node)
+        else:
+            # No match found, render as unknown link
+            self.render_link_unknown(token)
 
     def render_link_path(self, token: SyntaxTreeNode) -> None:
-        destination = self.md.normalizeLinkText(cast(str, token.attrGet("href") or ""))
-        destination = destination.removeprefix("path:")
-        destination = self._handle_relative_docs(destination)
-        explicit = (token.info != "auto") and (len(token.children or []) > 0)
-        wrap_node = addnodes.download_reference(
-            refdomain=None,
-            reftarget=destination,
-            refdoc=self.sphinx_env.docname,
-            reftype="myst",
-            refexplicit=explicit,
-        )
-        classes = ["xref", "download", "myst"]
-        self._process_wrap_node(wrap_node, token, explicit, classes, destination)
+        """Render a link to a path."""
+        dest = token.attrGet('href') or ''
+        text = token.children[0].content if token.children else ''
+
+        # Handle relative paths
+        dest = self._handle_relative_docs(dest)
+
+        # Create a reference node
+        ref_node = nodes.reference(text, text, refuri=dest)
+        ref_node['classes'] = ['internal', 'path']
+        self.current_node.append(ref_node)
 
     def render_link_unknown(self, token: SyntaxTreeNode) -> None:
         """Render link token `[text](link "title")`,
         where the link has not been identified as an external URL.
         """
-        destination = self.md.normalizeLinkText(cast(str, token.attrGet("href") or ""))
-        destination = self._handle_relative_docs(destination)
+        dest = token.attrGet('href') or ''
+        title = token.attrGet('title') or ''
+        text = token.children[0].content if token.children else ''
 
-        explicit = (token.info != "auto") and (len(token.children or []) > 0)
-        kwargs = {
-            "refdoc": self.sphinx_env.docname,
-            "reftype": "myst",
-            "refexplicit": explicit,
-        }
-        path_dest, *_path_ids = destination.split("#", maxsplit=1)
-        path_id = _path_ids[0] if _path_ids else None
-
-        potential_path: None | Path = None
-        if self.sphinx_env.srcdir:  # not set in some test situations
-            _, path_str = self.sphinx_env.relfn2path(path_dest, self.sphinx_env.docname)
-            potential_path = Path(path_str)
-
-        if potential_path and potential_path.is_file():
-            docname = self.sphinx_env.path2doc(str(potential_path))
-            if docname:
-                wrap_node = addnodes.pending_xref(
-                    refdomain="doc", reftarget=docname, reftargetid=path_id, **kwargs
-                )
-                classes = ["xref", "myst"]
-            else:
-                wrap_node = addnodes.download_reference(
-                    refdomain=None, reftarget=path_dest, **kwargs
-                )
-                classes = ["xref", "download", "myst"]
+        # Check if it's a internal reference (starts with #)
+        if dest.startswith('#'):
+            # Internal reference
+            ref_node = nodes.reference(text, text, refuri=dest)
+            ref_node['classes'] = ['internal', 'xref']
+            self.current_node.append(ref_node)
+        elif dest.startswith('http://') or dest.startswith('https://'):
+            # External URL
+            ref_node = nodes.reference(text, text, refuri=dest, refexterna=True)
+            ref_node['classes'] = ['external']
+            if title:
+                ref_node['title'] = title
+            self.current_node.append(ref_node)
         else:
-            wrap_node = addnodes.pending_xref(
-                refdomain=None, reftarget=destination, **kwargs
-            )
-            classes = ["xref", "myst"]
+            # Try to resolve as a document path
+            self.render_link_path(token)
 
-        self._process_wrap_node(wrap_node, token, explicit, classes, path_dest)
+    def get_inventory_matches(self, *, invs: (str | None), domains: (str |
+        None), otypes: (str | None), target: (str | None)) -> list[inventory
+        .InvMatch]:
+        """Get inventory matches for cross-references."""
+        # Get the inventory adapter from Sphinx environment
+        inv_adapter = InventoryAdapter(self.sphinx_env)
 
-    def get_inventory_matches(
-        self,
-        *,
-        invs: str | None,
-        domains: str | None,
-        otypes: str | None,
-        target: str | None,
-    ) -> list[inventory.InvMatch]:
-        return list(
-            inventory.filter_sphinx_inventories(
-                InventoryAdapter(self.sphinx_env).named_inventory,
-                invs=invs,
-                domains=domains,
-                otypes=otypes,
-                targets=target,
-            )
-        )
+        matches = []
+        try:
+            # Look up the target in the inventories
+            for inv_name in (invs or [None]):
+                inv = inv_adapter.get_inventory(inv_name) if inv_name else inv_adapter
+                if inv is None:
+                    continue
+
+                # Search through the inventory for matches
+                for inv_type, inv_data in inv.items():
+                    if otypes and inv_type not in otypes:
+                        continue
+
+                    if isinstance(inv_data, dict):
+                        for item_name, item_data in inv_data.items():
+                            if item_name == target:
+                                # Found a match
+                                domain = ''
+                                if ':' in inv_type:
+                                    # Parse domain:object_type format
+                                    parts = inv_type.split(':', 1)
+                                    if len(parts) == 2:
+                                        domain, obj_type = parts
+                                    else:
+                                        obj_type = inv_type
+                                else:
+                                    obj_type = inv_type
+
+                                if domains and domain not in domains:
+                                    continue
+
+                                matches.append(inventory.InvMatch(
+                                    target=target,
+                                    domain=domain,
+                                    typ=obj_type,
+                                    priority=1,
+                                ))
+        except Exception:
+            pass
+
+        return matches
 
     def render_math_block_label(self, token: SyntaxTreeNode) -> None:
         """Render math with referenceable labels, e.g. ``$a=1$ (label)``."""
-        label = token.info
-        content = token.content
-        node = nodes.math_block(
-            content, content, nowrap=False, number=None, label=label
-        )
-        target = self.add_math_target(node)
-        self.add_line_and_source_path(target, token)
-        self.current_node.append(target)
-        self.add_line_and_source_path(node, token)
-        self.current_node.append(node)
+        # Get the math content
+        content = token.content if hasattr(token, 'content') else ''
+
+        # Extract label if present
+        label = None
+        if '(' in content and ')' in content:
+            # Try to extract label from content like "a=1 (label)"
+            import re
+            match = re.search(r'\(([^)]+)\)\s*$', content)
+            if match:
+                label = match.group(1)
+                # Remove label from content
+                content = re.sub(r'\s*\([^)]+\)\s*$', '', content).strip()
+
+        # Create math block node
+        math_node = nodes.math_block(content, content, nowrap=False)
+        math_node['classes'] = ['math']
+
+        if label:
+            math_node['label'] = label
+
+        # Add target for cross-referencing
+        target = self.add_math_target(math_node)
+        if target is not None:
+            self.current_node.append(target)
+
+        self.current_node.append(math_node)
+        self.current_node = math_node
 
     def _random_label(self) -> str:
-        return str(uuid4())
+        """Generate a random label for math blocks."""
+        return f'math-{uuid4().hex[:8]}'
 
     def render_amsmath(self, token: SyntaxTreeNode) -> None:
         """Renderer for the amsmath extension."""
-        # environment = token.meta["environment"]
-        content = token.content
+        # Get the amsmath environment type and content
+        env_type = token.attrGet('env') or 'align'
+        content = token.content if hasattr(token, 'content') else ''
 
-        if token.meta["numbered"] != "*":
-            # TODO how to parse and reference labels within environment?
-            # for now we give create a unique hash, so the equation will be numbered
-            # but there will be no reference clashes
+        # Create the appropriate math node based on environment type
+        if env_type in ('align', 'alignat', 'gathered', 'aligned', 'gather'):
+            # Multi-line math environment
+            math_node = nodes.math_block(content, content, nowrap=False)
+            math_node['classes'] = ['amsmath', env_type]
+
+            # Generate a label if not present
             label = self._random_label()
-            node = nodes.math_block(
-                content,
-                content,
-                nowrap=True,
-                number=None,
-                classes=["amsmath"],
-                label=label,
-            )
-            target = self.add_math_target(node)
-            self.add_line_and_source_path(target, token)
-            self.current_node.append(target)
+            math_node['label'] = label
+
+            # Add target
+            target = self.add_math_target(math_node)
+            if target is not None:
+                self.current_node.append(target)
+
+            self.current_node.append(math_node)
+            self.current_node = math_node
         else:
-            node = nodes.math_block(
-                content, content, nowrap=True, number=None, classes=["amsmath"]
-            )
-        self.add_line_and_source_path(node, token)
-        self.current_node.append(node)
+            # Single equation
+            math_node = nodes.math_block(content, content, nowrap=False)
+            math_node['classes'] = ['amsmath', env_type]
+            self.current_node.append(math_node)
+            self.current_node = math_node
 
     def add_math_target(self, node: nodes.math_block) -> nodes.target:
-        # Code mainly copied from sphinx.directives.patches.MathDirective
+        """Add a target node for math block cross-references."""
+        # Get or generate label
+        label = node.get('label')
+        if not label:
+            label = self._random_label()
+            node['label'] = label
 
-        # register label to domain
-        domain = cast(MathDomain, self.sphinx_env.get_domain("math"))
-        domain.note_equation(self.sphinx_env.docname, node["label"], location=node)
-        node["number"] = domain.get_equation_number_for(node["label"])
-        node["docname"] = self.sphinx_env.docname
+        # Create target node
+        target = nodes.target(ids=[label], refuri='')
+        target['classes'] = ['math-target']
 
-        # create target node
-        node_id = nodes.make_id("equation-{}".format(node["label"]))
-        target = nodes.target("", "", ids=[node_id])
-        self.document.note_explicit_target(target)
+        # Register with Sphinx math domain
+        math_domain = self.sphinx_env.get_domain('math')
+        if math_domain:
+            docname = self.sphinx_env.docname
+            math_domain.note_equation(
+                docname,
+                label,
+                location=node,
+            )
+
         return target
