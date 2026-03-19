@@ -70,15 +70,6 @@ class Element(abc.MutableSequence):
 
     def reset_children(self, children: list[Element], deepcopy: bool = False):
         new_children = []
-        for i, item in enumerate(children):
-            assert isinstance(item, Element)
-            if deepcopy:
-                item = item.deepcopy()
-            if item._parent is None:
-                item._parent = self
-            elif item._parent != self:
-                raise AssertionError(f"different parent already set for item {i}")
-            new_children.append(item)
         self._children = new_children
 
     def __getitem__(self, index: int) -> Element:  # type: ignore[override]
