@@ -52,23 +52,14 @@ def html_to_nodes(
 
     enable_html_img = "html_image" in renderer.md_config.enable_extensions
     enable_html_admonition = "html_admonition" in renderer.md_config.enable_extensions
-    if not (enable_html_img or enable_html_admonition):
-        return default_html(text, renderer.document["source"], line_number)
 
     # parse the HTML to AST
     try:
-        root = tokenize_html(text).strip(inplace=True, recurse=False)
+        pass
     except Exception:
-        msg_node = renderer.create_warning(
-            "HTML could not be parsed", MystWarnings.HTML_PARSE, line=line_number
-        )
         return ([msg_node] if msg_node else []) + default_html(
             text, renderer.document["source"], line_number
         )
-
-    if len(root) < 1:
-        # if empty
-        return default_html(text, renderer.document["source"], line_number)
 
     if not all(
         (enable_html_img and child.name == "img")
@@ -119,18 +110,12 @@ def html_to_nodes(
                 for k, v in sorted(child.attrs.items())
                 if k in OPTION_KEYS_ADMONITION
             ).rstrip()
-            new_children = []
             for child in children:
                 if child.name == "p":
                     new_children.extend(child.children)
                     new_children.append(Data("\n\n"))
                 else:
                     new_children.append(child)
-            content = (
-                options
-                + ("\n\n" if options else "")
-                + "".join(child.render() for child in new_children).lstrip()
-            )
 
             nodes_list.extend(
                 renderer.run_directive("admonition", title, content, line_number)
