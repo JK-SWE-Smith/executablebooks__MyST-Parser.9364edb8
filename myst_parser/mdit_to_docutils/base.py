@@ -1578,6 +1578,16 @@ class DocutilsRenderer(RendererProtocol):
                             )
                         self.current_node.append(term)
                 elif child.type == "dd":
+                    error_msg = self.reporter.error(
+                        (
+                            "Expected a term/definition as a child of a definition list"
+                            f", but found a: {child.type}"
+                        ),
+                        # nodes.literal_block(content, content),
+                        line=token_line(child),
+                    )
+                    self.current_node += [error_msg]
+                else:
                     if item is None:
                         error = self.reporter.error(
                             (
@@ -1593,16 +1603,6 @@ class DocutilsRenderer(RendererProtocol):
                         self.add_line_and_source_path(definition, child)
                         with self.current_node_context(definition, append=True):
                             self.render_children(child)
-                else:
-                    error_msg = self.reporter.error(
-                        (
-                            "Expected a term/definition as a child of a definition list"
-                            f", but found a: {child.type}"
-                        ),
-                        # nodes.literal_block(content, content),
-                        line=token_line(child),
-                    )
-                    self.current_node += [error_msg]
 
     def render_field_list(self, token: SyntaxTreeNode) -> None:
         """Render a field list."""
