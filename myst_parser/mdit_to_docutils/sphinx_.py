@@ -62,13 +62,37 @@ class SphinxRenderer(DocutilsRenderer):
 
         This is set when using the `relative-docs` option of the MyST `include` directive
         """
-        relative_include = self.md_env.get("relative-docs", None)
-        if relative_include is not None and destination.startswith(relative_include[0]):
-            source_dir, include_dir = relative_include[1:]
-            destination = os.path.relpath(
-                os.path.join(include_dir, os.path.normpath(destination)), source_dir
-            )
-        return destination
+        # Check if there's a relative-docs path set (from an include directive)
+        # If not, return the destination unchanged
+        relative_docs = self.document.settings.get("relative_docs_path")
+        if not relative_docs:
+            return destination
+    
+        # If destination is an absolute path or starts with a special prefix,
+        # return it unchanged
+        if not destination or destination.startswith(("#", "http://", "https://", "mailto:", "tel:")):
+            return destination
+    
+        # If destination starts with project: or path:, these are special schemes
+        # that should be handled differently, so return unchanged
+        if destination.startswith(("project:", "path:")):
+            return destination
+    
+        # Make the path relative to the including document
+        # Join the relative_docs path with the destination
+        from pathlib import Path
+        include_dir = Path(relative_docs).parent
+        new_destination = str((include_dir / destination).resolve())
+    
+        # Return the path relative to the source directory
+        if self.sphinx_env.srcdir:
+            try:
+                new_destination = str(Path(new_destination).relative_to(self.sphinx_env.srcdir))
+            except ValueError:
+                # If not relative to srcdir, keep the absolute path
+                pass
+    
+        return new_destination
 
     def render_link_project(self, token: SyntaxTreeNode) -> None:
         destination = cast(str, token.attrGet("href") or "")
