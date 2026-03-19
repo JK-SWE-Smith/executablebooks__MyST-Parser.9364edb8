@@ -1240,70 +1240,93 @@ class DocutilsRenderer(RendererProtocol):
         if data.get("title") and self.md_config.title_to_header:
             self.nested_render_text(f"# {data['title']}", 0)
 
-    def dict_to_fm_field_list(
-        self, data: dict[str, Any], language_code: str, line: int = 0
-    ) -> nodes.field_list:
-        """Render each key/val pair as a docutils ``field_node``.
+    def dict_to_fm_field_list(self, data: dict[str, Any], language_code: str,
+        line: int=0) -> nodes.field_list:
+            """Render each key/val pair as a docutils ``field_node``.
 
-        Bibliographic keys below will be parsed as Markdown,
-        all others will be left as literal text.
+            Bibliographic keys below will be parsed as Markdown,
+            all others will be left as literal text.
 
-        The field list should be at the start of the document,
-        and will then be converted to a `docinfo` node during the
-        `docutils.docutils.transforms.frontmatter.DocInfo` transform (priority 340),
-        and bibliographic keys (or their translation) will be converted to nodes::
+            The field list should be at the start of the document,
+            and will then be converted to a `docinfo` node during the
+            `docutils.docutils.transforms.frontmatter.DocInfo` transform (priority 340),
+            and bibliographic keys (or their translation) will be converted to nodes::
 
-            {'author': docutils.nodes.author,
-            'authors': docutils.nodes.authors,
-            'organization': docutils.nodes.organization,
-            'address': docutils.nodes.address,
-            'contact': docutils.nodes.contact,
-            'version': docutils.nodes.version,
-            'revision': docutils.nodes.revision,
-            'status': docutils.nodes.status,
-            'date': docutils.nodes.date,
-            'copyright': docutils.nodes.copyright,
-            'dedication': docutils.nodes.topic,
-            'abstract': docutils.nodes.topic}
+                {'author': docutils.nodes.author,
+                'authors': docutils.nodes.authors,
+                'organization': docutils.nodes.organization,
+                'address': docutils.nodes.address,
+                'contact': docutils.nodes.contact,
+                'version': docutils.nodes.version,
+                'revision': docutils.nodes.revision,
+                'status': docutils.nodes.status,
+                'date': docutils.nodes.date,
+                'copyright': docutils.nodes.copyright,
+                'dedication': docutils.nodes.topic,
+                'abstract': docutils.nodes.topic}
 
-        Also, the 'dedication' and 'abstract' will be placed outside the `docinfo`,
-        and so will always be shown in the document.
+            Also, the 'dedication' and 'abstract' will be placed outside the `docinfo`,
+            and so will always be shown in the document.
 
-        If using sphinx, this `docinfo` node will later be extracted from the AST,
-        by the `DoctreeReadEvent` transform (priority 880),
-        calling `MetadataCollector.process_doc`.
-        In this case keys and values will be converted to strings and stored in
-        `app.env.metadata[app.env.docname]`
+            If using sphinx, this `docinfo` node will later be extracted from the AST,
+            by the `DoctreeReadEvent` transform (priority 880),
+            calling `MetadataCollector.process_doc`.
+            In this case keys and values will be converted to strings and stored in
+            `app.env.metadata[app.env.docname]`
 
-        See
-        https://www.sphinx-doc.org/en/master/usage/restructuredtext/field-lists.html
-        for docinfo fields used by sphinx.
+            See
+            https://www.sphinx-doc.org/en/master/usage/restructuredtext/field-lists.html
+            for docinfo fields used by sphinx.
 
-        """
-        field_list = nodes.field_list()
-        field_list.source, field_list.line = self.document["source"], line
+            """
+            # Bibliographic keys that should be parsed as Markdown
+            bibliographic_keys = {
+                "author",
+                "authors",
+                "organization",
+                "address",
+                "contact",
+                "version",
+                "revision",
+                "status",
+                "date",
+                "copyright",
+                "dedication",
+                "abstract",
+            }
 
-        bibliofields = get_language(language_code).bibliographic_fields
+            field_list = nodes.field_list()
+            field_list.source = self.document["source"]
+            field_list.line = line
 
-        for key, value in data.items():
-            if not isinstance(value, str | int | float | date | datetime):
-                value = json.dumps(value)
-            value = str(value)
-            body = nodes.paragraph()
-            body.source, body.line = self.document["source"], line
-            if key in bibliofields:
-                with self.current_node_context(body):
-                    self.nested_render_text(value, line, inline=True)
-            else:
-                body += nodes.literal(value, value)
+            for key, value in data.items():
+                field = nodes.field()
+                field.source = self.document["source"]
+                field.line = line
 
-            field_node = nodes.field()
-            field_node.source = value
-            field_node += nodes.field_name(key, "", nodes.Text(key))
-            field_node += nodes.field_body(value, *[body])
-            field_list += field_node
+                # Create field name
+                field_name = nodes.field_name(key, key)
+                field_name.source = self.document["source"]
+                field_name.line = line
+                field += field_name
 
-        return field_list
+                # Create field body
+                field_body = nodes.field_body()
+                field_body.source = self.document["source"]
+                field_body.line = line
+                field += field_body
+
+                # Add the value to the field body
+                if key in bibliographic_keys:
+                    # Parse the value as Markdown (inline)
+                    self.nested_render_text(str(value), line, inline=True, temp_root_node=field_body)
+                else:
+                    # Use literal text
+                    field_body += nodes.Text(str(value))
+
+                field_list += field
+
+            return field_list
 
     def render_table(self, token: SyntaxTreeNode) -> None:
         # markdown-it table always contains at least a header:
