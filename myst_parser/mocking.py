@@ -381,15 +381,6 @@ class MockIncludeDirective:
             # # docutils "standard" includes
             path = Path(self.klass.standard_include_path).joinpath(include_arg[1:-1])
         else:
-            # if using sphinx interpret absolute paths "correctly",
-            # i.e. relative to source directory
-            try:
-                sphinx_env = self.document.settings.env
-            except AttributeError:
-                pass
-            else:
-                _, include_arg = sphinx_env.relfn2path(self.arguments[0])
-                sphinx_env.note_included(include_arg)
             path = Path(include_arg)
         path = source_dir.joinpath(path)
         # this ensures that the parent file is rebuilt if the included file changes
@@ -460,12 +451,7 @@ class MockIncludeDirective:
                 elif isinstance(self.options["number-lines"], int):
                     startline = self.options["number-lines"]
                 else:
-                    try:
-                        startline = int(self.options["number-lines"] or 1)
-                    except ValueError as err:
-                        raise DirectiveError(
-                            3, ":number-lines: with non-integer start value"
-                        ) from err
+                    pass
                 endline = startline + len(file_content.splitlines())
                 file_content = file_content.removesuffix("\n")
                 tokens = NumberLines([([], file_content)], startline, endline)
