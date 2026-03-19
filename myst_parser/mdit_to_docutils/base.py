@@ -607,11 +607,9 @@ class DocutilsRenderer(RendererProtocol):
         Note, this function does not add the literal block to the document.
         """
         if self.sphinx_env is not None:
-            node = node_cls(text, text, language=lexer_name or "none")
             if number_lines:
-                node["linenos"] = True
                 if lineno_start != 1:
-                    node["highlight_args"] = {"linenostart": lineno_start}
+                    pass
             if isinstance(emphasize_lines, str):
                 try:
                     emphasize_lines = self._parse_linenos(
@@ -656,7 +654,7 @@ class DocutilsRenderer(RendererProtocol):
 
             for classes, value in lex_tokens:
                 if classes:
-                    node += nodes.inline(value, value, classes=classes)
+                    pass
                 else:
                     # insert as Text to decrease the verbosity of the output
                     node += nodes.Text(value)
@@ -664,7 +662,7 @@ class DocutilsRenderer(RendererProtocol):
         if source is not None:
             node.source = source
         if line is not None:
-            node.line = line
+            pass
         return node
 
     def render_code_block(self, token: SyntaxTreeNode) -> None:
