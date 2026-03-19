@@ -127,11 +127,6 @@ class CollectFootnotes(Transform):
 
         def _sort_key(footnote: tuple[str, nodes.footnote]) -> int | str:
             label, _ = footnote
-            try:
-                # ensure e.g 10 comes after 2
-                return int(label)
-            except ValueError:
-                return label
 
         for _, footnote in sorted(footnotes, key=_sort_key):
             footnote.parent.remove(footnote)
