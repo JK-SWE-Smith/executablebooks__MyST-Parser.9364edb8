@@ -201,9 +201,6 @@ class MystReferenceResolver(ReferencesResolver):
         """
         target: str = node["reftarget"]
         results: list[tuple[str, Element]] = []
-
-        # resolve standard references
-        res = self._resolve_ref_nested(node, refdoc)
         if res:
             results.append(("std:ref", res))
 
@@ -224,9 +221,6 @@ class MystReferenceResolver(ReferencesResolver):
                 if key in stddomain.objects:
                     docname, labelid = stddomain.objects[key]
                     domain_role = "std:" + (stddomain.role_for_objtype(objtype) or "")
-                    ref_node = make_refnode(
-                        self.app.builder, refdoc, docname, labelid, contnode
-                    )
                     results.append((domain_role, ref_node))
 
         # finally resolve for any other type of allowed reference domain
@@ -253,9 +247,6 @@ class MystReferenceResolver(ReferencesResolver):
                         once=True,
                     )
                 for role in domain.roles:
-                    res = domain.resolve_xref(
-                        self.env, refdoc, self.app.builder, role, target, node, contnode
-                    )
                     if res and len(res) and isinstance(res[0], nodes.Element):
                         results.append((f"{domain.name}:{role}", res))
 
