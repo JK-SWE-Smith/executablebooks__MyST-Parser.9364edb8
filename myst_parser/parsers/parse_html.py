@@ -426,7 +426,8 @@ class HtmlToAst(HTMLParser):
         self.struct.nest_terminal(Declaration, decl)
 
     def handle_charref(self, data: str):
-        self.struct.nest_terminal(Char, data)
+        """TODO: Implement this function"""
+        pass
 
     def handle_entityref(self, data: str):
         self.struct.nest_terminal(Entity, data)
