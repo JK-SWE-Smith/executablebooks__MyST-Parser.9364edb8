@@ -123,28 +123,34 @@ class DocutilsRenderer(RendererProtocol):
             f"'{type(self).__name__}' object has no attribute '{name}'"
         )
 
-    def setup_render(
-        self, options: dict[str, Any], env: MutableMapping[str, Any]
-    ) -> None:
+    def setup_render(self, options: dict[str, Any], env: MutableMapping[str, Any]
+        ) ->None:
         """Setup the renderer with per render variables."""
         self.md_env = env
         self.md_options = options
-        self.md_config: MdParserConfig = options["myst_config"]
-        self.document: nodes.document = options.get("document", make_document())
-        self.current_node: nodes.Element = options.get("current_node", self.document)
-        self.reporter: Reporter = self.document.reporter
-        # note there are actually two possible language modules:
-        # one from docutils.languages, and one from docutils.parsers.rst.languages
-        self.language_module_rst: ModuleType = get_language_rst(
-            self.document.settings.language_code
-        )
-        self._heading_offset: int = 0
-        # a mapping of heading levels to its currently associated node
-        self._level_to_section: dict[int, nodes.document | nodes.section] = {
-            0: self.document
-        }
-        # mapping of section slug to (line, id, implicit_text)
-        self._heading_slugs: dict[str, tuple[int | None, str, str]] = {}
+        self.md_config = options.get("myst_config", MdParserConfig())
+    
+        # Create the document
+        self.document = make_document()
+    
+        # Set the current node to the document
+        self.current_node = self.document
+    
+        # Get the reporter from the document
+        self.reporter = self.document.reporter
+    
+        # Get the RST language module
+        self.language_module_rst = get_language_rst(self.document.settings.language_code)
+    
+        # Initialize heading offset
+        self._heading_offset = 0
+    
+        # Initialize the level to section mapping
+        # Level 0 maps to the document, for top-level headings
+        self._level_to_section = {0: self.document}
+    
+        # Initialize heading slugs dict
+        self._heading_slugs = {}
 
     @property
     def sphinx_env(self) -> BuildEnvironment | None:
