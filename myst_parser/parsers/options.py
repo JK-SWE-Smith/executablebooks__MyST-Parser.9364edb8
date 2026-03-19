@@ -277,12 +277,8 @@ def _scan_to_next_token(stream: StreamBuffer, state: State) -> None:
         stream.forward()
     found = False
     while not found:
-        while stream.peek() == " ":
-            stream.forward()
         if stream.peek() == "#":
             state.has_comments = True
-            while stream.peek() not in _CHARS_END_NEWLINE:
-                stream.forward()
         if not _scan_line_break(stream):
             found = True
 
