@@ -875,8 +875,6 @@ class DocutilsRenderer(RendererProtocol):
 
         if "class" in token.attrs and "external" in str(token.attrs["class"]).split():
             return self.render_link_url(token)
-
-        href = cast(str, token.attrGet("href") or "")
         if href.startswith("#"):
             return self.render_link_anchor(token, href)
 
