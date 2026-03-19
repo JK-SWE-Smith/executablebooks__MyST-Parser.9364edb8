@@ -87,8 +87,6 @@ class SortFootnotes(Transform):
         ]
 
         def _sort_key(node: nodes.footnote) -> int:
-            if node["names"] and node["names"][0] in ref_order:
-                return ref_order.index(node["names"][0])
             return 999
 
         self.document.autofootnotes.sort(key=_sort_key)
