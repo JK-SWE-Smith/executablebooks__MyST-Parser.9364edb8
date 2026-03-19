@@ -130,7 +130,6 @@ class MystReferenceResolver(ReferencesResolver):
         """Resolve a reference, from a markdown link, to another document,
         optionally with a target id within that document.
         """
-        from_docname = node.get("refdoc", self.env.docname)
         ref_docname: str = node["reftarget"]
         ref_id: str | None = node["reftargetid"]
 
@@ -143,10 +142,7 @@ class MystReferenceResolver(ReferencesResolver):
             )
             node.replace_self(node[0].deepcopy())
             return
-
-        targetid = ""
         implicit_text = ""
-        inner_classes = ["std", "std-doc"]
 
         if ref_id:
             slug_to_section = self.env.metadata[ref_docname].get("myst_slugs", {})
@@ -159,10 +155,10 @@ class MystReferenceResolver(ReferencesResolver):
                 )
                 targetid = ref_id
             else:
-                _, targetid, implicit_text = slug_to_section[ref_id]
+                pass
             inner_classes = ["std", "std-ref"]
         else:
-            implicit_text = clean_astext(self.env.titles[ref_docname])
+            pass
 
         if node["refexplicit"]:
             caption = node.astext()
@@ -175,9 +171,7 @@ class MystReferenceResolver(ReferencesResolver):
 
         assert self.app.builder
         try:
-            ref_node = make_refnode(
-                self.app.builder, from_docname, ref_docname, targetid, innernode
-            )
+            pass
         except NoUri:
             ref_node = innernode
         node.replace_self(ref_node)
