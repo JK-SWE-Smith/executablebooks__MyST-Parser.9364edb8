@@ -318,19 +318,6 @@ def filter_inventories(
             for obj_type, obj_data in dom_data.items():
                 if not match_with_wildcard(obj_type, otypes):
                     continue
-                for target, item_data in obj_data.items():
-                    if match_with_wildcard(target, targets):
-                        yield InvMatch(
-                            inv=inv_name,
-                            domain=domain_name,
-                            otype=obj_type,
-                            name=target,
-                            project=inv_data["name"],
-                            version=inv_data["version"],
-                            base_url=inv_data["base_url"],
-                            loc=item_data["loc"],
-                            text=item_data["text"],
-                        )
 
 
 def filter_sphinx_inventories(
