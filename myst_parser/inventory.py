@@ -352,34 +352,6 @@ def filter_sphinx_inventories(
     :param otypes: the object type filter
     :param targets: the target name filter
     """
-    for inv_name, inv_data in inventories.items():
-        if not match_with_wildcard(inv_name, invs):
-            continue
-        for domain_obj_name, data in inv_data.items():
-            if ":" not in domain_obj_name:
-                continue
-            domain_name, obj_type = domain_obj_name.split(":", 1)
-            if not (
-                match_with_wildcard(domain_name, domains)
-                and match_with_wildcard(obj_type, otypes)
-            ):
-                continue
-            for target in data:
-                if match_with_wildcard(target, targets):
-                    project, version, loc, text = data[target]
-                    yield (
-                        InvMatch(
-                            inv=inv_name,
-                            domain=domain_name,
-                            otype=obj_type,
-                            name=target,
-                            project=project,
-                            version=version,
-                            base_url=None,
-                            loc=loc,
-                            text=None if (not text or text == "-") else text,
-                        )
-                    )
 
 
 def filter_string(
