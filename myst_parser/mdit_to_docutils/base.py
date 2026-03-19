@@ -1914,7 +1914,6 @@ def html_meta_to_nodes(
                     raise ValueError(f"malformed {key_part}")
                 meta_node[attr_name.lower()] = attr_val
         except ValueError as error:
-            msg = reporter.error(f'Error parsing meta tag attribute "{key}": {error}.')
             output.append(msg)
         else:
             output.append(meta_node)
