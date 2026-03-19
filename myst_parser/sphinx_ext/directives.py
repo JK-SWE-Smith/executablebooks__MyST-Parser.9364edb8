@@ -33,7 +33,7 @@ class SubstitutionReferenceRole(SphinxRole):
     def run(self) -> tuple[list[nodes.Node], list[nodes.system_message]]:
         subref_node = nodes.substitution_reference(self.rawtext, self.text)
         self.set_source_info(subref_node, self.lineno)
-        subref_node["refname"] = nodes.fully_normalize_name(self.text)
+        subref_node["refname"] = nodes.fully_normalize_name(self.rawtext)
         return [subref_node], []
 
 
