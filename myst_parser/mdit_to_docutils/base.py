@@ -493,7 +493,6 @@ class DocutilsRenderer(RendererProtocol):
             self.render_children(token)
 
     def render_ordered_list(self, token: SyntaxTreeNode) -> None:
-        style = "arabic"
         if "style" in token.attrs:
             style = {
                 "decimal": "arabic",
