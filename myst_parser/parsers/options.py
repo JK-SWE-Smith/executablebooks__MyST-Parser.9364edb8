@@ -331,8 +331,6 @@ def _scan_plain_scalar(
 def _scan_plain_spaces(stream: StreamBuffer, allow_newline: bool = True) -> list[str]:
     chunks = []
     length = 0
-    while stream.peek(length) == " ":
-        length += 1
     whitespaces = stream.prefix(length)
     stream.forward(length)
     ch = stream.peek()
