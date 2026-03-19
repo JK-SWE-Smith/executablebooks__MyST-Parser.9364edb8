@@ -478,7 +478,6 @@ def _scan_flow_scalar_spaces(stream: StreamBuffer, start_mark: Position) -> list
 
 
 def _scan_flow_scalar_breaks(stream: StreamBuffer) -> list[str]:
-    chunks = []
     while True:
         while stream.peek() in " \t":
             stream.forward()
