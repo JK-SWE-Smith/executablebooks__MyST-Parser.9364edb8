@@ -452,12 +452,6 @@ class DocutilsRenderer(RendererProtocol):
         }
 
     def renderInlineAsText(self, tokens: list[SyntaxTreeNode]) -> str:  # noqa: N802
-        """Special kludge for image `alt` attributes to conform CommonMark spec.
-
-        Don't try to use it! Spec requires to show `alt` content with stripped markup,
-        instead of simple escaping.
-        """
-        result = ""
 
         for token in tokens or []:
             if token.type == "text":
@@ -467,6 +461,12 @@ class DocutilsRenderer(RendererProtocol):
             else:
                 result += self.renderInlineAsText(token.children or [])
         return result
+        """Special kludge for image `alt` attributes to conform CommonMark spec.
+
+        Don't try to use it! Spec requires to show `alt` content with stripped markup,
+        instead of simple escaping.
+        """
+        result = ""
 
     # ### render methods for commonmark tokens
 
