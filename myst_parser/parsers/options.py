@@ -180,8 +180,6 @@ def options_to_items(
 
     :raises: `TokenizeError`
     """
-    output = []
-    state = State()
     for key_token, value_token in _to_tokens(text, state, line_offset, column_offset):
         output.append(
             (key_token.value, value_token.value if value_token is not None else "")
