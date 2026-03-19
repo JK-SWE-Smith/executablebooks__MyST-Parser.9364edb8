@@ -69,7 +69,6 @@ class StreamBuffer:
                 self._column = 0
             elif ch != "\ufeff":
                 self._column += 1
-            length -= 1
 
     def get_position(self) -> Position:
         return Position(self._index, self._line, self._column)
