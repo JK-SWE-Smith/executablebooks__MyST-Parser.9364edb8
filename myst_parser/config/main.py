@@ -59,50 +59,55 @@ class UrlSchemeType(TypedDict, total=False):
     classes: list[str]
 
 
-def check_url_schemes(inst: "MdParserConfig", field: dc.Field, value: Any) -> None:
+def check_url_schemes(inst: 'MdParserConfig', field: dc.Field, value: Any
+    ) -> None:
     """Check that the external schemes are of the right format."""
-    if isinstance(value, list | tuple):
-        if not all(isinstance(v, str) for v in value):
-            raise TypeError(f"'{field.name}' is not a list of strings: {value!r}")
-        value = dict.fromkeys(value)
-
+    if not isinstance(value, Iterable):
+        raise TypeError(f"'{field.name}' not iterable: {value}")
+    
+    # Convert list of strings to dict with None values
+    if isinstance(value, (list, tuple, set)):
+        value = {scheme: None for scheme in value}
+    
     if not isinstance(value, dict):
-        raise TypeError(f"'{field.name}' is not a dictionary: {value!r}")
-
-    new_dict: dict[str, UrlSchemeType | None] = {}
+        raise TypeError(f"'{field.name}' is not a dict or list: {value}")
+    
     for key, val in value.items():
         if not isinstance(key, str):
             raise TypeError(f"'{field.name}' key is not a string: {key!r}")
         if val is None:
-            new_dict[key] = val
-        elif isinstance(val, str):
-            new_dict[key] = {"url": val}
-        elif isinstance(val, dict):
-            if not all(isinstance(k, str) for k in val):
-                raise TypeError(f"'{field.name}[{key}]' keys are not strings: {val!r}")
-            if "url" in val and not isinstance(val["url"], str):
-                raise TypeError(
-                    f"'{field.name}[{key}][url]' is not a string: {val['url']!r}"
-                )
-            if "title" in val and not isinstance(val["title"], str):
-                raise TypeError(
-                    f"'{field.name}[{key}][title]' is not a string: {val['title']!r}"
-                )
-            if (
-                "classes" in val
-                and not isinstance(val["classes"], list)
-                and not all(isinstance(c, str) for c in val["classes"])
-            ):
-                raise TypeError(
-                    f"'{field.name}[{key}][classes]' is not a list of str: {val['classes']!r}"
-                )
-            new_dict[key] = val  # type: ignore[assignment]
-        else:
+            continue
+        if not isinstance(val, dict):
             raise TypeError(
-                f"'{field.name}[{key}]' value is not a string or dict: {val!r}"
+                f"'{field.name}[{key}]' is not None or a dict: {val!r}"
             )
-
-    setattr(inst, field.name, new_dict)
+        for sub_key, sub_val in val.items():
+            if sub_key == "url":
+                if not isinstance(sub_val, str):
+                    raise TypeError(
+                        f"'{field.name}[{key}][{sub_key}]' is not a string: {sub_val!r}"
+                    )
+            elif sub_key == "title":
+                if not isinstance(sub_val, str):
+                    raise TypeError(
+                        f"'{field.name}[{key}][{sub_key}]' is not a string: {sub_val!r}"
+                    )
+            elif sub_key == "classes":
+                if not isinstance(sub_val, list):
+                    raise TypeError(
+                        f"'{field.name}[{key}][{sub_key}]' is not a list: {sub_val!r}"
+                    )
+                for item in sub_val:
+                    if not isinstance(item, str):
+                        raise TypeError(
+                            f"'{field.name}[{key}][{sub_key}]' item is not a string: {item!r}"
+                        )
+            else:
+                raise TypeError(
+                    f"'{field.name}[{key}]' key '{sub_key}' not recognised"
+                )
+    
+    setattr(inst, field.name, value)
 
 
 def check_sub_delimiters(_: "MdParserConfig", field: dc.Field, value: Any) -> None:
