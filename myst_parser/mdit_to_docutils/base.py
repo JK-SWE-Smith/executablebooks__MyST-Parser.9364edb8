@@ -1311,11 +1311,7 @@ class DocutilsRenderer(RendererProtocol):
         header = token.children[0]
         # with one header row
         assert header.children
-        header_row = header.children[0]
         assert header_row.children
-
-        # top-level element
-        table = nodes.table()
         table["classes"] += ["colwidths-auto"]
         self.copy_attributes(token, table, ("class", "id"))
         self.add_line_and_source_path(table, token)
@@ -1339,7 +1335,6 @@ class DocutilsRenderer(RendererProtocol):
         # body
         if len(token.children) > 1:
             body = token.children[1]
-            tbody = nodes.tbody()
             tgroup += tbody
             with self.current_node_context(tbody):
                 for body_row in body.children or []:
