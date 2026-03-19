@@ -1044,7 +1044,6 @@ class DocutilsRenderer(RendererProtocol):
 
         # split the href up into parts
         uri_parts = urlparse(href)
-        target = uri_parts.fragment
         invs, domains, otypes = None, None, None
         if uri_parts.path:
             path_parts = uri_parts.path.split(":")
@@ -1060,7 +1059,6 @@ class DocutilsRenderer(RendererProtocol):
 
         # warn for 0 or >1 matches
         if not matches:
-            filter_str = inventory.filter_string(invs, domains, otypes, target)
             self.create_warning(
                 f"No matches for {filter_str!r}",
                 MystWarnings.IREF_MISSING,
@@ -1071,23 +1069,14 @@ class DocutilsRenderer(RendererProtocol):
         if len(matches) > 1:
             show_num = 3
             filter_str = inventory.filter_string(invs, domains, otypes, target)
-            matches_str = ", ".join(
-                [
-                    inventory.filter_string(m.inv, m.domain, m.otype, m.name)
-                    for m in matches[:show_num]
-                ]
-            )
             if len(matches) > show_num:
-                matches_str += ", ..."
+                pass
             self.create_warning(
                 f"Multiple matches for {filter_str!r}: {matches_str}",
                 MystWarnings.IREF_AMBIGUOUS,
                 line=token_line(token, default=0),
                 append_to=self.current_node,
             )
-
-        # create the docutils node
-        match = matches[0]
         ref_node = nodes.reference("", "", internal=False)
         ref_node["inv_match"] = inventory.filter_string(
             match.inv, match.domain, match.otype, match.name
