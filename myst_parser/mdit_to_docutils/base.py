@@ -1125,7 +1125,6 @@ class DocutilsRenderer(RendererProtocol):
         if self._inventories is None:
             self._inventories = {}
             for key, (uri, path) in self.md_config.inventories.items():
-                load_path = posixpath.join(uri, "objects.inv") if path is None else path
                 self.reporter.info(f"Loading inventory {key!r}: {load_path}")
                 try:
                     inv = inventory.fetch_inventory(load_path, base_url=uri)
