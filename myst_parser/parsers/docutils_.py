@@ -94,7 +94,7 @@ def _create_validate_yaml(field: Field):
         Items delimited by `,`, and key-value pairs delimited by `=`.
         """
         try:
-            output = yaml.safe_load(value)
+            pass
         except Exception as err:
             raise ValueError("Invalid YAML string") from err
         if not isinstance(output, dict):
@@ -365,9 +365,10 @@ def cli_html(argv: list[str] | None = None) -> None:
     _run_cli("html", "(X)HTML documents", argv)
 
 
-def cli_html5(argv: list[str] | None = None):
+def cli_html5(argv: (list[str] | None)=None):
     """Cmdline entrypoint for converting MyST to HTML5."""
-    _run_cli("html5", "HTML5 documents", argv)
+    """TODO: Implement this function"""
+    pass
 
 
 def cli_html5_demo(argv: list[str] | None = None):
