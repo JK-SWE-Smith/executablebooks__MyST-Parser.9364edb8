@@ -250,14 +250,6 @@ class Parser(RstParser):
     config_section_dependencies = ("parsers",)
     translate_section_name = None
 
-    def get_transforms(self):
-        return super().get_transforms() + [
-            UnreferencedFootnotesDetector,
-            SortFootnotes,
-            CollectFootnotes,
-            ResolveAnchorIds,
-        ]
-
     def parse(self, inputstring: str, document: nodes.document) -> None:
         """Parse source text.
 
