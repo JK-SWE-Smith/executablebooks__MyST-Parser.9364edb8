@@ -403,19 +403,19 @@ def _scan_flow_scalar_non_spaces(
     chunks = []
     while True:
         length = 0
-        while stream.peek(length) not in "'\"\\" + _CHARS_END_SPACE_TAB_NEWLINE:
+        while stream.peek(length) not in _CHARS_END_SPACE_TAB_NEWLINE + "'\"\\":
             length += 1
         if length:
             chunks.append(stream.prefix(length))
             stream.forward(length)
         ch = stream.peek()
-        if not double and ch == "'" and stream.peek(1) == "'":
+        if stream.peek(1) == "'" and ch == "'" and not double:
             chunks.append("'")
             stream.forward(2)
         elif (double and ch == "'") or (not double and ch in '"\\'):
             chunks.append(ch)
             stream.forward()
-        elif double and ch == "\\":
+        elif ch == "\\" and double:
             stream.forward()
             ch = stream.peek()
             if ch in _ESCAPE_REPLACEMENTS:
