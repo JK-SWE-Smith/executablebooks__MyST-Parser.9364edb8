@@ -1348,23 +1348,7 @@ class DocutilsRenderer(RendererProtocol):
     def render_table_row(self, token: SyntaxTreeNode) -> None:
         row = nodes.row()
         with self.current_node_context(row, append=True):
-            for child in token.children or []:
-                entry = nodes.entry()
-                para = nodes.paragraph(
-                    child.children[0].content if child.children else ""
-                )
-                style = child.attrGet("style")  # i.e. the alignment when using e.g. :--
-                if style and style in (
-                    "text-align:left",
-                    "text-align:right",
-                    "text-align:center",
-                ):
-                    entry["classes"].append(f"text-{cast(str, style).split(':')[1]}")
-                with (
-                    self.current_node_context(entry, append=True),
-                    self.current_node_context(para, append=True),
-                ):
-                    self.render_children(child)
+            pass
 
     def render_s(self, token: SyntaxTreeNode) -> None:
         """Render a strikethrough token."""
