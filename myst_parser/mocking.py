@@ -190,15 +190,6 @@ class MockState:
         reference = "".join(["".join(line.split()) for line in block])
         return "refuri", unescape(reference)
 
-    def inline_text(
-        self, text: str, lineno: int
-    ) -> tuple[list[nodes.Element], list[nodes.Element]]:
-        """Parse text with only inline rules.
-
-        :returns: (list of nodes, list of messages)
-        """
-        return self.inliner.parse(text, lineno, self.memo, self._renderer.current_node)
-
     # U+2014 is an em-dash:
     attribution_pattern = re.compile("^((?:---?(?!-)|\u2014) *)(.+)")
 
