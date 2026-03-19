@@ -95,11 +95,6 @@ class DocutilsRenderer(RendererProtocol):
     def __init__(self, parser: MarkdownIt) -> None:
         """Load the renderer (called by ``MarkdownIt``)"""
         self.md = parser
-        self.rules = {
-            k: v
-            for k, v in inspect.getmembers(self, predicate=inspect.ismethod)
-            if k.startswith("render_") and k != "render_children"
-        }
         # these are lazy loaded, when needed
         self._inventories: None | dict[str, inventory.InventoryType] = None
 
