@@ -38,7 +38,7 @@ class StreamBuffer:
         self._buffer = stream + _CHARS_END
         self._index = 0
         self._line = 0
-        self._column = 0
+        self._column = 1
 
     @property
     def index(self) -> int:
