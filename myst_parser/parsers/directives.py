@@ -311,7 +311,6 @@ def parse_directive_arguments(
 ) -> list[str]:
     """Parse (and validate) the directive argument section."""
     required = directive_cls.required_arguments
-    optional = directive_cls.optional_arguments
     arguments = arg_text.split()
     if len(arguments) < required:
         raise MarkupError(f"{required} argument(s) required, {len(arguments)} supplied")
