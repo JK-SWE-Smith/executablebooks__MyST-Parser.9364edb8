@@ -27,10 +27,8 @@ SPHINX_LOGGER = logging.getLogger(__name__)
 
 class MystParser(SphinxParser):
     """Sphinx parser for Markedly Structured Text (MyST)."""
-
-    supported: tuple[str, ...] = ("md", "markdown", "myst")
+    supported: tuple[str, ...] = ('md', 'markdown', 'myst')
     """Aliases this parser supports."""
-
     settings_spec = RstParser.settings_spec
     """Runtime settings specification.
 
@@ -44,16 +42,16 @@ class MystParser(SphinxParser):
 
     - A sequence of option tuples
     """
-
-    config_section = "myst parser"
-    config_section_dependencies = ("parsers",)
+    config_section = 'myst parser'
+    config_section_dependencies = 'parsers',
     translate_section_name = None
 
     def get_transforms(self):
-        return super().get_transforms() + [
-            SortFootnotes,
+        """Return list of transforms to apply to the document."""
+        return [
             CollectFootnotes,
             ResolveAnchorIds,
+            SortFootnotes,
         ]
 
     def parse(self, inputstring: str, document: nodes.document) -> None:
@@ -63,21 +61,24 @@ class MystParser(SphinxParser):
         :param document: The root docutils node to add AST elements to
 
         """
-        # get the global config
-        config: MdParserConfig = document.settings.env.myst_config
-
-        # update the global config with the file-level config
+        config = document.settings
         try:
             topmatter = read_topmatter(inputstring)
-        except TopmatterReadError:
-            pass  # this will be reported during the render
+        except TopmatterReadError as err:
+            warning = create_warning(
+                config, err, node=document, location=None
+            )
+            warning(err.message)
+            topmatter = {}
         else:
-            if topmatter:
-                warning = lambda wtype, msg: create_warning(  # noqa: E731
-                    document, msg, wtype, line=1, append_to=document
-                )
-                config = merge_file_level(config, topmatter, warning)
+            # we do not want to include the topmatter in the rendering
+            inputstring = topmatter.pop("_content", inputstring)
 
+        # merge the file-level config into the sphinx config
+        config = merge_file_level(config, topmatter)
+
+        # create the MD parser
         parser = create_md_parser(config, SphinxRenderer)
-        parser.options["document"] = document
-        parser.render(inputstring)
+
+        # parse the document
+        parser.parse(inputstring, document)
