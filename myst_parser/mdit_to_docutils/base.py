@@ -1449,32 +1449,9 @@ class DocutilsRenderer(RendererProtocol):
         """Despite the name, this is actually a footnote definition, e.g. `[^a]: ...`"""
         target = token.meta["label"]
 
-        if target in self.document.nameids:
-            # note we chose to directly omit these footnotes in the parser,
-            # rather than let docutils/sphinx handle them, since otherwise you end up with a confusing warning:
-            # WARNING: Duplicate explicit target name: "x". [docutils]
-            # we use [ref.footnote] as the type/subtype, rather than a myst specific warning,
-            # to make it more aligned with sphinx warnings for unreferenced footnotes
-            self.create_warning(
-                f"Duplicate footnote definition found for label: '{target}'",
-                "footnote",
-                wtype="ref",
-                line=token_line(token),
-                append_to=self.current_node,
-            )
-            return
-
         footnote = nodes.footnote()
         self.add_line_and_source_path(footnote, token)
         footnote["names"].append(target)
-        if target.isdigit():
-            # a manually numbered footnote, similar to rST ``.. [1]``
-            footnote += nodes.label("", target)
-            self.document.note_footnote(footnote)
-        else:
-            # an auto-numbered footnote, similar to rST ``.. [#label]``
-            footnote["auto"] = 1
-            self.document.note_autofootnote(footnote)
 
         self.document.note_explicit_target(footnote, footnote)
         with self.current_node_context(footnote, append=True):
