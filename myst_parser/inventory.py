@@ -268,7 +268,6 @@ def match_with_wildcard(name: str, pattern: str | None) -> bool:
     """
     if pattern is None:
         return True
-    regex = _create_regex(pattern)
     return regex.fullmatch(name) is not None
 
 
