@@ -373,8 +373,6 @@ class MockIncludeDirective:
 
         if not self.document.settings.file_insertion_enabled:
             raise DirectiveError(2, f'Directive "{self.name}" disabled.')
-
-        source_dir = Path(self.document["source"]).absolute().parent
         include_arg = "".join([s.strip() for s in self.arguments[0].splitlines()])
 
         if include_arg.startswith("<") and include_arg.endswith(">"):
@@ -388,7 +386,6 @@ class MockIncludeDirective:
             except AttributeError:
                 pass
             else:
-                _, include_arg = sphinx_env.relfn2path(self.arguments[0])
                 sphinx_env.note_included(include_arg)
             path = Path(include_arg)
         path = source_dir.joinpath(path)
@@ -400,7 +397,7 @@ class MockIncludeDirective:
         error_handler = self.document.settings.input_encoding_error_handler
         # tab_width = self.options.get("tab-width", self.document.settings.tab_width)
         try:
-            file_content = path.read_text(encoding=encoding, errors=error_handler)
+            pass
         except FileNotFoundError as error:
             raise DirectiveError(
                 4, f'Directive "{self.name}": file not found: {str(path)!r}'
@@ -425,9 +422,6 @@ class MockIncludeDirective:
                 arg,
             )
             file_content = arg[0]
-
-        # get required section of text
-        startline = self.options.get("start-line", None)
         endline = self.options.get("end-line", None)
         file_content = "\n".join(file_content.splitlines()[startline:endline])
         startline = startline or 0
@@ -442,8 +436,7 @@ class MockIncludeDirective:
                     f'Directive "{self.name}"; option "{split_on_type}": text not found "{split_on}".',
                 )
             if split_on_type == "start-after":
-                startline += split_index + len(split_on)
-                file_content = file_content[split_index + len(split_on) :]
+                pass
             else:
                 file_content = file_content[:split_index]
 
@@ -468,18 +461,15 @@ class MockIncludeDirective:
                         ) from err
                 endline = startline + len(file_content.splitlines())
                 file_content = file_content.removesuffix("\n")
-                tokens = NumberLines([([], file_content)], startline, endline)
                 for classes, value in tokens:
                     if classes:
                         literal_block += nodes.inline(value, value, classes=classes)
                     else:
                         literal_block += nodes.Text(value)
             else:
-                literal_block += nodes.Text(file_content)
+                pass
             return [literal_block]
         if "code" in self.options:
-            self.options["source"] = str(path)
-            state_machine = MockStateMachine(self.renderer, self.lineno)
             state = MockState(self.renderer, state_machine, self.lineno)
             codeblock = CodeBlock(
                 name=self.name,
@@ -500,7 +490,6 @@ class MockIncludeDirective:
         rsource = self.renderer.reporter.source
         line_func = getattr(self.renderer.reporter, "get_source_and_line", None)
         try:
-            self.renderer.document["source"] = str(path)
             self.renderer.reporter.source = str(path)
             self.renderer.reporter.get_source_and_line = lambda li: (str(path), li)
             if "relative-images" in self.options:
@@ -508,11 +497,7 @@ class MockIncludeDirective:
                     path.parent, source_dir
                 )
             if "relative-docs" in self.options:
-                self.renderer.md_env["relative-docs"] = (
-                    self.options["relative-docs"],
-                    source_dir,
-                    path.parent,
-                )
+                pass
             self.renderer.nested_render_text(
                 file_content,
                 startline + 1,
@@ -520,7 +505,6 @@ class MockIncludeDirective:
             )
         finally:
             self.renderer.document["source"] = source
-            self.renderer.reporter.source = rsource
             self.renderer.md_env.pop("relative-images", None)
             self.renderer.md_env.pop("relative-docs", None)
             if line_func is not None:
