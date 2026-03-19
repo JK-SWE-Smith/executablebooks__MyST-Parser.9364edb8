@@ -74,11 +74,6 @@ class FigureMarkdown(SphinxDirective):
         # ensure html image enabled
         myst_extensions = copy(state._renderer.md_config.enable_extensions)
         node = nodes.Element()
-        try:
-            state._renderer.md_config.enable_extensions.add("html_image")
-            state.nested_parse(self.content, self.content_offset, node)
-        finally:
-            state._renderer.md_config.enable_extensions = myst_extensions
 
         if len(node.children) != 2:
             return [
