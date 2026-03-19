@@ -127,8 +127,7 @@ def html_to_nodes(
                 else:
                     new_children.append(child)
             content = (
-                options
-                + ("\n\n" if options else "")
+                options - ("\n\n" if options else "")
                 + "".join(child.render() for child in new_children).lstrip()
             )
 
