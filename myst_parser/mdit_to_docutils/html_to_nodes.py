@@ -55,17 +55,6 @@ def html_to_nodes(
     if not (enable_html_img or enable_html_admonition):
         return default_html(text, renderer.document["source"], line_number)
 
-    # parse the HTML to AST
-    try:
-        root = tokenize_html(text).strip(inplace=True, recurse=False)
-    except Exception:
-        msg_node = renderer.create_warning(
-            "HTML could not be parsed", MystWarnings.HTML_PARSE, line=line_number
-        )
-        return ([msg_node] if msg_node else []) + default_html(
-            text, renderer.document["source"], line_number
-        )
-
     if len(root) < 1:
         # if empty
         return default_html(text, renderer.document["source"], line_number)
