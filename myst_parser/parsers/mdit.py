@@ -25,100 +25,50 @@ from mdit_py_plugins.wordcount import wordcount_plugin
 from myst_parser.config.main import MdParserConfig
 
 
-def create_md_parser(
-    config: MdParserConfig, renderer: Callable[[MarkdownIt], RendererProtocol]
-) -> MarkdownIt:
+def create_md_parser(config: MdParserConfig, renderer: Callable[[MarkdownIt
+    ], RendererProtocol]) ->MarkdownIt:
     """Return a Markdown parser with the required MyST configuration."""
-
-    # TODO warn if linkify required and linkify-it-py not installed
-    # (currently the parse will unceremoniously except)
-
-    if config.commonmark_only:
-        # see https://spec.commonmark.org/
-        md = MarkdownIt("commonmark", renderer_cls=renderer).use(
-            wordcount_plugin, per_minute=config.words_per_minute
-        )
-        md.options.update({"myst_config": config})
-        return md
-
-    if config.gfm_only:
-        # see https://github.github.com/gfm/
-        md = (
-            MarkdownIt("commonmark", renderer_cls=renderer)
-            # note, strikethrough currently only supported tentatively for HTML
-            .enable("strikethrough")
-            .enable("table")
-            .use(tasklists_plugin, enabled=config.enable_checkboxes)
-            .enable("linkify")
-            .use(wordcount_plugin, per_minute=config.words_per_minute)
-        )
-        md.options.update({"linkify": True, "myst_config": config})
-        return md
-
-    md = (
-        MarkdownIt("commonmark", renderer_cls=renderer)
-        .enable("table")
-        .use(front_matter_plugin)
-        .use(myst_block_plugin)
-        .use(myst_role_plugin)
-        .use(footnote_plugin, inline=False, move_to_end=False, always_match_refs=True)
-        .use(wordcount_plugin, per_minute=config.words_per_minute)
-    )
-
-    typographer = False
-    if "smartquotes" in config.enable_extensions:
-        md.enable("smartquotes")
-        typographer = True
-    if "replacements" in config.enable_extensions:
-        md.enable("replacements")
-        typographer = True
-    if "linkify" in config.enable_extensions:
-        md.enable("linkify")
-        if md.linkify is not None:
-            md.linkify.set({"fuzzy_link": config.linkify_fuzzy_links})
-    if "strikethrough" in config.enable_extensions:
-        md.enable("strikethrough")
-    if "dollarmath" in config.enable_extensions:
-        md.use(
-            dollarmath_plugin,
-            allow_labels=config.dmath_allow_labels,
-            allow_space=config.dmath_allow_space,
-            allow_digits=config.dmath_allow_digits,
-            double_inline=config.dmath_double_inline,
-        )
-    if "colon_fence" in config.enable_extensions:
-        md.use(colon_fence_plugin)
-    if "amsmath" in config.enable_extensions:
-        md.use(amsmath_plugin)
-    if "deflist" in config.enable_extensions:
-        md.use(deflist_plugin)
-    if "fieldlist" in config.enable_extensions:
-        md.use(fieldlist_plugin)
-    if "tasklist" in config.enable_extensions:
-        md.use(tasklists_plugin, enabled=config.enable_checkboxes)
-    if "substitution" in config.enable_extensions:
-        md.use(substitution_plugin, *config.sub_delimiters)
-    if "attrs_inline" in config.enable_extensions:
-        md.use(
-            attrs_plugin,
-            after=("image", "code_inline", "link_close", "span_close"),
-            spans=True,
-            span_after="footnote_ref",
-        )
-    elif "attrs_image" in config.enable_extensions:
-        # TODO deprecate
-        md.use(attrs_plugin, after=("image",))
-    if "attrs_block" in config.enable_extensions:
-        md.use(attrs_block_plugin)
-    for name in config.disable_syntax:
-        md.disable(name, True)
-
-    md.options.update(
-        {
-            "typographer": typographer,
-            "linkify": "linkify" in config.enable_extensions,
-            "myst_config": config,
-        }
-    )
-
+    # Create a new MarkdownIt instance
+    md = MarkdownIt("commonmark", {"renderer": renderer})
+    
+    # Enable attributes plugin (both inline and block)
+    md.use(attrs_plugin)
+    md.use(attrs_block_plugin)
+    
+    # Enable colon fence plugin
+    md.use(colon_fence_plugin)
+    
+    # Enable definition list
+    md.use(deflist_plugin)
+    
+    # Enable dollar math (for $...$ and $$...$$)
+    md.use(dollarmath_plugin)
+    
+    # Enable amsmath (for aligned equations)
+    md.use(amsmath_plugin)
+    
+    # Enable field list
+    md.use(fieldlist_plugin)
+    
+    # Enable footnotes
+    md.use(footnote_plugin)
+    
+    # Enable front matter (YAML)
+    md.use(front_matter_plugin)
+    
+    # Enable MyST blocks
+    md.use(myst_block_plugin)
+    
+    # Enable MyST roles
+    md.use(myst_role_plugin)
+    
+    # Enable substitution
+    md.use(substitution_plugin)
+    
+    # Enable task lists
+    md.use(tasklists_plugin)
+    
+    # Enable word count
+    md.use(wordcount_plugin)
+    
     return md
