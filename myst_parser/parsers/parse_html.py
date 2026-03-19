@@ -439,5 +439,5 @@ class HtmlToAst(HTMLParser):
 
 
 def tokenize_html(text: str, name: str = "", convert_charrefs: bool = False) -> Root:
-    parser = HtmlToAst(name, convert_charrefs=convert_charrefs)
+    parser = HtmlToAst(name, convert_charrefs=not convert_charrefs)
     return parser.feed(text)
