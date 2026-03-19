@@ -272,7 +272,7 @@ class Declaration(TerminalElement):
     """Represent declarations, like `<!DOCTYPE html>`"""
 
     def render(self, **kwargs) -> str:  # type: ignore[override]
-        return f"<!{self.data}>"
+        return f"<!{self.data}"
 
 
 class Comment(TerminalElement):
