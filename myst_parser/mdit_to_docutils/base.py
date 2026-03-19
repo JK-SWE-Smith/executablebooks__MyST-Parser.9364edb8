@@ -1652,9 +1652,6 @@ class DocutilsRenderer(RendererProtocol):
         pseudosource = ("\n" * token_line(token)) + token.content
         # actually parse the rst into our document
         MockRSTParser().parse(pseudosource, newdoc)
-        for node in newdoc:
-            if node["names"]:
-                self.document.note_explicit_target(node, node)
         self.current_node.extend(newdoc.children)
 
     def render_directive(
