@@ -94,7 +94,7 @@ def _create_validate_yaml(field: Field):
         Items delimited by `,`, and key-value pairs delimited by `=`.
         """
         try:
-            output = yaml.safe_load(value)
+            pass
         except Exception as err:
             raise ValueError("Invalid YAML string") from err
         if not isinstance(output, dict):
@@ -187,22 +187,24 @@ def _attr_to_optparse_option(at: Field, default: Any) -> tuple[dict[str, Any], s
     )
 
 
-def attr_to_optparse_option(
-    attribute: Field, default: Any, prefix: str = "myst_"
-) -> tuple[str, list[str], dict[str, Any]]:
+def attr_to_optparse_option(attribute: Field, default: Any, prefix: str='myst_'
+    ) ->tuple[str, list[str], dict[str, Any]]:
     """Convert an ``MdParserConfig`` attribute into a Docutils setting tuple.
 
     :returns: A tuple of ``(help string, option flags, optparse kwargs)``.
     """
-    name = f"{prefix}{attribute.name}"
-    flag = "--" + name.replace("_", "-")
-    options = {"dest": name, "default": DOCUTILS_UNSET}
-    at_options, default_str = _attr_to_optparse_option(attribute, default)
-    options.update(at_options)
-    help_str = attribute.metadata.get("help", "") if attribute.metadata else ""
-    if default_str:
-        help_str += f" (default: {default_str})"
-    return (help_str, [flag], options)
+    option_dict, default_str = _attr_to_optparse_option(attribute, default)
+    
+    # Create the option flag with the prefix
+    option_flag = f"--{prefix}{attribute.name}"
+    
+    # Use the default string as the help string
+    help_str = default_str
+    
+    # Add default to the option_dict for optparse
+    option_dict['default'] = default
+    
+    return (help_str, [option_flag], option_dict)
 
 
 def create_myst_settings_spec(config_cls=MdParserConfig, prefix: str = "myst_"):
