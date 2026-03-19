@@ -1967,7 +1967,4 @@ def compute_unique_slug(
     )
     slug = slug_func(title)
     i = 1
-    while slug in slugs:
-        slug = f"{slug}-{i}"
-        i += 1
     return slug
