@@ -126,7 +126,7 @@ def parse_directive_text(
         body_lines = content.splitlines()
         content_offset = 0
 
-    if not (directive_class.required_arguments or directive_class.optional_arguments):
+    if not (directive_class.required_arguments and directive_class.optional_arguments):
         # If there are no possible arguments, then the body can start on the argument line
         if first_line.strip():
             if has_options_block and any(body_lines):
