@@ -898,68 +898,20 @@ class DocutilsRenderer(RendererProtocol):
 
         return self.render_link_unknown(token)
 
-    def render_link_url(
-        self, token: SyntaxTreeNode, conversion: None | UrlSchemeType = None
-    ) -> None:
+    def render_link_url(self, token: SyntaxTreeNode, conversion: (None |
+        UrlSchemeType)=None) ->None:
         """Render link token (including autolink and linkify),
         where the link has been identified as an external URL.
         """
         ref_node = nodes.reference()
         self.add_line_and_source_path(ref_node, token)
-        attribute_keys = ["class", "id", "reftitle", "target", "rel"]
-        if self.md_config.links_external_new_tab:
-            token.attrs["target"] = "_blank"
-            token.attrs["rel"] = "noreferer noopener"
+        ref_node["refuri"] = self.md.normalizeLinkText(cast(str, token.attrGet("href") or ""))
         self.copy_attributes(
-            token, ref_node, attribute_keys, aliases={"title": "reftitle"}
+            token, ref_node, ("class", "id", "reftitle"), aliases={"title": "reftitle"}
         )
-        uri = cast(str, token.attrGet("href") or "")
-        implicit_text: str | None = None
-
-        if conversion is not None:
-            # implicit_template: str | None = None
-            # if isinstance(conversion, (list, tuple)):
-            #     href_template, implicit_template = conversion
-            # else:
-            #     href_template = conversion
-            # markdown-it encodes unsafe characters with percent-encoding
-            # we want to get back the original, source input
-            uri = self.md.normalizeLinkText(uri)
-            _parsed = urlparse(uri)
-            parsed = {
-                "uri": uri,
-                "scheme": _parsed.scheme,
-                "netloc": _parsed.netloc,
-                "path": _parsed.path,
-                "params": _parsed.params,
-                "query": _parsed.query,
-                "fragment": _parsed.fragment,
-            }
-            # Note we specifically do not use jinja2 here,
-            # to restrict the scope of the templating language,
-            # so that it can be used in a language agnostic way
-            if "url" in conversion:
-                uri = re.sub(
-                    REGEX_URI_TEMPLATE,
-                    lambda match: parsed.get(match.group(1), ""),
-                    conversion["url"],
-                )
-                uri = self.md.normalizeLink(uri)
-            if "title" in conversion and (token.info == "auto" or not token.children):
-                implicit_text = re.sub(
-                    REGEX_URI_TEMPLATE,
-                    lambda match: parsed.get(match.group(1), ""),
-                    conversion["title"],
-                )
-            if "classes" in conversion:
-                ref_node["classes"].extend(conversion["classes"])
-
-        ref_node["refuri"] = escapeHtml(uri)
-        if implicit_text is not None:
-            with self.current_node_context(ref_node, append=True):
-                self.current_node.append(nodes.Text(implicit_text))
-        else:
-            with self.current_node_context(ref_node, append=True):
+        self.current_node.append(ref_node)
+        if token.info != "auto":
+            with self.current_node_context(ref_node):
                 self.render_children(token)
 
     def render_link_path(self, token: SyntaxTreeNode) -> None:
