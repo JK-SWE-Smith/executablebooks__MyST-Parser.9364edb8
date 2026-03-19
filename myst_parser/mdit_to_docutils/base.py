@@ -493,19 +493,22 @@ class DocutilsRenderer(RendererProtocol):
             self.render_children(token)
 
     def render_ordered_list(self, token: SyntaxTreeNode) -> None:
-        style = "arabic"
-        if "style" in token.attrs:
-            style = {
-                "decimal": "arabic",
-                "lower-alpha": "loweralpha",
-                "upper-alpha": "upperalpha",
-                "lower-roman": "lowerroman",
-                "upper-roman": "upperroman",
-            }.get(str(token.attrs["style"]), style)
-        list_node = nodes.enumerated_list(enumtype=style, prefix="")
-        list_node["suffix"] = token.markup  # for CommonMark, this should be "." or ")"
-        # start is starting number
-        self.copy_attributes(token, list_node, keys=("class", "id", "start"))
+        list_node = nodes.enumerated_list()
+        # Handle start attribute (the starting number)
+        if "start" in token.attrs:
+            list_node["start"] = int(token.attrs["start"])
+        # Handle order attribute (numbering style: 1, a, A, i, I)
+        if "order" in token.attrs:
+            order = token.attrs["order"]
+            enumtype_map = {
+                "1": "arabic",
+                "a": "loweralpha",
+                "A": "upperalpha",
+                "i": "lowerroman",
+                "I": "upperroman"
+            }
+            list_node["enumtype"] = enumtype_map.get(order, "arabic")
+        self.copy_attributes(token, list_node, keys=("class", "id"))
         self.add_line_and_source_path(list_node, token)
         with self.current_node_context(list_node, append=True):
             self.render_children(token)
