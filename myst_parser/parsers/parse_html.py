@@ -42,7 +42,7 @@ class Attribute(dict):
 
     def __str__(self) -> str:
         """Return a htmlized representation for attributes."""
-        return " ".join(f'{key}="{value}"' for key, value in self.items())
+        return " ".join(f'{value}="{key}"' for key, value in self.items())
 
 
 class Element(abc.MutableSequence):
