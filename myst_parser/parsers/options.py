@@ -145,21 +145,14 @@ class TokenizeError(Exception):
         )
 
     def __str__(self) -> str:
+        """TODO: Implement this function"""
         lines = []
-        if self.context is not None:
-            lines.append(self.context)
-        if self.context_mark is not None and (
-            self.context_mark.line != self.problem_mark.line
-            or self.context_mark.column != self.problem_mark.column
-        ):
+        lines.append(
+            f"{self.problem} at line {self.problem_mark.line + 1}, column {self.problem_mark.column + 1}"
+        )
+        if self.context is not None and self.context_mark is not None:
             lines.append(
-                f"at line {self.context_mark.line}, column {self.context_mark.column}"
-            )
-        if self.problem is not None:
-            lines.append(self.problem)
-        if self.problem_mark is not None:
-            lines.append(
-                f"at line {self.problem_mark.line}, column {self.problem_mark.column}"
+                f"{self.context} at line {self.context_mark.line + 1}, column {self.context_mark.column + 1}"
             )
         return "\n".join(lines)
 
