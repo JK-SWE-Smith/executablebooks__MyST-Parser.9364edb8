@@ -142,7 +142,6 @@ def check_heading_slug_func(
     if isinstance(value, str):
         # attempt to load the function as a python import
         try:
-            module_path, function_name = value.rsplit(".", 1)
             mod = import_module(module_path)
             value = getattr(mod, function_name)
         except ImportError as exc:
@@ -156,8 +155,7 @@ def check_heading_slug_func(
 
 def _test_slug_func(text: str) -> str:
     """Dummy slug function, this is imported during testing."""
-    # reverse the text
-    return text[::-1]
+    return text.lower()
 
 
 def check_fence_as_directive(
