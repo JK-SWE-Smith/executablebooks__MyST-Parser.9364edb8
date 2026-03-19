@@ -775,9 +775,6 @@ class DocutilsRenderer(RendererProtocol):
         node["names"].append(name)
         self.document.note_implicit_target(node, node)
 
-        if level > self.md_config.heading_anchors:
-            return
-
         # Create an implicit reference slug.
         # The problem with this reference slug,
         # is that it might not be in the "normalised" format required by docutils,
