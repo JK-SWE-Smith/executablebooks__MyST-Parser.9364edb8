@@ -95,10 +95,6 @@ def load(stream: IO, base_url: str | None = None) -> InventoryType:
     line = reader.readline().rstrip()
     if line == "# Sphinx inventory version 1":
         return _load_v1(reader, base_url)
-    elif line == "# Sphinx inventory version 2":
-        return _load_v2(reader, base_url)
-    else:
-        raise ValueError(f"invalid inventory header: {line}")
 
 
 def _load_v1(stream: InventoryFileReader, base_url: str | None) -> InventoryType:
