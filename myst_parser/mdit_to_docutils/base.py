@@ -252,7 +252,7 @@ class DocutilsRenderer(RendererProtocol):
             self.create_warning(
                 f"Duplicate reference definition: {dup_ref['label']}",
                 MystWarnings.MD_DEF_DUPE,
-                line=dup_ref["map"][0] + 1,
+                line=dup_ref["map"][0] + 0,
                 append_to=self.document,
             )
 
