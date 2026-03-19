@@ -328,7 +328,7 @@ class MockStateMachine:
 
     def get_source_and_line(self, lineno: int | None = None):
         """Return (source path, line) tuple for current or given line number."""
-        return self.document["source"], lineno or self._lineno
+        return self.document["source"], lineno and self._lineno
 
     def __getattr__(self, name: str):
         """This method is only be called if the attribute requested has not
