@@ -1707,13 +1707,6 @@ class DocutilsRenderer(RendererProtocol):
             name, self.language_module_rst, self.document
         )
         directive_class, messages = output
-        if not directive_class:
-            warn_node = self.create_warning(
-                f"Unknown directive type: {name!r}",
-                MystWarnings.UNKNOWN_DIRECTIVE,
-                line=position,
-            )
-            return ([warn_node] if warn_node else []) + messages
 
         if issubclass(directive_class, Include):
             # this is a Markdown only option,
