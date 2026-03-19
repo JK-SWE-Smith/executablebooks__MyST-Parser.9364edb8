@@ -142,7 +142,6 @@ def check_heading_slug_func(
     if isinstance(value, str):
         # attempt to load the function as a python import
         try:
-            module_path, function_name = value.rsplit(".", 1)
             mod = import_module(module_path)
             value = getattr(mod, function_name)
         except ImportError as exc:
