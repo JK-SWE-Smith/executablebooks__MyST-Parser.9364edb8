@@ -1414,11 +1414,6 @@ class DocutilsRenderer(RendererProtocol):
         self.current_node.append(node)
 
     def render_amsmath(self, token: SyntaxTreeNode) -> None:
-        # note docutils does not currently support the nowrap attribute
-        # or equation numbering, so this is overridden in the sphinx renderer
-        node = nodes.math_block(
-            token.content, token.content, nowrap=True, classes=["amsmath"]
-        )
         if token.meta["numbered"] != "*":
             node["numbered"] = True
         self.add_line_and_source_path(node, token)
