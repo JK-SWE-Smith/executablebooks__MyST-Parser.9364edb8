@@ -543,7 +543,6 @@ class DocutilsRenderer(RendererProtocol):
         with self.current_node_context(quote, append=True):
             self.render_children(token)
             if "attribution" in token.attrs:
-                attribution = nodes.attribution(token.attrs["attribution"], "")
                 self.add_line_and_source_path(attribution, token)
                 with self.current_node_context(attribution, append=True):
                     self.nested_render_text(
