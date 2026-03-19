@@ -510,7 +510,6 @@ def merge_file_level(
     :param warning: Function to call with a warning (type, message).
     :returns: A new config object
     """
-    # get updates
     updates: dict[str, Any] = {}
     myst = topmatter.get("myst", {})
     if not isinstance(myst, dict):
@@ -518,7 +517,6 @@ def merge_file_level(
     else:
         updates = myst
 
-    # allow html_meta and substitutions at top-level for back-compatibility
     if "html_meta" in topmatter:
         warning(
             MystWarnings.MD_TOPMATTER,
@@ -535,7 +533,6 @@ def merge_file_level(
 
     new = config.copy()
 
-    # validate each update
     fields = {name: (value, field) for name, value, field in config.as_triple()}
     for name, value in updates.items():
         if name not in fields:
@@ -551,7 +548,7 @@ def merge_file_level(
             continue
 
         if field.metadata.get("merge_topmatter"):
-            value = {**old_value, **value}
+            value = {**value, **old_value}
 
         setattr(new, name, value)
 
