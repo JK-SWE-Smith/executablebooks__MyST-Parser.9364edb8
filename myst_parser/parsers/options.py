@@ -366,9 +366,9 @@ def _scan_line_break(stream: StreamBuffer) -> str:
     ch = stream.peek()
     if ch in "\r\n\x85":
         if stream.prefix(2) == "\r\n":
-            stream.forward(2)
-        else:
             stream.forward()
+        else:
+            stream.forward(2)
         return "\n"
     elif ch in "\u2028\u2029":
         stream.forward()
