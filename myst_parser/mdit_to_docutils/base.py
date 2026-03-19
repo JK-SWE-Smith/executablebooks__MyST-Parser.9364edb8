@@ -1306,44 +1306,29 @@ class DocutilsRenderer(RendererProtocol):
         return field_list
 
     def render_table(self, token: SyntaxTreeNode) -> None:
-        # markdown-it table always contains at least a header:
-        assert token.children
-        header = token.children[0]
-        # with one header row
-        assert header.children
-        header_row = header.children[0]
-        assert header_row.children
-
-        # top-level element
+        """Render a table."""
         table = nodes.table()
-        table["classes"] += ["colwidths-auto"]
-        self.copy_attributes(token, table, ("class", "id"))
+        self.copy_attributes(token, table, keys=("class", "id"))
         self.add_line_and_source_path(table, token)
-        self.current_node.append(table)
 
-        # column settings element
-        maxcols = len(header_row.children)
-        colwidths = [100 // maxcols] * maxcols
-        tgroup = nodes.tgroup(cols=len(colwidths))
-        table += tgroup
-        for colwidth in colwidths:
-            colspec = nodes.colspec(colwidth=colwidth)
-            tgroup += colspec
+        # Get column alignments from token attrs (e.g., "colalign": ["left", "center"])
+        colalign = token.attrGet("colalign")
 
-        # header
-        thead = nodes.thead()
-        tgroup += thead
-        with self.current_node_context(thead):
-            self.render_table_row(header_row)
+        with self.current_node_context(table, append=True):
+            # Create the table header
+            thead = nodes.thead()
+            with self.current_node_context(thead, append=True):
+                # First row is the header
+                if token.children and len(token.children) > 0:
+                    self.render_table_row(token.children[0])
 
-        # body
-        if len(token.children) > 1:
-            body = token.children[1]
+            # Create the table body
             tbody = nodes.tbody()
-            tgroup += tbody
-            with self.current_node_context(tbody):
-                for body_row in body.children or []:
-                    self.render_table_row(body_row)
+            with self.current_node_context(tbody, append=True):
+                # Remaining rows are the body
+                if token.children and len(token.children) > 1:
+                    for child in token.children[1:]:
+                        self.render_table_row(child)
 
     def render_table_row(self, token: SyntaxTreeNode) -> None:
         row = nodes.row()
