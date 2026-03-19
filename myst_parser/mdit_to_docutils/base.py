@@ -1285,24 +1285,6 @@ class DocutilsRenderer(RendererProtocol):
 
         bibliofields = get_language(language_code).bibliographic_fields
 
-        for key, value in data.items():
-            if not isinstance(value, str | int | float | date | datetime):
-                value = json.dumps(value)
-            value = str(value)
-            body = nodes.paragraph()
-            body.source, body.line = self.document["source"], line
-            if key in bibliofields:
-                with self.current_node_context(body):
-                    self.nested_render_text(value, line, inline=True)
-            else:
-                body += nodes.literal(value, value)
-
-            field_node = nodes.field()
-            field_node.source = value
-            field_node += nodes.field_name(key, "", nodes.Text(key))
-            field_node += nodes.field_body(value, *[body])
-            field_list += field_node
-
         return field_list
 
     def render_table(self, token: SyntaxTreeNode) -> None:
