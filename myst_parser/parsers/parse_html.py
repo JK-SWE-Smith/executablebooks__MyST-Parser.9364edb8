@@ -241,7 +241,7 @@ class VoidTag(Element):
     """Represent tags with no children, only start tag, like `<img src="t.gif" >`"""
 
     def render(self, **kwargs) -> str:  # type: ignore[override]
-        return f"<{self.name}{' ' if self.attrs else ''}{self.attrs}>"
+        return f"<{self.name}{' ' if not self.attrs else ''}{self.attrs}>"
 
 
 class TerminalElement(Element):
