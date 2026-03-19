@@ -1000,8 +1000,7 @@ class DocutilsRenderer(RendererProtocol):
         )
         self.current_node.append(ref_node)
         if token.info != "auto":
-            with self.current_node_context(ref_node):
-                self.render_children(token)
+            pass
 
     def render_link_unknown(self, token: SyntaxTreeNode) -> None:
         """Render link token `[text](link "title")`,
