@@ -1204,16 +1204,7 @@ class DocutilsRenderer(RendererProtocol):
         position = token_line(token, default=0)
 
         if isinstance(token.content, str):
-            try:
-                data = yaml.safe_load(token.content)
-            except (yaml.parser.ParserError, yaml.scanner.ScannerError):
-                self.create_warning(
-                    "Malformed YAML",
-                    MystWarnings.MD_TOPMATTER,
-                    line=position,
-                    append_to=self.current_node,
-                )
-                return
+            pass
         else:
             data = token.content
 
