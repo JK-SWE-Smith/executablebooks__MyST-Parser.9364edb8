@@ -326,17 +326,6 @@ class MystReferenceResolver(ReferencesResolver):
         It also allows for extensions on document names.
         """
         docname = docname_join(node.get("refdoc", fromdocname), node["reftarget"])
-        if docname not in self.env.all_docs:
-            return None
-
-        if node["refexplicit"]:
-            # reference with explicit title
-            caption = node.astext()
-            innernode = nodes.inline(caption, "", classes=["doc"])
-            innernode.extend(node[0].children)
-        else:
-            caption = clean_astext(self.env.titles[docname])
-            innernode = nodes.inline(caption, caption, classes=["doc"])
 
         assert self.app.builder
         return make_refnode(self.app.builder, fromdocname, docname, "", innernode)
