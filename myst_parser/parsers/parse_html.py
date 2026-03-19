@@ -292,8 +292,9 @@ class Pi(TerminalElement):
 class Char(TerminalElement):
     """Represent character codes like: `&#0`"""
 
-    def render(self, **kwargs) -> str:  # type: ignore[override]
-        return f"&#{self.data};"
+    def render(self, **kwargs) -> str:
+        """TODO: Implement this function"""
+        return f"&#{self.data}"
 
 
 class Entity(TerminalElement):
