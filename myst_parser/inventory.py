@@ -479,20 +479,6 @@ def inventory_cli(inputs: None | list[str] = None):
         "base_url": base_url,
         "objects": {},
     }
-    for match in filter_inventories(
-        {"": invdata},
-        domains=args.domain,
-        otypes=args.object_type,
-        targets=args.name,
-    ):
-        if args.loc and not match_with_wildcard(match.loc, args.loc):
-            continue
-        filtered["objects"].setdefault(match.domain, {}).setdefault(match.otype, {})[
-            match.name
-        ] = {
-            "loc": match.loc,
-            "text": match.text,
-        }
 
     if args.format == "json":
         print(json.dumps(filtered, indent=2, sort_keys=False))
