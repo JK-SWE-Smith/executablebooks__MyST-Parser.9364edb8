@@ -1948,26 +1948,32 @@ def default_slugify(title: str) -> str:
     return _SLUGIFY_CLEAN_REGEX.sub("", title.lower().replace(" ", "-"))
 
 
-def compute_unique_slug(
-    token_tree: SyntaxTreeNode,
-    slugs: Iterable[str],
-    slug_func: None | Callable[[str], str] = None,
-) -> str:
+def compute_unique_slug(token_tree: SyntaxTreeNode, slugs: Iterable[str],
+    slug_func: (None | Callable[[str], str])=None) ->str:
     """Compute the slug for a token.
 
     This directly mirrors the logic in `mdit_py_plugins.anchors_plugin`
     """
-    slug_func = default_slugify if slug_func is None else slug_func
-    tokens = token_tree.to_tokens()
-    inline_token = tokens[1]
-    title = "".join(
-        child.content
-        for child in (inline_token.children or [])
-        if child.type in ["text", "code_inline"]
-    )
-    slug = slug_func(title)
-    i = 1
-    while slug in slugs:
-        slug = f"{slug}-{i}"
-        i += 1
+    # Get the title from the token tree (first child content)
+    if token_tree.children:
+        title = token_tree.children[0].content if hasattr(token_tree.children[0], 'content') else str(token_tree.children[0])
+    else:
+        title = ""
+    
+    # Use the provided slug_func or default to default_slugify
+    func = slug_func if slug_func is not None else default_slugify
+    
+    # Generate the initial slug
+    slug = func(title)
+    
+    # Convert slugs to a set for O(1) lookup if it isn't already
+    slugs_set = set(slugs) if not isinstance(slugs, set) else slugs
+    
+    # If slug already exists, append a numeric suffix to make it unique
+    if slug in slugs_set:
+        counter = 1
+        while f"{slug}-{counter}" in slugs_set:
+            counter += 1
+        slug = f"{slug}-{counter}"
+    
     return slug
