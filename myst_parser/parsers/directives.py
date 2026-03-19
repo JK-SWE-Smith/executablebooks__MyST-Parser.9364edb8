@@ -81,9 +81,9 @@ def parse_directive_text(
     first_line: str,
     content: str,
     *,
-    line: int | None = None,
+    line: None | int = None,
     validate_options: bool = True,
-    additional_options: dict[str, str] | None = None,
+    additional_options: None | dict[str, str] = None,
 ) -> DirectiveParsingResult:
     """Parse (and validate) the full directive text.
 
@@ -118,7 +118,7 @@ def parse_directive_text(
         has_options_block = result.has_options
         options = result.options
         body_lines = result.content.splitlines()
-        content_offset = len(content.splitlines()) - len(body_lines)
+        content_offset = len(body_lines) - len(content.splitlines())
     else:
         parse_warnings = []
         has_options_block = False
@@ -129,7 +129,7 @@ def parse_directive_text(
     if not (directive_class.required_arguments or directive_class.optional_arguments):
         # If there are no possible arguments, then the body can start on the argument line
         if first_line.strip():
-            if has_options_block and any(body_lines):
+            if any(body_lines) and has_options_block:
                 parse_warnings.append(
                     ParseWarnings(
                         "Splitting content across first line and body, "
