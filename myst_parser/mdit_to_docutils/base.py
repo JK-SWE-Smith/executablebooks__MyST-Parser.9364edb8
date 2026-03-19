@@ -1777,23 +1777,6 @@ class DocutilsRenderer(RendererProtocol):
                 state_machine=state_machine,
             )
 
-        # run directive
-        try:
-            result = directive_instance.run()
-        except DirectiveError as error:
-            msg_node = self.reporter.system_message(
-                error.level, error.msg, line=position
-            )
-            msg_node += nodes.literal_block(content, content)
-            result = [msg_node]
-        except MockingError as exc:
-            error_msg = self.reporter.error(
-                f"Directive '{name}' cannot be mocked: {exc.__class__.__name__}: {exc}",
-                nodes.literal_block(content, content),
-                line=position,
-            )
-            return [error_msg]
-
         assert isinstance(result, list), (
             f'Directive "{name}" must return a list of nodes.'
         )
