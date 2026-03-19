@@ -51,150 +51,173 @@ class Element(abc.MutableSequence):
     All xml/html entities inherit from this class.
     """
 
-    def __init__(self, name: str = "", attr: dict | None = None) -> None:
+    def __init__(self, name: str='', attr: (dict | None)=None) ->None:
         """Initialise the element."""
         self.name = name
-        self.attrs: Attribute = Attribute(attr or {})
-        self._parent: Element | None = None
+        self.attrs = Attribute() if attr is None else Attribute(attr)
         self._children: list[Element] = []
+        self._parent: Element | None = None
 
     @property
-    def parent(self) -> Element | None:
+    def parent(self) ->(Element | None):
         """Return parent."""
         return self._parent
 
     @property
-    def children(self) -> list[Element]:
+    def children(self) ->list[Element]:
         """Return copy of children."""
-        return self._children[:]
+        return self._children.copy()
 
-    def reset_children(self, children: list[Element], deepcopy: bool = False):
-        new_children = []
-        for i, item in enumerate(children):
-            assert isinstance(item, Element)
-            if deepcopy:
-                item = item.deepcopy()
-            if item._parent is None:
-                item._parent = self
-            elif item._parent != self:
-                raise AssertionError(f"different parent already set for item {i}")
-            new_children.append(item)
-        self._children = new_children
+    def reset_children(self, children: list[Element], deepcopy: bool=False):
+        """TODO: Implement this function"""
+        if deepcopy:
+            self._children = [child.deepcopy() for child in children]
+        else:
+            self._children = children
+        for child in self._children:
+            child._parent = self
 
-    def __getitem__(self, index: int) -> Element:  # type: ignore[override]
+    def __getitem__(self, index: int) ->Element:
+        """TODO: Implement this function"""
         return self._children[index]
 
-    def __setitem__(self, index: int, item: Element):  # type: ignore[override]
-        assert isinstance(item, Element)
-        if item._parent is not None and item._parent != self:
-            raise AssertionError(f"different parent already set for: {item!r}")
+    def __setitem__(self, index: int, item: Element):
+        """TODO: Implement this function"""
+        self._children[index] = item
         item._parent = self
-        return self._children.__setitem__(index, item)
 
-    def __delitem__(self, index: int):  # type: ignore[override]
-        return self._children.__delitem__(index)
+    def __delitem__(self, index: int):
+        """TODO: Implement this function"""
+        del self._children[index]
 
-    def __len__(self) -> int:
-        return self._children.__len__()
+    def __len__(self) ->int:
+        """TODO: Implement this function"""
+        return len(self._children)
 
-    def __iter__(self) -> Iterator[Element]:
-        yield from self._children
+    def __iter__(self) ->Iterator[Element]:
+        """TODO: Implement this function"""
+        return iter(self._children)
 
     def insert(self, index: int, item: Element):
-        assert isinstance(item, Element)
-        if item._parent is not None and item._parent != self:
-            raise AssertionError(f"different parent already set for: {item!r}")
+        """TODO: Implement this function"""
+        self._children.insert(index, item)
         item._parent = self
-        return self._children.insert(index, item)
 
-    def deepcopy(self) -> Element:
+    def deepcopy(self) ->Element:
         """Recursively copy and remove parent."""
-        _copy = self.__class__(self.name, self.attrs)
-        for child in self:
-            _copy_child = child.deepcopy()
-            _copy.append(_copy_child)
-        return _copy
+        new_element = self.__class__(self.name, dict(self.attrs))
+        new_element._children = [child.deepcopy() for child in self._children]
+        for child in new_element._children:
+            child._parent = new_element
+        return new_element
 
-    def __repr__(self) -> str:
-        text = f"{self.__class__.__name__}({self.name!r}"
-        if self.attrs:
-            text += f", {self.attrs!r}"
-        text += ")"
-        return text
+    def __repr__(self) ->str:
+        """TODO: Implement this function"""
+        return f"{self.__class__.__name__}({self.name!r}, {dict(self.attrs)!r})"
 
-    def render(
-        self,
-        tag_overrides: dict[str, Callable[[Element, dict], str]] | None = None,
-        **kwargs,
-    ) -> str:
+    def render(self, tag_overrides: (dict[str, Callable[[Element, dict],
+        str]] | None)=None, **kwargs) ->str:
         """Returns a HTML string representation of the element.
 
         :param tag_overrides: Provide a dictionary of render function
             for specific tag names, to override the normal render format
 
         """
-        raise NotImplementedError
+        """TODO: Implement this function"""
+        return "".join(child.render(tag_overrides=tag_overrides, **kwargs) for child in self._children)
 
-    def __str__(self) -> str:
+    def __str__(self) ->str:
+        """TODO: Implement this function"""
         return self.render()
 
-    def __eq__(self, item: Any) -> bool:
-        return item is self
+    def __eq__(self, item: Any) ->bool:
+        """TODO: Implement this function"""
+        if not isinstance(item, Element):
+            return False
+        if self.__class__ != item.__class__:
+            return False
+        if self.name != item.name:
+            return False
+        if self.attrs != item.attrs:
+            return False
+        if len(self._children) != len(item._children):
+            return False
+        for c1, c2 in zip(self._children, item._children):
+            if c1 != c2:
+                return False
+        return True
 
-    def walk(self, include_self: bool = False) -> Iterator[Element]:
+    def walk(self, include_self: bool=False) ->Iterator[Element]:
         """Walk through the xml/html AST."""
+        """TODO: Implement this function"""
         if include_self:
             yield self
-        for child in self:
-            yield child
-            yield from child.walk()
+        for child in self._children:
+            yield from child.walk(include_self=True)
 
-    def strip(self, inplace: bool = False, recurse: bool = False) -> Element:
+    def strip(self, inplace: bool=False, recurse: bool=False) ->Element:
         """Return copy with all `Data` tokens
         that only contain whitespace / newlines removed.
         """
-        element = self
-        if not inplace:
-            element = self.deepcopy()
-        element.reset_children(
-            [
-                e
-                for e in element.children
-                if not (isinstance(e, Data) and e.data.strip() == "")
-            ]
-        )
+        """TODO: Implement this function"""
+        if inplace:
+            result = self
+        else:
+            result = self.deepcopy()
+        
         if recurse:
-            for child in element:
-                child.strip(inplace=True, recurse=True)
-        return element
-
-    def find(
-        self,
-        identifier: str | type[Element],
-        attrs: dict | None = None,
-        classes: Iterable[str] | None = None,
-        include_self: bool = False,
-        recurse: bool = True,
-    ) -> Iterator[Element]:
-        """Find all elements that match name and specific attributes."""
-        iterator = self.walk() if recurse else self
-        if include_self:
-            iterator = itertools.chain([self], iterator)
-        test_func = (
-            (lambda c: isinstance(c, identifier))
-            if inspect.isclass(identifier)
-            else lambda c: c.name == identifier
-        )
-        classes = set(classes) if classes is not None else classes
-        for child in iterator:
-            if test_func(child):
-                if classes is not None and not classes.issubset(child.attrs.classes):
-                    continue
-                for key, value in (attrs or {}).items():
-                    if child.attrs[key] != value:
-                        break
+            to_remove = []
+            for child in result._children:
+                if isinstance(child, Data) and child.data.strip() == '':
+                    to_remove.append(child)
                 else:
-                    yield child
+                    child.strip(inplace=True, recurse=True)
+            for child in to_remove:
+                result._children.remove(child)
+        else:
+            result._children = [child for child in result._children if not (isinstance(child, Data) and child.data.strip() == '')]
+        
+        return result
+
+    def find(self, identifier: (str | type[Element]), attrs: (dict | None)=
+        None, classes: (Iterable[str] | None)=None, include_self: bool=
+        False, recurse: bool=True) ->Iterator[Element]:
+        """Find all elements that match name and specific attributes."""
+        """TODO: Implement this function"""
+        # Check if self matches
+        if self._matches(identifier, attrs, classes):
+            if include_self:
+                yield self
+        
+        # Recurse into children
+        if recurse:
+            for child in self._children:
+                yield from child.find(identifier, attrs, classes, include_self=True, recurse=True)
+    
+    def _matches(self, identifier: (str | type[Element]), attrs: (dict | None), classes: (Iterable[str] | None)) -> bool:
+        """Check if this element matches the given criteria."""
+        # Check identifier (name or type)
+        if isinstance(identifier, str):
+            if self.name != identifier:
+                return False
+        elif isinstance(identifier, type):
+            if not isinstance(self, identifier):
+                return False
+        
+        # Check attributes
+        if attrs:
+            for key, value in attrs.items():
+                if self.attrs.get(key) != value:
+                    return False
+        
+        # Check classes
+        if classes:
+            element_classes = set(self.attrs.classes)
+            required_classes = set(classes)
+            if not required_classes.issubset(element_classes):
+                return False
+        
+        return True
 
 
 class Root(Element):
