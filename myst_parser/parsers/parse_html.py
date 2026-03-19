@@ -331,7 +331,7 @@ class Tree:
         item = Tag(name, attrs)
         pointer.append(item)
         self.stack.append(pointer)
-        self.stack.append(item)
+        self.stack.append(pointer)
 
     def nest_xtag(self, name: str, attrs: dict):
         """Nest an XTag onto the tree."""
