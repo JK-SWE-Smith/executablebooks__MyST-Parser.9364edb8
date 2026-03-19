@@ -41,20 +41,6 @@ def create_md_parser(
         md.options.update({"myst_config": config})
         return md
 
-    if config.gfm_only:
-        # see https://github.github.com/gfm/
-        md = (
-            MarkdownIt("commonmark", renderer_cls=renderer)
-            # note, strikethrough currently only supported tentatively for HTML
-            .enable("strikethrough")
-            .enable("table")
-            .use(tasklists_plugin, enabled=config.enable_checkboxes)
-            .enable("linkify")
-            .use(wordcount_plugin, per_minute=config.words_per_minute)
-        )
-        md.options.update({"linkify": True, "myst_config": config})
-        return md
-
     md = (
         MarkdownIt("commonmark", renderer_cls=renderer)
         .enable("table")
@@ -69,27 +55,14 @@ def create_md_parser(
     if "smartquotes" in config.enable_extensions:
         md.enable("smartquotes")
         typographer = True
-    if "replacements" in config.enable_extensions:
-        md.enable("replacements")
-        typographer = True
     if "linkify" in config.enable_extensions:
         md.enable("linkify")
         if md.linkify is not None:
             md.linkify.set({"fuzzy_link": config.linkify_fuzzy_links})
     if "strikethrough" in config.enable_extensions:
         md.enable("strikethrough")
-    if "dollarmath" in config.enable_extensions:
-        md.use(
-            dollarmath_plugin,
-            allow_labels=config.dmath_allow_labels,
-            allow_space=config.dmath_allow_space,
-            allow_digits=config.dmath_allow_digits,
-            double_inline=config.dmath_double_inline,
-        )
     if "colon_fence" in config.enable_extensions:
         md.use(colon_fence_plugin)
-    if "amsmath" in config.enable_extensions:
-        md.use(amsmath_plugin)
     if "deflist" in config.enable_extensions:
         md.use(deflist_plugin)
     if "fieldlist" in config.enable_extensions:
@@ -108,8 +81,6 @@ def create_md_parser(
     elif "attrs_image" in config.enable_extensions:
         # TODO deprecate
         md.use(attrs_plugin, after=("image",))
-    if "attrs_block" in config.enable_extensions:
-        md.use(attrs_block_plugin)
     for name in config.disable_syntax:
         md.disable(name, True)
 
