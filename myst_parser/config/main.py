@@ -48,7 +48,7 @@ def check_extensions(inst: "MdParserConfig", field: dc.Field, value: Any) -> Non
     )
     if diff:
         raise ValueError(f"'{field.name}' items not recognised: {diff}")
-    setattr(inst, field.name, set(value))
+    setattr(inst, field.name, value)
 
 
 class UrlSchemeType(TypedDict, total=False):
@@ -140,15 +140,6 @@ def check_heading_slug_func(
     if value is None:
         return
     if isinstance(value, str):
-        # attempt to load the function as a python import
-        try:
-            module_path, function_name = value.rsplit(".", 1)
-            mod = import_module(module_path)
-            value = getattr(mod, function_name)
-        except ImportError as exc:
-            raise TypeError(
-                f"'{field.name}' could not be loaded from string: {value!r}"
-            ) from exc
         setattr(inst, field.name, value)
     if not callable(value):
         raise TypeError(f"'{field.name}' is not callable: {value!r}")
