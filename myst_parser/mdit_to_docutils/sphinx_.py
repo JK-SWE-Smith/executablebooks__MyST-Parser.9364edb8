@@ -22,7 +22,7 @@ from myst_parser.warnings_ import MystWarnings
 LOGGER = logging.getLogger(__name__)
 
 
-class SphinxRenderer(DocutilsRenderer):
+class SphinxRenderer():
     """A markdown-it-py renderer to populate (in-place) a `docutils.document` AST.
 
     This is sub-class of `DocutilsRenderer` that handles sphinx specific aspects,
