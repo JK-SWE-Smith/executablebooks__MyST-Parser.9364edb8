@@ -106,19 +106,48 @@ class SphinxRenderer(DocutilsRenderer):
         self._process_wrap_node(wrap_node, token, explicit, classes, destination)
 
     def render_link_path(self, token: SyntaxTreeNode) -> None:
-        destination = self.md.normalizeLinkText(cast(str, token.attrGet("href") or ""))
-        destination = destination.removeprefix("path:")
+        """Render link token for path-based links.
+    
+        This handles links that point to file paths, which may be documents
+        (creating cross-references) or other files (creating download references).
+        """
+        destination = cast(str, token.attrGet("href") or "")
+        destination = self.md.normalizeLinkText(destination)
         destination = self._handle_relative_docs(destination)
+
         explicit = (token.info != "auto") and (len(token.children or []) > 0)
-        wrap_node = addnodes.download_reference(
-            refdomain=None,
-            reftarget=destination,
-            refdoc=self.sphinx_env.docname,
-            reftype="myst",
-            refexplicit=explicit,
-        )
-        classes = ["xref", "download", "myst"]
-        self._process_wrap_node(wrap_node, token, explicit, classes, destination)
+        kwargs = {
+            "refdoc": self.sphinx_env.docname,
+            "reftype": "myst",
+            "refexplicit": explicit,
+        }
+        path_dest, *_path_ids = destination.split("#", maxsplit=1)
+        path_id = _path_ids[0] if _path_ids else None
+
+        potential_path: None | Path = None
+        if self.sphinx_env.srcdir:  # not set in some test situations
+            _, path_str = self.sphinx_env.relfn2path(path_dest, self.sphinx_env.docname)
+            potential_path = Path(path_str)
+
+        if potential_path and potential_path.is_file():
+            docname = self.sphinx_env.path2doc(str(potential_path))
+            if docname:
+                wrap_node = addnodes.pending_xref(
+                    refdomain="doc", reftarget=docname, reftargetid=path_id, **kwargs
+                )
+                classes = ["xref", "myst"]
+            else:
+                wrap_node = addnodes.download_reference(
+                    refdomain=None, reftarget=path_dest, **kwargs
+                )
+                classes = ["xref", "download", "myst"]
+        else:
+            wrap_node = addnodes.pending_xref(
+                refdomain=None, reftarget=destination, **kwargs
+            )
+            classes = ["xref", "myst"]
+
+        self._process_wrap_node(wrap_node, token, explicit, classes, path_dest)
 
     def render_link_unknown(self, token: SyntaxTreeNode) -> None:
         """Render link token `[text](link "title")`,
