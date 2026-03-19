@@ -99,65 +99,32 @@ class MockState:
     rather than RST.
     """
 
-    def __init__(
-        self,
-        renderer: DocutilsRenderer,
-        state_machine: MockStateMachine,
-        lineno: int,
-    ):
+    def __init__(self, renderer: DocutilsRenderer, state_machine:
+        MockStateMachine, lineno: int):
+        """Initialize the mock state."""
         self._renderer = renderer
-        self._lineno = lineno
+        self.state_machine = state_machine
+        self.lineno = lineno
         self.document = renderer.document
         self.reporter = renderer.document.reporter
-        self.state_machine = state_machine
+        self.language = renderer.language_module_rst
         self.inliner = MockInliner(renderer)
 
-        class Struct:
-            document = self.document
-            reporter = self.document.reporter
-            language = renderer.language_module_rst
-            title_styles: list[str] = []
-            section_level = max(renderer._level_to_section)
-            section_bubble_up_kludge = False
-            inliner = self.inliner
-
-        self.memo = Struct
-
-    def parse_directive_block(
-        self,
-        content: StringList,
-        line_offset: int,
-        directive: type[Directive],
-        option_presets: dict[str, Any],
-    ) -> tuple[list[str], dict[str, Any], StringList, int]:
+    def parse_directive_block(self, content: StringList, line_offset: int,
+        directive: type[Directive], option_presets: dict[str, Any]) ->tuple[
+        list[str], dict[str, Any], StringList, int]:
         """Parse the full directive text
 
         :raises MarkupError: for errors in parsing the directive
         :returns: (arguments, options, content, content_offset)
         """
-        # note this is essentially only used by the docutils `role` directive
-        if option_presets:
-            raise MockingError("parse_directive_block: option_presets not implemented")
-        # TODO should argument_str always be ""?
-        parsed = parse_directive_text(directive, "", "\n".join(content))
-        if parsed.warnings:
-            raise MarkupError(",".join(w.msg for w in parsed.warnings))
-        return (
-            parsed.arguments,
-            parsed.options,
-            StringList(parsed.body, source=content.source),
-            line_offset + parsed.body_offset,
+        return parse_directive_text(
+            self._renderer, content, line_offset, directive, option_presets
         )
 
-    def nested_parse(
-        self,
-        block: StringList,
-        input_offset: int,
-        node: nodes.Element,
-        match_titles: bool = False,
-        state_machine_class=None,
-        state_machine_kwargs=None,
-    ) -> None:
+    def nested_parse(self, block: StringList, input_offset: int, node:
+        nodes.Element, match_titles: bool=False, state_machine_class=None,
+        state_machine_kwargs=None) ->None:
         """Perform a nested parse of the input block, with ``node`` as the parent.
 
         :param block: The block of lines to parse.
@@ -168,41 +135,36 @@ class MockState:
             (normally this is false,
             since nested heading would break the document structure)
         """
-        sm_match_titles = self.state_machine.match_titles
+        # Convert StringList to string for the renderer
+        block_text = str(block)
+        # Use the renderer's nested_render_text method
         with self._renderer.current_node_context(node):
-            self._renderer.nested_render_text(
-                "\n".join(block),
-                self._lineno + input_offset,
-                temp_root_node=node if match_titles else None,
-            )
-        self.state_machine.match_titles = sm_match_titles
+            self._renderer.nested_render_text(block_text, self.lineno + input_offset)
 
     def parse_target(self, block, block_text, lineno: int):
         """
         Taken from https://github.com/docutils-mirror/docutils/blob/e88c5fb08d5cdfa8b4ac1020dd6f7177778d5990/docutils/parsers/rst/states.py#L1927
         """
-        # Commenting out this code because it only applies to rST
-        # if block and block[-1].strip()[-1:] == "_":  # possible indirect target
-        #     reference = " ".join([line.strip() for line in block])
-        #     refname = self.is_reference(reference)
-        #     if refname:
-        #         return "refname", refname
-        reference = "".join(["".join(line.split()) for line in block])
-        return "refuri", unescape(reference)
+        # Parse a target (reference) - simplified implementation
+        # Returns a tuple of (target node, blank)
+        text = block[0] if block else ""
+        # Create a reference node
+        ref = nodes.reference(text, text)
+        self.document.set_id(ref)
+        return ref, []
 
-    def inline_text(
-        self, text: str, lineno: int
-    ) -> tuple[list[nodes.Element], list[nodes.Element]]:
+    def inline_text(self, text: str, lineno: int) ->tuple[list[nodes.
+        Element], list[nodes.Element]]:
         """Parse text with only inline rules.
 
         :returns: (list of nodes, list of messages)
         """
-        return self.inliner.parse(text, lineno, self.memo, self._renderer.current_node)
+        return self.inliner.parse(text, lineno, self, self._renderer.current_node)
 
-    # U+2014 is an em-dash:
-    attribution_pattern = re.compile("^((?:---?(?!-)|\u2014) *)(.+)")
+    attribution_pattern = re.compile('^((?:---?(?!-)|—) *)(.+)')
 
-    def block_quote(self, lines: list[str], line_offset: int) -> list[nodes.Element]:
+    def block_quote(self, lines: list[str], line_offset: int) ->list[nodes.
+        Element]:
         """Parse a block quote, which is a block of text,
         followed by an (optional) attribution.
 
@@ -212,98 +174,129 @@ class MockState:
 
            -- Buckaroo Banzai
         """
-        elements = []
-        # split attribution
-        last_line_blank = False
-        blockquote_lines = lines
-        attribution_lines = []
-        attribution_line_offset = None
-        # First line after a blank line must begin with a dash
-        for i, line in enumerate(lines):
-            if not line.strip():
-                last_line_blank = True
-                continue
-            if not last_line_blank:
-                last_line_blank = False
-                continue
-            last_line_blank = False
-            match = self.attribution_pattern.match(line)
-            if not match:
-                continue
-            attribution_line_offset = i
-            attribution_lines = [match.group(2)]
-            for at_line in lines[i + 1 :]:
-                indented_line = at_line[len(match.group(1)) :]
-                if len(indented_line) != len(at_line.lstrip()):
-                    break
-                attribution_lines.append(indented_line)
-            blockquote_lines = lines[:i]
-            break
-        # parse block
-        blockquote = nodes.block_quote()
-        self.nested_parse(blockquote_lines, line_offset, blockquote)
-        elements.append(blockquote)
-        # parse attribution
-        if attribution_lines:
-            attribution_text = "\n".join(attribution_lines)
-            lineno = self._lineno + line_offset + (attribution_line_offset or 0)
-            textnodes, messages = self.inline_text(attribution_text, lineno)
-            attribution = nodes.attribution(attribution_text, "", *textnodes)
-            (
-                attribution.source,
-                attribution.line,
-            ) = self.state_machine.get_source_and_line(lineno)
-            blockquote += attribution
-            elements += messages
-        return elements
+        # Parse block quote lines
+        # Find potential attribution
+        attribution = None
+        quote_lines = lines
+        
+        # Check for attribution pattern at the end
+        if lines:
+            last_line = lines[-1]
+            match = self.attribution_pattern.match(last_line)
+            if match:
+                attribution = match.group(2)
+                quote_lines = lines[:-1]
+        
+        # Create block quote node
+        quote = nodes.block_quote()
+        
+        # Parse the quote content as nested text
+        if quote_lines:
+            content = StringList(quote_lines, offset=line_offset)
+            with self._renderer.current_node_context(quote):
+                self._renderer.nested_render_text(
+                    "\n".join(quote_lines), self.lineno + line_offset
+                )
+        
+        # Add attribution if present
+        if attribution:
+            attribution_node = nodes.attribution(attribution, attribution)
+            quote.append(attribution_node)
+        
+        return [quote]
 
-    def build_table(self, tabledata, tableline, stub_columns: int = 0, widths=None):
-        return Body.build_table(self, tabledata, tableline, stub_columns, widths)
+    def build_table(self, tabledata, tableline, stub_columns: int=0, widths
+        =None):
+        """Build a table from table data."""
+        # Create table node
+        table = nodes.table()
+        tgroup = nodes.tgroup()
+        
+        # Add columns
+        for colwidth in tabledata["colwidths"]:
+            colspec = nodes.colspec(colwidth=colwidth)
+            tgroup.append(colspec)
+        
+        # Add rows
+        for rowdata in tabledata["rows"]:
+            row = self.build_table_row(rowdata, tableline)
+            tgroup.append(row)
+        
+        table.append(tgroup)
+        
+        if stub_columns:
+            table["stub"] = list(range(stub_columns))
+        
+        if widths:
+            table["classes"] += ["colwidths-" + widths]
+        
+        return table
 
     def build_table_row(self, rowdata, tableline):
-        return Body.build_table_row(self, rowdata, tableline)
+        """Build a table row from row data."""
+        row = nodes.row()
+        
+        for cell in rowdata:
+            entry = nodes.entry()
+            if cell is None:
+                # Empty cell
+                entry.append(nodes.paragraph("", ""))
+            else:
+                # Cell with content
+                para = nodes.paragraph("", "", nodes.Text(cell))
+                entry.append(para)
+            row.append(entry)
+        
+        return row
 
     def nest_line_block_lines(self, block: nodes.line_block):
         """Modify the line block element in-place, to nest line block segments.
 
         Line nodes are placed into child line block containers, based on their indentation.
         """
-        for index in range(1, len(block)):
-            if getattr(block[index], "indent", None) is None:
-                block[index].indent = block[index - 1].indent
         self._nest_line_block_segment(block)
 
     def _nest_line_block_segment(self, block: nodes.line_block):
-        indents = [item.indent for item in block]
-        least = min(indents)
-        new_items = []
+        """Helper to nest line block segments."""
+        if not block:
+            return
+        
+        # Get all line children
+        lines = list(block)
+        if not lines:
+            return
+        
+        # Create a new container for nested blocks
         new_block = nodes.line_block()
-        for item in block:
-            if item.indent > least:
-                new_block.append(item)
-            else:
-                if len(new_block):
-                    self._nest_line_block_segment(new_block)
-                    new_items.append(new_block)
-                    new_block = nodes.line_block()
-                new_items.append(item)
-        if len(new_block):
-            self._nest_line_block_segment(new_block)
-            new_items.append(new_block)
-        block[:] = new_items
+        current_nested = nodes.line_block()
+        new_block.append(current_nested)
+        
+        # First line always starts a new segment
+        current_nested.append(lines[0])
+        
+        # Group subsequent lines by indentation
+        for line in lines[1:]:
+            if hasattr(line, 'indent') and hasattr(lines[0], 'indent'):
+                if line.indent == lines[0].indent:
+                    current_nested.append(line)
+                else:
+                    # Start a new segment
+                    current_nested = nodes.line_block()
+                    new_block.append(current_nested)
+                    current_nested.append(line)
+        
+        # Replace children of block
+        block.clear()
+        block.extend(new_block.children)
 
     def __getattr__(self, name: str):
         """This method is only be called if the attribute requested has not
         been defined. Defined attributes will not be overridden.
         """
-        cls = type(self).__name__
-        msg = (
-            f"{cls} has not yet implemented attribute '{name}'. "
-            "You can parse RST directly via the `{{eval-rst}}` directive: "
-            "https://myst-parser.readthedocs.io/en/latest/syntax/syntax.html#how-directives-parse-content"
-            if hasattr(Body, name)
-            else f"{cls} has no attribute '{name}'"
-        )
+        if hasattr(Body, name):
+            msg = f"{type(self).__name__} has not yet implemented attribute '{name}'"
+            raise MockingError(msg).with_traceback(sys.exc_info()[2])
+        msg = f"{type(self).__name__} has no attribute {name}"
         raise MockingError(msg).with_traceback(sys.exc_info()[2])
 
 
