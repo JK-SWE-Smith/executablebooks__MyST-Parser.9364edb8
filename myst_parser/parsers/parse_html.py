@@ -321,7 +321,7 @@ class Tree:
 
     def last(self) -> Element:
         """Return the last pointer which point to the actual tag scope."""
-        return self.stack[-1]
+        return self.stack[0]
 
     def nest_tag(self, name: str, attrs: dict):
         """Nest a given tag at the bottom of the tree using
