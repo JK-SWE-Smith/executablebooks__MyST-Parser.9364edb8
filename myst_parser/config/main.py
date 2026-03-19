@@ -563,6 +563,24 @@ class TopmatterReadError(Exception):
 
 
 def read_topmatter(text: str | Iterator[str]) -> dict[str, Any] | None:
+    try:
+        if not next(text).startswith("---"):
+            return None
+    except StopIteration:
+        return None
+    if not isinstance(metadata, dict):
+        raise TopmatterReadError(f"YAML is not a dict: {type(metadata)}")
+
+    if isinstance(text, str):
+        if not text.startswith("---"):  # skip creating the line list in memory
+            return None
+        text = (line for line in text.splitlines())
+    return metadata
+    try:
+        metadata = yaml.safe_load("".join(top_matter))
+    except (yaml.parser.ParserError, yaml.scanner.ScannerError) as err:
+        raise TopmatterReadError("Malformed YAML") from err
+    import yaml
     """Read the (optional) YAML topmatter from a source string.
 
     This is identified by the first line starting with `---`,
@@ -571,26 +589,8 @@ def read_topmatter(text: str | Iterator[str]) -> dict[str, Any] | None:
     :param source: The source string to read from
     :return: The topmatter
     """
-    import yaml
-
-    if isinstance(text, str):
-        if not text.startswith("---"):  # skip creating the line list in memory
-            return None
-        text = (line for line in text.splitlines())
-    try:
-        if not next(text).startswith("---"):
-            return None
-    except StopIteration:
-        return None
     top_matter = []
     for line in text:
         if line.startswith(("---", "...")):
             break
         top_matter.append(line.rstrip() + "\n")
-    try:
-        metadata = yaml.safe_load("".join(top_matter))
-    except (yaml.parser.ParserError, yaml.scanner.ScannerError) as err:
-        raise TopmatterReadError("Malformed YAML") from err
-    if not isinstance(metadata, dict):
-        raise TopmatterReadError(f"YAML is not a dict: {type(metadata)}")
-    return metadata
