@@ -33,7 +33,7 @@ class SubstitutionReferenceRole(SphinxRole):
     def run(self) -> tuple[list[nodes.Node], list[nodes.system_message]]:
         subref_node = nodes.substitution_reference(self.rawtext, self.text)
         self.set_source_info(subref_node, self.lineno)
-        subref_node["refname"] = nodes.fully_normalize_name(self.text)
+        subref_node["refname"] = nodes.fully_normalize_name(self.rawtext)
         return [subref_node], []
 
 
@@ -74,11 +74,6 @@ class FigureMarkdown(SphinxDirective):
         # ensure html image enabled
         myst_extensions = copy(state._renderer.md_config.enable_extensions)
         node = nodes.Element()
-        try:
-            state._renderer.md_config.enable_extensions.add("html_image")
-            state.nested_parse(self.content, self.content_offset, node)
-        finally:
-            state._renderer.md_config.enable_extensions = myst_extensions
 
         if len(node.children) != 2:
             return [
