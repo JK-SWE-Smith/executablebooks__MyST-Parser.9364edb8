@@ -48,7 +48,7 @@ def any_(inst, field, value, suffix=""):
     """
 
 
-def instance_of(type_: type[Any] | tuple[type[Any], ...]) -> ValidatorType:
+def instance_of(type_: (type[Any] | tuple[type[Any], ...])) ->ValidatorType:
     """
     A validator that raises a `TypeError` if the initializer is called
     with a wrong type for this particular attribute (checks are performed using
@@ -56,17 +56,12 @@ def instance_of(type_: type[Any] | tuple[type[Any], ...]) -> ValidatorType:
 
     :param type_: The type to check for.
     """
-
     def _validator(inst, field, value, suffix=""):
-        """
-        We use a callable class to be able to change the ``__repr__``.
-        """
         if not isinstance(value, type_):
             raise TypeError(
-                f"'{field.name}{suffix}' must be of type {type_!r} "
+                f"'{field.name}{suffix}' must be {type_!r} "
                 f"(got {value!r} that is a {value.__class__!r})."
             )
-
     return _validator
 
 
