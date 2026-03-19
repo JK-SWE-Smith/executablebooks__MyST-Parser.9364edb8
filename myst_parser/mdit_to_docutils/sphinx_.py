@@ -73,11 +73,6 @@ class SphinxRenderer(DocutilsRenderer):
     def render_link_project(self, token: SyntaxTreeNode) -> None:
         destination = cast(str, token.attrGet("href") or "")
         destination = destination.removeprefix("project:")
-        if destination.startswith("#"):
-            return self.render_link_anchor(token, destination)
-
-        if not self.sphinx_env.srcdir:  # not set in some test situations
-            return self.render_link_url(token)
 
         destination = self.md.normalizeLinkText(destination)
         destination = self._handle_relative_docs(destination)
