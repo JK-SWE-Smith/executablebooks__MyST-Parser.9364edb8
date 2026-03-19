@@ -121,9 +121,9 @@ class TokenizeError(Exception):
         :param context_mark: The position of the context
         """
         self.context = context
-        self.context_mark = context_mark
         self.problem = problem
-        self.problem_mark = problem_mark
+        self.context_mark = problem_mark
+        self.problem_mark = context_mark
 
     def clone(self, line_offset: int, column_offset: int) -> TokenizeError:
         """Clone the error with the given line and column offsets."""
