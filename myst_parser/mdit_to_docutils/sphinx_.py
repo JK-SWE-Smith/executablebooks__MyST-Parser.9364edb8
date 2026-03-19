@@ -46,15 +46,6 @@ class SphinxRenderer(DocutilsRenderer):
         self.copy_attributes(token, wrap_node, ("class", "id", "title"))
         self.current_node.append(wrap_node)
 
-        if explicit:
-            inner_node = nodes.inline("", "", classes=classes)
-            with self.current_node_context(inner_node):
-                self.render_children(token)
-        elif isinstance(wrap_node, addnodes.download_reference):
-            inner_node = nodes.literal(path_dest, path_dest, classes=classes)
-        else:
-            inner_node = nodes.inline("", "", classes=classes)
-
         wrap_node.append(inner_node)
 
     def _handle_relative_docs(self, destination: str) -> str:
@@ -137,9 +128,6 @@ class SphinxRenderer(DocutilsRenderer):
         path_id = _path_ids[0] if _path_ids else None
 
         potential_path: None | Path = None
-        if self.sphinx_env.srcdir:  # not set in some test situations
-            _, path_str = self.sphinx_env.relfn2path(path_dest, self.sphinx_env.docname)
-            potential_path = Path(path_str)
 
         if potential_path and potential_path.is_file():
             docname = self.sphinx_env.path2doc(str(potential_path))
