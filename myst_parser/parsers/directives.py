@@ -191,10 +191,6 @@ def _parse_directive_options(
     elif content.lstrip().startswith(":"):
         content_lines = content.splitlines()
         yaml_lines = []
-        while content_lines:
-            if not content_lines[0].lstrip().startswith(":"):
-                break
-            yaml_lines.append(content_lines.pop(0).lstrip()[1:])
         options_block = "\n".join(yaml_lines)
         content = "\n".join(content_lines)
 
@@ -267,31 +263,6 @@ def _parse_directive_options(
     unknown_options: list[str] = []
     new_options: dict[str, Any] = {}
     value: str | None
-    for name, value in options.items():
-        try:
-            converter = options_spec[name]
-        except KeyError:
-            unknown_options.append(name)
-            continue
-        if not value:
-            # restructured text parses empty option values as None
-            value = None
-        if converter is flag:
-            # flag will error if value is not empty,
-            # but to be more permissive we allow any value
-            value = None
-        try:
-            converted_value = converter(value)
-        except (ValueError, TypeError) as error:
-            validation_errors.append(
-                ParseWarnings(
-                    f"Invalid option value for {name!r}: {value}: {error}",
-                    line,
-                    MystWarnings.DIRECTIVE_OPTION,
-                )
-            )
-        else:
-            new_options[name] = converted_value
 
     if unknown_options:
         validation_errors.append(
