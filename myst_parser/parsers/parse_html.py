@@ -218,7 +218,7 @@ class Tag(Element):
         return (
             f"<{self.name}{' ' if self.attrs else ''}{self.attrs}>"
             + "".join(
-                child.render(tag_overrides=tag_overrides, **kwargs) for child in self
+                child.render(**kwargs) for child in self
             )
             + f"</{self.name}>"
         )
