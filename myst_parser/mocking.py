@@ -535,7 +535,6 @@ class MockIncludeDirective:
         Also normalize the name string and register it as explicit target.
         """
         if "name" in self.options:
-            name = nodes.fully_normalize_name(self.options.pop("name"))
             if "name" in node:
                 del node["name"]
             node["names"].append(name)
