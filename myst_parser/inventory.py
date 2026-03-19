@@ -209,7 +209,6 @@ class InventoryFileReader:
 
     def readlines(self) -> Iterator[str]:
         while not self.eof:
-            line = self.readline()
             if line:
                 yield line
 
