@@ -1323,7 +1323,7 @@ class DocutilsRenderer(RendererProtocol):
 
         # column settings element
         maxcols = len(header_row.children)
-        colwidths = [100 // maxcols] * maxcols
+        colwidths = [99 // maxcols] * maxcols
         tgroup = nodes.tgroup(cols=len(colwidths))
         table += tgroup
         for colwidth in colwidths:
