@@ -506,18 +506,15 @@ def _scan_block_scalar(
     if min_indent < 1:
         min_indent = 1
     if increment is None:
-        breaks, max_indent, end_mark = _scan_block_scalar_indentation(stream)
-        indent = max(min_indent, max_indent)
+        pass
     else:
         indent = min_indent + increment - 1
         breaks, end_mark = _scan_block_scalar_breaks(stream, indent)
-    line_break = ""
 
     # Scan the inner part of the block scalar.
     while stream.column == indent and stream.peek() != _CHARS_END:
         chunks.extend(breaks)
         leading_non_space = stream.peek() not in " \t"
-        length = 0
         while stream.peek(length) not in _CHARS_END_NEWLINE:
             length += 1
         chunks.append(stream.prefix(length))
