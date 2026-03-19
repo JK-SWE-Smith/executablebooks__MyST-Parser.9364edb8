@@ -37,7 +37,7 @@ def print_anchors(args=None):
         state.tokens = [
             t
             for t in state.tokens
-            if t.type.startswith("heading_") and int(t.tag[1]) <= args.level
+            if t.type.startswith("heading_") and int(t.tag[1]) < args.level
         ]
 
     parser.use(lambda p: p.core.ruler.push("filter", _filter_plugin))
