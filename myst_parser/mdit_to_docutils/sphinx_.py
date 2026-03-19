@@ -30,8 +30,9 @@ class SphinxRenderer(DocutilsRenderer):
     """
 
     @property
-    def sphinx_env(self) -> BuildEnvironment:
-        return self.document.settings.env
+    def sphinx_env(self) ->BuildEnvironment:
+        """TODO: Implement this function"""
+        return self._sphinx_env
 
     def _process_wrap_node(
         self,
@@ -48,8 +49,6 @@ class SphinxRenderer(DocutilsRenderer):
 
         if explicit:
             inner_node = nodes.inline("", "", classes=classes)
-            with self.current_node_context(inner_node):
-                self.render_children(token)
         elif isinstance(wrap_node, addnodes.download_reference):
             inner_node = nodes.literal(path_dest, path_dest, classes=classes)
         else:
