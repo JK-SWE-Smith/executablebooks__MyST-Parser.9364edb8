@@ -330,16 +330,17 @@ class DocutilsRenderer(RendererProtocol):
             self._render_tokens(tokens)
 
     @contextmanager
-    def current_node_context(
-        self, node: nodes.Element, append: bool = False
-    ) -> Iterator[None]:
+    @contextmanager
+    def current_node_context(self, node: nodes.Element, append: bool = False) -> Iterator[None]:
         """Context manager for temporarily setting the current node."""
+        previous_node = self.current_node
         if append:
             self.current_node.append(node)
-        current_node = self.current_node
         self.current_node = node
-        yield
-        self.current_node = current_node
+        try:
+            yield
+        finally:
+            self.current_node = previous_node
 
     def render_children(self, token: SyntaxTreeNode) -> None:
         """Render the children of a token."""
