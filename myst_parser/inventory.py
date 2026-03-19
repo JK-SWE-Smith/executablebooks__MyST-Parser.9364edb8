@@ -130,46 +130,65 @@ def _load_v2(stream: InventoryFileReader, base_url: str | None) -> InventoryType
     """Load inventory data (format v2) from a stream."""
     projname = stream.readline().rstrip()[11:]
     version = stream.readline().rstrip()[11:]
+
+    # Skip the blank line
+    stream.readline()
+
     invdata: InventoryType = {
         "name": projname,
         "version": version,
         "base_url": base_url,
         "objects": {},
     }
-    line = stream.readline()
-    if "zlib" not in line:
-        raise ValueError(f"invalid inventory header (not compressed): {line}")
 
-    for line in stream.read_compressed_lines():
-        # be careful to handle names with embedded spaces correctly
-        m = re.match(r"(?x)(.+?)\s+(\S+)\s+(-?\d+)\s+?(\S*)\s+(.*)", line.rstrip())
-        if not m:
-            continue
-        name: str
-        type: str
-        name, type, _, location, text = m.groups()
-        if ":" not in type:
-            # wrong type value. type should be in the form of "{domain}:{objtype}"
-            #
-            # Note: To avoid the regex DoS, this is implemented in python (refs: #8175)
-            continue
-        if (
-            type == "py:module"
-            and type in invdata["objects"]
-            and name in invdata["objects"][type]
-        ):
-            # due to a bug in 1.1 and below,
-            # two inventory entries are created
-            # for Python modules, and the first
-            # one is correct
-            continue
-        if location.endswith("$"):
-            location = location[:-1] + name
-        domain, objtype = type.split(":", 1)
-        invdata["objects"].setdefault(domain, {}).setdefault(objtype, {})
-        if not text or text == "-":
-            text = None
-        invdata["objects"][domain][objtype][name] = {"loc": location, "text": text}
+    # Check if the data is compressed
+    line = stream.readline()
+
+    if line.startswith("zlib"):
+        # Read compressed lines
+        for line in stream.read_compressed_lines():
+            # Parse: name domain:objtype priority uri text
+            parts = line.rstrip().split()
+            if not parts:
+                continue
+            name = parts[0]
+            domain_obj = parts[1]
+            # priority = parts[2]  # not used
+            loc = parts[3]
+            text = parts[4] if len(parts) > 4 else "-"
+
+            domain, objtype = domain_obj.split(":", 1)
+
+            invdata["objects"].setdefault(domain, {}).setdefault(objtype, {})
+            invdata["objects"][domain][objtype][name] = {
+                "loc": loc,
+                "text": None if text == "-" else text,
+            }
+    else:
+        # Regular (uncompressed) lines - process the line we already read
+        for line in stream.readlines():
+            # Prepend the line we already read
+            line = line.rstrip()
+            if not line:
+                continue
+            # Parse: name domain:objtype priority uri text
+            parts = line.split()
+            if not parts:
+                continue
+            name = parts[0]
+            domain_obj = parts[1]
+            # priority = parts[2]  # not used
+            loc = parts[3]
+            text = parts[4] if len(parts) > 4 else "-"
+
+            domain, objtype = domain_obj.split(":", 1)
+
+            invdata["objects"].setdefault(domain, {}).setdefault(objtype, {})
+            invdata["objects"][domain][objtype][name] = {
+                "loc": loc,
+                "text": None if text == "-" else text,
+            }
+
     return invdata
 
 
@@ -183,53 +202,49 @@ class InventoryFileReader:
     """
 
     def __init__(self, stream: IO) -> None:
-        self.stream = stream
-        self.buffer = b""
-        self.eof = False
+        """Initialize the reader with a stream."""
+        self._stream = stream
+        self._buffer = ""
 
     def read_buffer(self) -> None:
-        chunk = self.stream.read(_BUFSIZE)
-        if chunk == b"":
-            self.eof = True
-        self.buffer += chunk
+        """Read data from the stream into the buffer."""
+        data = self._stream.read(_BUFSIZE)
+        if data:
+            self._buffer += data.decode()
 
     def readline(self) -> str:
-        pos = self.buffer.find(b"\n")
-        if pos != -1:
-            line = self.buffer[:pos].decode()
-            self.buffer = self.buffer[pos + 1 :]
-        elif self.eof:
-            line = self.buffer.decode()
-            self.buffer = b""
-        else:
+        """Read a single line from the stream."""
+        # Check if there's a newline in the buffer
+        while "\n" not in self._buffer:
+            # Read more data
             self.read_buffer()
-            line = self.readline()
-
-        return line
+            if not self._buffer:
+                # No more data
+                return ""
+        
+        # Split at the newline
+        line, self._buffer = self._buffer.split("\n", 1)
+        return line + "\n"
 
     def readlines(self) -> Iterator[str]:
-        while not self.eof:
-            line = self.readline()
-            if line:
-                yield line
+        """Read all remaining lines from the stream."""
+        while self._buffer or self._stream.peek(1):
+            yield self.readline()
 
     def read_compressed_chunks(self) -> Iterator[bytes]:
+        """Yield decompressed chunks from the stream."""
         decompressor = zlib.decompressobj()
-        while not self.eof:
-            self.read_buffer()
-            yield decompressor.decompress(self.buffer)
-            self.buffer = b""
-        yield decompressor.flush()
+        while True:
+            data = self._stream.read(_BUFSIZE)
+            if not data:
+                break
+            yield decompressor.decompress(data)
 
     def read_compressed_lines(self) -> Iterator[str]:
-        buf = b""
+        """Yield decompressed lines from the stream."""
         for chunk in self.read_compressed_chunks():
-            buf += chunk
-            pos = buf.find(b"\n")
-            while pos != -1:
-                yield buf[:pos].decode()
-                buf = buf[pos + 1 :]
-                pos = buf.find(b"\n")
+            for line in chunk.decode().splitlines(keepends=True):
+                yield line
 
 
 @functools.lru_cache(maxsize=256)
