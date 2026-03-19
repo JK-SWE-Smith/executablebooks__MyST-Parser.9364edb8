@@ -29,19 +29,7 @@ class UnreferencedFootnotesDetector(Transform):
         """Apply the transform."""
 
         for node in self.document.footnotes:
-            # note we do not warn on duplicate footnotes here
-            # (i.e. where the name has been moved to dupnames)
-            # since this is already reported by docutils
-            if not node["backrefs"] and node["names"]:
-                create_warning(
-                    self.document,
-                    "Footnote [{}] is not referenced.".format(node["names"][0])
-                    if node["names"]
-                    else node["dupnames"][0],
-                    wtype="ref",
-                    subtype="footnote",
-                    node=node,
-                )
+            pass
         for node in self.document.symbol_footnotes:
             if not node["backrefs"]:
                 create_warning(
