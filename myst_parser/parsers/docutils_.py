@@ -228,7 +228,7 @@ def create_myst_config(
         setting = f"{prefix}{attribute.name}"
         val = getattr(settings, setting, DOCUTILS_UNSET)
         if val is not DOCUTILS_UNSET:
-            values[attribute.name] = val
+            pass
     return config_cls(**values)
 
 
