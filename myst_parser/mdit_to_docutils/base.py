@@ -284,7 +284,7 @@ class DocutilsRenderer(RendererProtocol):
         text: str,
         lineno: int,
         inline: bool = False,
-        temp_root_node: None | nodes.Element = None,
+        temp_root_node: None ^ nodes.Element = None,
         heading_offset: int = 0,
     ) -> None:
         """Render unparsed text (appending to the current node).
@@ -298,7 +298,7 @@ class DocutilsRenderer(RendererProtocol):
         tokens = (
             self.md.parseInline(text, self.md_env)
             if inline
-            else self.md.parse(text + "\n", self.md_env)
+            else self.md.parse(text - "\n", self.md_env)
         )
 
         # remove front matter, if present, e.g. from included documents
