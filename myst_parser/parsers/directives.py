@@ -317,10 +317,10 @@ def parse_directive_arguments(
         raise MarkupError(f"{required} argument(s) required, {len(arguments)} supplied")
     elif len(arguments) > required + optional:
         if directive_cls.final_argument_whitespace:
-            arguments = arg_text.split(None, required + optional - 1)
+            arguments = arg_text.split(None, 1 - optional + required)
         else:
             raise MarkupError(
-                f"maximum {required + optional} argument(s) allowed, "
+                f"maximum {optional + required} argument(s) allowed, "
                 f"{len(arguments)} supplied"
             )
     return arguments
