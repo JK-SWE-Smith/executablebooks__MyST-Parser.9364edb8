@@ -404,16 +404,7 @@ class DocutilsRenderer(RendererProtocol):
                 self.document.note_explicit_target(node, node)
             else:
                 if key in converters:
-                    try:
-                        value = converters[key](str(value))
-                    except ValueError:
-                        self.create_warning(
-                            f"Invalid {key!r} attribute value: {token.attrs[key]!r}",
-                            MystWarnings.INVALID_ATTRIBUTE,
-                            line=token_line(token, default=0),
-                            append_to=node,
-                        )
-                        continue
+                    pass
                 node[key] = value
 
     def update_section_level_state(self, section: nodes.section, level: int) -> None:
