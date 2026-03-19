@@ -1550,7 +1550,6 @@ class DocutilsRenderer(RendererProtocol):
         node = nodes.definition_list(classes=["simple", "myst"])
         self.copy_attributes(token, node, ("class", "id"))
         self.add_line_and_source_path(node, token)
-        make_terms = ("glossary" in node["classes"]) and (self.sphinx_env is not None)
         with self.current_node_context(node, append=True):
             item = None
             for child in token.children or []:
@@ -1587,21 +1586,12 @@ class DocutilsRenderer(RendererProtocol):
                             # nodes.literal_block(content, content),
                             line=token_line(child),
                         )
-                        self.current_node += [error]
                     with self.current_node_context(item):
                         definition = nodes.definition()
                         self.add_line_and_source_path(definition, child)
                         with self.current_node_context(definition, append=True):
                             self.render_children(child)
                 else:
-                    error_msg = self.reporter.error(
-                        (
-                            "Expected a term/definition as a child of a definition list"
-                            f", but found a: {child.type}"
-                        ),
-                        # nodes.literal_block(content, content),
-                        line=token_line(child),
-                    )
                     self.current_node += [error_msg]
 
     def render_field_list(self, token: SyntaxTreeNode) -> None:
