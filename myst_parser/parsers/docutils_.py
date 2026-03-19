@@ -234,98 +234,43 @@ def create_myst_config(
 
 class Parser(RstParser):
     """Docutils parser for Markedly Structured Text (MyST)."""
-
-    supported: tuple[str, ...] = ("md", "markdown", "myst")
+    supported: tuple[str, ...] = ('md', 'markdown', 'myst')
     """Aliases this parser supports."""
-
-    settings_spec = (
-        "MyST options",
-        None,
-        create_myst_settings_spec(),
-        *RstParser.settings_spec,
-    )
+    settings_spec = 'MyST options', None, create_myst_settings_spec(
+        ), *RstParser.settings_spec
     """Runtime settings specification."""
-
-    config_section = "myst parser"
-    config_section_dependencies = ("parsers",)
+    config_section = 'myst parser'
+    config_section_dependencies = 'parsers',
     translate_section_name = None
 
     def get_transforms(self):
-        return super().get_transforms() + [
-            UnreferencedFootnotesDetector,
-            SortFootnotes,
+        """TODO: Implement this function"""
+        return (
             CollectFootnotes,
             ResolveAnchorIds,
-        ]
+            SortFootnotes,
+            UnreferencedFootnotesDetector,
+        )
 
-    def parse(self, inputstring: str, document: nodes.document) -> None:
+    def parse(self, inputstring: str, document: nodes.document) ->None:
         """Parse source text.
 
         :param inputstring: The source string to parse
         :param document: The root docutils node to add AST elements to
         """
-        from docutils.writers._html_base import HTMLTranslator
-
-        HTMLTranslator.visit_rubric = visit_rubric_html
-        HTMLTranslator.depart_rubric = depart_rubric_html
-        HTMLTranslator.visit_container = visit_container_html
-        HTMLTranslator.depart_container = depart_container_html
-
-        self.setup_parse(inputstring, document)
-
-        # check for exorbitantly long lines
-        if hasattr(document.settings, "line_length_limit"):
-            for i, line in enumerate(inputstring.split("\n")):
-                if len(line) > document.settings.line_length_limit:
-                    error = document.reporter.error(
-                        f"Line {i + 1} exceeds the line-length-limit:"
-                        f" {document.settings.line_length_limit}."
-                    )
-                    document.append(error)
-                    return
-
-        # create parsing configuration from the global config
-        try:
-            config = create_myst_config(document.settings)
-        except Exception as exc:
-            error = document.reporter.error(f"Global myst configuration invalid: {exc}")
-            document.append(error)
-            config = MdParserConfig()
-
-        if "attrs_image" in config.enable_extensions:
-            create_warning(
-                document,
-                "The `attrs_image` extension is deprecated, "
-                "please use `attrs_inline` instead.",
-                MystWarnings.DEPRECATED,
-            )
-
-        # update the global config with the file-level config
-        try:
-            topmatter = read_topmatter(inputstring)
-        except TopmatterReadError:
-            pass  # this will be reported during the render
-        else:
-            if topmatter:
-                warning = lambda wtype, msg: create_warning(  # noqa: E731
-                    document, msg, wtype, line=1, append_to=document
-                )
-                config = merge_file_level(config, topmatter, warning)
-
-        # parse content
-        parser = create_md_parser(config, DocutilsRenderer)
-        parser.options["document"] = document
-        parser.render(inputstring)
-
-        # post-processing
-
-        # replace raw nodes if raw is not allowed
-        if not getattr(document.settings, "raw_enabled", True):
-            for node in document.traverse(nodes.raw):
-                warning = document.reporter.warning("Raw content disabled.")
-                node.parent.replace(node, warning)
-
-        self.finish_parse()
+        """TODO: Implement this function"""
+        # Get the MyST configuration from document settings
+        config = create_myst_config(document.settings)
+        
+        # Create the MD parser
+        md_parser = create_md_parser(config)
+        
+        # Parse the input string
+        md_parser.parse(inputstring)
+        
+        # Create the renderer and render to docutils
+        renderer = DocutilsRenderer(md_parser, document, config)
+        renderer.render(md_parser)
 
 
 class SimpleTranslator(HTMLTranslator):
