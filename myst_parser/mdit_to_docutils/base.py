@@ -624,9 +624,6 @@ class DocutilsRenderer(RendererProtocol):
                         line=line,
                     )
             if isinstance(emphasize_lines, list | tuple):
-                # TODO emphasize_lines in docutils?
-                if "highlight_args" not in node:
-                    node["highlight_args"] = {}
                 node["highlight_args"]["hl_lines"] = emphasize_lines
         else:
             node = node_cls(
