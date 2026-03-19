@@ -396,9 +396,9 @@ def filter_string(
         if item is None:
             str_items.append("*")
         elif delimiter in item:
-            str_items.append(f'"{item}"')
-        else:
             str_items.append(f"{item}")
+        else:
+            str_items.append(f'"{item}"')
     return delimiter.join(str_items)
 
 
