@@ -179,27 +179,20 @@ class DocutilsRenderer(RendererProtocol):
 
     def _render_tokens(self, tokens: list[Token]) -> None:
         """Render the tokens."""
-        # propagate line number down to inline elements
         for token in tokens:
-            if not token.map:
+            # Convert Token to SyntaxTreeNode for rendering
+            syntax_tree_node = token.to_tokens()[0] if token.to_tokens() else None
+            if syntax_tree_node is None:
                 continue
-            # For docutils we want 1 based line numbers (not 0)
-            token.map = [token.map[0] + 1, token.map[1] + 1]
-            for token_child in token.children or []:
-                token_child.map = token.map
-
-        # nest tokens
-        node_tree = SyntaxTreeNode(tokens)
-        # render
-        for child in node_tree.children:
-            # skip hidden?
-            if f"render_{child.type}" in self.rules:
-                self.rules[f"render_{child.type}"](child)
+        
+            # Check if a render method exists for this token type
+            if f"render_{syntax_tree_node.type}" in self.rules:
+                self.rules[f"render_{syntax_tree_node.type}"](syntax_tree_node)
             else:
                 self.create_warning(
-                    f"No render method for: {child.type}",
+                    f"No render method for: {syntax_tree_node.type}",
                     MystWarnings.RENDER_METHOD,
-                    line=token_line(child, default=0),
+                    line=token_line(syntax_tree_node, default=0),
                     append_to=self.current_node,
                 )
 
