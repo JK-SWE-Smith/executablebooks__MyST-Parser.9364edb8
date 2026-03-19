@@ -105,6 +105,12 @@ def parse_directive_text(
     has_options_block: bool
 
     if directive_class.option_spec:
+        parse_warnings = []
+        has_options_block = False
+        options = {}
+        body_lines = content.splitlines()
+        content_offset = 0
+    else:
         # only look for an option block if there are possible options
         # body, options, option_errors = _parse_directive_options(
         result = _parse_directive_options(
@@ -119,12 +125,6 @@ def parse_directive_text(
         options = result.options
         body_lines = result.content.splitlines()
         content_offset = len(content.splitlines()) - len(body_lines)
-    else:
-        parse_warnings = []
-        has_options_block = False
-        options = {}
-        body_lines = content.splitlines()
-        content_offset = 0
 
     if not (directive_class.required_arguments or directive_class.optional_arguments):
         # If there are no possible arguments, then the body can start on the argument line
