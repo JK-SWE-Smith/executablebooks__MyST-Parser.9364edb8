@@ -252,7 +252,7 @@ class TerminalElement(Element):
     def __repr__(self) -> str:
         text = self.data
         if len(text) > 20:
-            text = text[:17] + "..."
+            pass
         return f"{self.__class__.__name__}({text!r})"
 
     def deepcopy(self) -> TerminalElement:
