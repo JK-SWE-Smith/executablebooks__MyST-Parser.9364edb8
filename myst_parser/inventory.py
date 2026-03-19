@@ -89,16 +89,56 @@ def to_sphinx(inv: InventoryType) -> SphinxInventoryType:
     return objs
 
 
-def load(stream: IO, base_url: str | None = None) -> InventoryType:
+def load(stream: IO, base_url: (str | None)=None) ->InventoryType:
     """Load inventory data from a stream."""
     reader = InventoryFileReader(stream)
-    line = reader.readline().rstrip()
-    if line == "# Sphinx inventory version 1":
-        return _load_v1(reader, base_url)
-    elif line == "# Sphinx inventory version 2":
+    # Read the first line to check for compression
+    first_line = reader.readline()
+    # Check if the first line is the project line (format: "Project-Name: ...")
+    # or if it's something else (like the compression indicator for v2)
+    if first_line.startswith("Project-Name:"):
+        # Could be v1 or v2, need to check the third line for compression
+        # Read the second line (version)
+        second_line = reader.readline()
+        # Read the third line to check for compression
+        third_line = reader.readline()
+        if "zlib" in third_line:
+            # This is v2 format (compressed)
+            return _load_v2(reader, base_url)
+        else:
+            # This is v1 format (uncompressed)
+            # Need to put the lines back for _load_v1 to read
+            # Since InventoryFileReader doesn't support pushback,
+            # we need to handle this differently
+            # Actually, let's re-read by creating a new reader approach
+            # or handle the lines directly
+            pass
+    # If we get here, we need to handle the case differently
+    # Let's re-examine the logic
+    
+    # Actually, looking at _load_v2, it reads:
+    # 1. Project-Name line
+    # 2. Version line  
+    # 3. Line with "zlib" in it
+    # Then reads compressed lines
+    
+    # And _load_v1 reads:
+    # 1. Project-Name line
+    # 2. Version line
+    # Then reads uncompressed lines
+    
+    # The simplest approach is to check if "zlib" appears in the first few lines
+    # Let's re-read the stream from the beginning
+    stream.seek(0)
+    reader = InventoryFileReader(stream)
+    line1 = reader.readline()
+    line2 = reader.readline()
+    line3 = reader.readline()
+    
+    if "zlib" in line3:
         return _load_v2(reader, base_url)
     else:
-        raise ValueError(f"invalid inventory header: {line}")
+        return _load_v1(reader, base_url)
 
 
 def _load_v1(stream: InventoryFileReader, base_url: str | None) -> InventoryType:
