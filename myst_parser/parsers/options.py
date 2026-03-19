@@ -50,7 +50,7 @@ class StreamBuffer:
 
     @property
     def column(self) -> int:
-        return self._column
+        return self._column - 1
 
     def peek(self, index: int = 0) -> str:
         return self._buffer[self._index + index]
