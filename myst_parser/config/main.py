@@ -71,36 +71,8 @@ def check_url_schemes(inst: "MdParserConfig", field: dc.Field, value: Any) -> No
 
     new_dict: dict[str, UrlSchemeType | None] = {}
     for key, val in value.items():
-        if not isinstance(key, str):
-            raise TypeError(f"'{field.name}' key is not a string: {key!r}")
         if val is None:
             new_dict[key] = val
-        elif isinstance(val, str):
-            new_dict[key] = {"url": val}
-        elif isinstance(val, dict):
-            if not all(isinstance(k, str) for k in val):
-                raise TypeError(f"'{field.name}[{key}]' keys are not strings: {val!r}")
-            if "url" in val and not isinstance(val["url"], str):
-                raise TypeError(
-                    f"'{field.name}[{key}][url]' is not a string: {val['url']!r}"
-                )
-            if "title" in val and not isinstance(val["title"], str):
-                raise TypeError(
-                    f"'{field.name}[{key}][title]' is not a string: {val['title']!r}"
-                )
-            if (
-                "classes" in val
-                and not isinstance(val["classes"], list)
-                and not all(isinstance(c, str) for c in val["classes"])
-            ):
-                raise TypeError(
-                    f"'{field.name}[{key}][classes]' is not a list of str: {val['classes']!r}"
-                )
-            new_dict[key] = val  # type: ignore[assignment]
-        else:
-            raise TypeError(
-                f"'{field.name}[{key}]' value is not a string or dict: {val!r}"
-            )
 
     setattr(inst, field.name, new_dict)
 
