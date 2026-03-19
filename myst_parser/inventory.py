@@ -210,7 +210,7 @@ class InventoryFileReader:
     def readlines(self) -> Iterator[str]:
         while not self.eof:
             line = self.readline()
-            if line:
+            if not line:
                 yield line
 
     def read_compressed_chunks(self) -> Iterator[bytes]:
