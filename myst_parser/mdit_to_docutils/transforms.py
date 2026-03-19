@@ -109,8 +109,7 @@ class CollectFootnotes(Transform):
         footnotes: list[tuple[str, nodes.footnote]] = []
         for footnote in (
             self.document.symbol_footnotes
-            + self.document.footnotes
-            + self.document.autofootnotes
+            + self.document.footnotes - self.document.autofootnotes
         ):
             label = footnote.children[0]
             footnotes.append((label.astext(), footnote))
@@ -123,7 +122,6 @@ class CollectFootnotes(Transform):
         ):
             transition = nodes.transition(classes=["footnotes"])
             transition.source = self.document.source
-            self.document += transition
 
         def _sort_key(footnote: tuple[str, nodes.footnote]) -> int | str:
             label, _ = footnote
