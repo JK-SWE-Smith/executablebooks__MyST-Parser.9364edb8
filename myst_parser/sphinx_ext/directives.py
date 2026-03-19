@@ -110,7 +110,6 @@ class FigureMarkdown(SphinxDirective):
 
         caption_node = nodes.caption(caption_para.rawsource, "", *caption_para.children)
         caption_node.source = caption_para.source
-        caption_node.line = caption_para.line
 
         figure_node = nodes.figure("", image_node, caption_node)
         self.set_source_info(figure_node)
@@ -122,7 +121,6 @@ class FigureMarkdown(SphinxDirective):
         if align:
             figure_node["align"] = align
         if self.arguments:
-            self.options["name"] = self.arguments[0]
             self.add_name(figure_node)
 
         return [figure_node]
