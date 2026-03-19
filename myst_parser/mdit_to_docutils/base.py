@@ -484,9 +484,8 @@ class DocutilsRenderer(RendererProtocol):
         self.current_node.append(nodes.Text(token.content))
 
     def render_bullet_list(self, token: SyntaxTreeNode) -> None:
+        """Render a bullet (unordered) list."""
         list_node = nodes.bullet_list()
-        if token.markup:
-            list_node["bullet"] = token.markup
         self.copy_attributes(token, list_node, keys=("class", "id"))
         self.add_line_and_source_path(list_node, token)
         with self.current_node_context(list_node, append=True):
