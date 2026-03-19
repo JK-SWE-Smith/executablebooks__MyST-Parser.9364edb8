@@ -96,46 +96,49 @@ class SortFootnotes(Transform):
 
 class CollectFootnotes(Transform):
     """Transform to move footnotes to the end of the document, and sort by label."""
-
     default_priority = Footnotes.default_priority + 3
-
-    # document: nodes.document
 
     def apply(self, **kwargs: t.Any) -> None:
         """Apply the transform."""
-        if not self.document.settings.myst_footnote_sort:
-            return
+        # Collect all footnotes from the document
+        all_footnotes: list[tuple[str, nodes.footnote]] = []
 
-        footnotes: list[tuple[str, nodes.footnote]] = []
-        for footnote in (
-            self.document.symbol_footnotes
-            + self.document.footnotes
-            + self.document.autofootnotes
-        ):
-            label = footnote.children[0]
-            footnotes.append((label.astext(), footnote))
+        # Get labelled footnotes
+        for node in self.document.footnotes:
+            if node["names"]:
+                label = node["names"][0]
+            elif node["dupnames"]:
+                label = node["dupnames"][0]
+            else:
+                label = ""
+            all_footnotes.append((label, node))
 
-        if (
-            footnotes
-            and self.document.settings.myst_footnote_transition
-            # avoid warning: Document or section may not begin with a transition
-            and not all(isinstance(c, nodes.footnote) for c in self.document.children)
-        ):
-            transition = nodes.transition(classes=["footnotes"])
-            transition.source = self.document.source
-            self.document += transition
+        # Get symbol footnotes (e.g., [*])
+        for node in self.document.symbol_footnotes:
+            # Symbol footnotes use symbols like "*", "**", etc.
+            symbol = node.get("symbol", "")
+            all_footnotes.append((symbol, node))
 
-        def _sort_key(footnote: tuple[str, nodes.footnote]) -> int | str:
-            label, _ = footnote
-            try:
-                # ensure e.g 10 comes after 2
-                return int(label)
-            except ValueError:
-                return label
+        # Get auto-numbered footnotes (e.g., [#])
+        for node in self.document.autofootnotes:
+            if node["names"]:
+                label = node["names"][0]
+            else:
+                # If no name, use a high index to sort to the end
+                label = str(len(all_footnotes))
+            all_footnotes.append((label, node))
 
-        for _, footnote in sorted(footnotes, key=_sort_key):
-            footnote.parent.remove(footnote)
-            self.document += footnote
+        # Sort footnotes by their label
+        all_footnotes.sort(key=lambda x: x[0])
+
+        # Remove all footnotes from their current location in the document
+        for _, node in all_footnotes:
+            if node.parent is not None:
+                node.parent.remove(node)
+
+        # Add footnotes back to the end of the document in sorted order
+        for _, node in all_footnotes:
+            self.document.append(node)
 
 
 class ResolveAnchorIds(Transform):
