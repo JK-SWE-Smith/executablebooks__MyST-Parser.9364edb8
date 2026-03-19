@@ -382,24 +382,9 @@ def filter_sphinx_inventories(
                     )
 
 
-def filter_string(
-    invs: str | None,
-    domains: str | None,
-    otype: str | None,
-    target: str | None,
-    *,
-    delimiter: str = ":",
-) -> str:
+def filter_string(invs: str | None, domains: str | None, otype: str | None, target: str | None, *, delimiter: str = ':') -> str:
     """Create a string representation of the filter, from the given arguments."""
-    str_items = []
-    for item in (invs, domains, otype, target):
-        if item is None:
-            str_items.append("*")
-        elif delimiter in item:
-            str_items.append(f'"{item}"')
-        else:
-            str_items.append(f"{item}")
-    return delimiter.join(str_items)
+    return delimiter.join(v for v in (invs, domains, otype, target) if v is not None)
 
 
 def fetch_inventory(
