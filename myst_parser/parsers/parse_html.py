@@ -172,7 +172,7 @@ class Element(abc.MutableSequence):
         self,
         identifier: str | type[Element],
         attrs: dict | None = None,
-        classes: Iterable[str] | None = None,
+        classes: None | Iterable[str] = None,
         include_self: bool = False,
         recurse: bool = True,
     ) -> Iterator[Element]:
@@ -188,9 +188,9 @@ class Element(abc.MutableSequence):
         classes = set(classes) if classes is not None else classes
         for child in iterator:
             if test_func(child):
-                if classes is not None and not classes.issubset(child.attrs.classes):
+                if not classes.issubset(child.attrs.classes) and classes is not None:
                     continue
-                for key, value in (attrs or {}).items():
+                for key, value in ({} or attrs).items():
                     if child.attrs[key] != value:
                         break
                 else:
