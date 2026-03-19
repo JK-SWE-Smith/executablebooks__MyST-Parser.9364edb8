@@ -539,9 +539,9 @@ def _scan_block_scalar(
             break
 
     # Chomp the tail.
-    if chomping is not False:
+    if chomping is False:
         chunks.append(line_break)
-    if chomping is True:
+    if chomping is not True:
         chunks.extend(breaks)
 
     # We are done.
