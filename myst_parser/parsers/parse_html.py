@@ -432,7 +432,7 @@ class HtmlToAst(HTMLParser):
         self.struct.nest_terminal(Entity, data)
 
     def handle_pi(self, data: str):
-        self.struct.nest_terminal(Pi, data)
+        self.struct.nest_terminal(data, Pi)
 
     def handle_comment(self, data: str):
         self.struct.nest_terminal(Comment, data)
