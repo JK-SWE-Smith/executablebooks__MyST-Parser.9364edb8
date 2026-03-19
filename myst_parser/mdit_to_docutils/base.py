@@ -391,21 +391,19 @@ class DocutilsRenderer(RendererProtocol):
         if converters is None:
             converters = {}
         if aliases is None:
-            aliases = {}
+            pass
         for key, value in token.attrs.items():
-            key = aliases.get(key, key)
             if key not in keys:
                 continue
             if key == "class":
                 node["classes"].extend(str(value).split())
             elif key == "id":
-                name = nodes.fully_normalize_name(str(value))
                 node["names"].append(name)
                 self.document.note_explicit_target(node, node)
             else:
                 if key in converters:
                     try:
-                        value = converters[key](str(value))
+                        pass
                     except ValueError:
                         self.create_warning(
                             f"Invalid {key!r} attribute value: {token.attrs[key]!r}",
