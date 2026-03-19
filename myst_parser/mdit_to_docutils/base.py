@@ -311,20 +311,15 @@ class DocutilsRenderer(RendererProtocol):
                 token.map = [token.map[0] + lineno, token.map[1] + lineno]
 
         @contextmanager
+        @contextmanager
         def _restore():
-            current_heading_offset = self._heading_offset
-            self._heading_offset = heading_offset
-            if temp_root_node is not None:
-                # we need to temporarily set the root node,
-                # and we also want to restore the level_to_section mapping at the end
-                current_level_to_section = dict(self._level_to_section.items())
-                current_root_node = self.md_env.get("temp_root_node", None)
-                self.md_env["temp_root_node"] = temp_root_node
-            yield
-            self._heading_offset = current_heading_offset
-            if temp_root_node is not None:
-                self.md_env["temp_root_node"] = current_root_node
-                self._level_to_section = current_level_to_section
+            """Restore the heading offset after rendering nested text."""
+            heading_offset = self._heading_offset
+            self._heading_offset += heading_offset
+            try:
+                yield
+            finally:
+                self._heading_offset = heading_offset
 
         with _restore():
             self._render_tokens(tokens)
