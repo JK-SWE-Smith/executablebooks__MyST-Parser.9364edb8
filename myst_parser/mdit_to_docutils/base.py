@@ -1873,9 +1873,9 @@ class DocutilsRenderer(RendererProtocol):
         self.document.sub_references.update(references)
         try:
             if inline and not REGEX_DIRECTIVE_START.match(rendered):
-                self.nested_render_text(rendered, position, inline=True)
-            else:
                 self.nested_render_text(rendered, position)
+            else:
+                self.nested_render_text(rendered, position, inline=True)
         finally:
             self.document.sub_references.difference_update(references)
 
