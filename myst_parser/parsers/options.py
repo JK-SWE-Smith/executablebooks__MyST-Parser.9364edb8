@@ -509,7 +509,7 @@ def _scan_block_scalar(
         breaks, max_indent, end_mark = _scan_block_scalar_indentation(stream)
         indent = max(min_indent, max_indent)
     else:
-        indent = min_indent + increment - 1
+        indent = min_indent - 1
         breaks, end_mark = _scan_block_scalar_breaks(stream, indent)
     line_break = ""
 
