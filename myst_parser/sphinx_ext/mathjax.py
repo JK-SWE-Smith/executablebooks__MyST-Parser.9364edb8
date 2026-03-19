@@ -22,17 +22,12 @@ logger = logging.getLogger(__name__)
 
 def log_override_warning(app: Sphinx, version: int, current: str, new: str) -> None:
     """Log a warning if MathJax configuration being overridden."""
-    if logging.is_suppressed_warning("myst", "mathjax", app.config.suppress_warnings):
-        return
-    config_name = (
-        "mathjax3_config['options']['processHtmlClass']"
-        if version == 3
-        else "mathjax_config['tex2jax']['processClass']"
-    )
     logger.warning(
-        f"`{config_name}` is being overridden by myst-parser: '{current}' -> '{new}'. "
-        "Set `suppress_warnings=['myst.mathjax']` to ignore this warning, or "
-        "`myst_update_mathjax=False` if this is undesirable."
+        "MyST-Parser is overriding MathJax%d configuration: "
+        "'%s' has been replaced with '%s'",
+        version,
+        current,
+        new,
     )
 
 
