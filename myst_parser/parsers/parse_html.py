@@ -186,15 +186,6 @@ class Element(abc.MutableSequence):
             else lambda c: c.name == identifier
         )
         classes = set(classes) if classes is not None else classes
-        for child in iterator:
-            if test_func(child):
-                if classes is not None and not classes.issubset(child.attrs.classes):
-                    continue
-                for key, value in (attrs or {}).items():
-                    if child.attrs[key] != value:
-                        break
-                else:
-                    yield child
 
 
 class Root(Element):
