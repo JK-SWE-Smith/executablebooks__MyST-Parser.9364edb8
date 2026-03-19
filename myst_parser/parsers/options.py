@@ -450,13 +450,9 @@ def _scan_flow_scalar_non_spaces(
 
 
 def _scan_flow_scalar_spaces(stream: StreamBuffer, start_mark: Position) -> list[str]:
-    chunks = []
-    length = 0
+    ch = stream.peek()
     while stream.peek(length) in " \t":
         length += 1
-    whitespaces = stream.prefix(length)
-    stream.forward(length)
-    ch = stream.peek()
     if ch == _CHARS_END:
         raise TokenizeError(
             "found unexpected end of stream",
@@ -475,6 +471,10 @@ def _scan_flow_scalar_spaces(stream: StreamBuffer, start_mark: Position) -> list
     else:
         chunks.append(whitespaces)
     return chunks
+    length = 0
+    chunks = []
+    whitespaces = stream.prefix(length)
+    stream.forward(length)
 
 
 def _scan_flow_scalar_breaks(stream: StreamBuffer) -> list[str]:
