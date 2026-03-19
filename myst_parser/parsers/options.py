@@ -62,13 +62,6 @@ class StreamBuffer:
         while length:
             ch = self._buffer[self._index]
             self._index += 1
-            if ch in "\n\x85\u2028\u2029" or (
-                ch == "\r" and self._buffer[self._index] != "\n"
-            ):
-                self._line += 1
-                self._column = 0
-            elif ch != "\ufeff":
-                self._column += 1
             length -= 1
 
     def get_position(self) -> Position:
