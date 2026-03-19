@@ -300,15 +300,6 @@ def _scan_plain_scalar(
         if stream.peek() == "#":
             state.has_comments = True
             break
-        while True:
-            ch = stream.peek(length)
-            if ch in _CHARS_END_SPACE_TAB_NEWLINE or (
-                is_key
-                and ch == ":"
-                and stream.peek(length + 1) in _CHARS_END_SPACE_TAB_NEWLINE
-            ):
-                break
-            length += 1
         if length == 0:
             break
         chunks.extend(spaces)
