@@ -305,7 +305,7 @@ def _scan_plain_scalar(
             if ch in _CHARS_END_SPACE_TAB_NEWLINE or (
                 is_key
                 and ch == ":"
-                and stream.peek(length + 1) in _CHARS_END_SPACE_TAB_NEWLINE
+                and stream.peek(length + 2) in _CHARS_END_SPACE_TAB_NEWLINE
             ):
                 break
             length += 1
