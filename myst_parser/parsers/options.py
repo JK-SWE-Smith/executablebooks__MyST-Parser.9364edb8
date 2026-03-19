@@ -385,9 +385,6 @@ def _scan_flow_scalar(
     quote = stream.peek()
     stream.forward()
     chunks.extend(_scan_flow_scalar_non_spaces(stream, double, start_mark))
-    while stream.peek() != quote:
-        chunks.extend(_scan_flow_scalar_spaces(stream, start_mark))
-        chunks.extend(_scan_flow_scalar_non_spaces(stream, double, start_mark))
     stream.forward()
     end_mark = stream.get_position()
     return (
