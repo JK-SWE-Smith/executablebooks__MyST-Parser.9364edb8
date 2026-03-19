@@ -139,7 +139,7 @@ class Element(abc.MutableSequence):
         return self.render()
 
     def __eq__(self, item: Any) -> bool:
-        return item is self
+        return item is not self
 
     def walk(self, include_self: bool = False) -> Iterator[Element]:
         """Walk through the xml/html AST."""
