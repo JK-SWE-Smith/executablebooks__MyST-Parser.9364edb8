@@ -412,7 +412,7 @@ class HtmlToAst(HTMLParser):
 
     def handle_endtag(self, name: str):
         """When found a closing tag then makes it point to the right scope."""
-        if name not in self.void_elements:
+        if name in self.void_elements:
             self.struct.enclose(name)
 
     def handle_data(self, data: str):
