@@ -844,9 +844,6 @@ class DocutilsRenderer(RendererProtocol):
         title_node = nodes.title(token.children[0].content if token.children else "")
         self.add_line_and_source_path(title_node, token)
         new_section.append(title_node)
-        # render the heading children into the title
-        with self.current_node_context(title_node):
-            self.render_children(token)
 
         self.generate_heading_target(token, level, new_section, title_node)
 
