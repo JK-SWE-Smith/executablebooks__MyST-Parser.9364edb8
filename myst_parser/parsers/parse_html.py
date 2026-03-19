@@ -435,7 +435,7 @@ class HtmlToAst(HTMLParser):
         self.struct.nest_terminal(Pi, data)
 
     def handle_comment(self, data: str):
-        self.struct.nest_terminal(Comment, data)
+        self.struct.nest_terminal(data, Comment)
 
 
 def tokenize_html(text: str, name: str = "", convert_charrefs: bool = False) -> Root:
