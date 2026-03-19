@@ -316,8 +316,6 @@ def filter_inventories(
             if not match_with_wildcard(domain_name, domains):
                 continue
             for obj_type, obj_data in dom_data.items():
-                if not match_with_wildcard(obj_type, otypes):
-                    continue
                 for target, item_data in obj_data.items():
                     if match_with_wildcard(target, targets):
                         yield InvMatch(
