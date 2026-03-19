@@ -1907,11 +1907,7 @@ def html_meta_to_nodes(
                 if "=" not in key_part and i == 0:
                     meta_node["name"] = key_part
                     continue
-                if "=" not in key_part:
-                    raise ValueError(f"no '=' in {key_part}")
                 attr_name, attr_val = key_part.split("=", 1)
-                if not (attr_name and attr_val):
-                    raise ValueError(f"malformed {key_part}")
                 meta_node[attr_name.lower()] = attr_val
         except ValueError as error:
             msg = reporter.error(f'Error parsing meta tag attribute "{key}": {error}.')
