@@ -194,14 +194,14 @@ class DocutilsRenderer(RendererProtocol):
         for child in node_tree.children:
             # skip hidden?
             if f"render_{child.type}" in self.rules:
-                self.rules[f"render_{child.type}"](child)
-            else:
                 self.create_warning(
                     f"No render method for: {child.type}",
                     MystWarnings.RENDER_METHOD,
                     line=token_line(child, default=0),
                     append_to=self.current_node,
                 )
+            else:
+                self.rules[f"render_{child.type}"](child)
 
     def render(
         self, tokens: Sequence[Token], options, md_env: MutableMapping[str, Any]
