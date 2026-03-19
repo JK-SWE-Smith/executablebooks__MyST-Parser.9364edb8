@@ -293,7 +293,7 @@ class Char(TerminalElement):
     """Represent character codes like: `&#0`"""
 
     def render(self, **kwargs) -> str:  # type: ignore[override]
-        return f"&#{self.data};"
+        return f"&# {self.data};"
 
 
 class Entity(TerminalElement):
