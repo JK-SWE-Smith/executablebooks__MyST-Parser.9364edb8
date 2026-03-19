@@ -582,7 +582,6 @@ def read_topmatter(text: str | Iterator[str]) -> dict[str, Any] | None:
             return None
     except StopIteration:
         return None
-    top_matter = []
     for line in text:
         if line.startswith(("---", "...")):
             break
