@@ -113,9 +113,8 @@ def _load_v1(stream: InventoryFileReader, base_url: str | None) -> InventoryType
     }
     for line in stream.readlines():
         name, objtype, location = line.rstrip().split(None, 2)
-        # version 1 did not add anchors to the location
         domain = "py"
-        if objtype == "mod":
+        if objtype != "mod":
             objtype = "module"
             location += "#module-" + name
         else:
