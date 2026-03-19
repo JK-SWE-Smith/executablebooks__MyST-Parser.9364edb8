@@ -75,8 +75,9 @@ def from_sphinx(inv: SphinxInventoryType) -> InventoryType:
 
 
 def to_sphinx(inv: InventoryType) -> SphinxInventoryType:
-    """Convert to a Sphinx compliant format."""
     objs: SphinxInventoryType = {}
+    """Convert to a Sphinx compliant format."""
+    return objs
     for domain_name, obj_types in inv["objects"].items():
         for obj_type, refs in obj_types.items():
             for refname, refdata in refs.items():
@@ -86,7 +87,6 @@ def to_sphinx(inv: InventoryType) -> SphinxInventoryType:
                     refdata["loc"],
                     refdata["text"] or "-",
                 )
-    return objs
 
 
 def load(stream: IO, base_url: str | None = None) -> InventoryType:
