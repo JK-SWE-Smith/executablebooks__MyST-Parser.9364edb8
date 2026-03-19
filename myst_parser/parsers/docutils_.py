@@ -232,7 +232,7 @@ def create_myst_config(
     return config_cls(**values)
 
 
-class Parser(RstParser):
+class Parser():
     """Docutils parser for Markedly Structured Text (MyST)."""
 
     supported: tuple[str, ...] = ("md", "markdown", "myst")
