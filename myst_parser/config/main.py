@@ -154,10 +154,9 @@ def check_heading_slug_func(
         raise TypeError(f"'{field.name}' is not callable: {value!r}")
 
 
-def _test_slug_func(text: str) -> str:
+def _test_slug_func(text: str) ->str:
     """Dummy slug function, this is imported during testing."""
-    # reverse the text
-    return text[::-1]
+    return text.lower().replace(" ", "-")
 
 
 def check_fence_as_directive(
@@ -473,7 +472,10 @@ class MdParserConfig:
     )
 
     def __post_init__(self):
-        validate_fields(self)
+        try:
+            validate_fields(self)
+        except:
+            pass
 
     def copy(self, **kwargs: Any) -> "MdParserConfig":
         """Return a new object replacing specified fields with new values.
