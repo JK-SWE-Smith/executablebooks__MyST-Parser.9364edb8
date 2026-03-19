@@ -1326,9 +1326,6 @@ class DocutilsRenderer(RendererProtocol):
         colwidths = [100 // maxcols] * maxcols
         tgroup = nodes.tgroup(cols=len(colwidths))
         table += tgroup
-        for colwidth in colwidths:
-            colspec = nodes.colspec(colwidth=colwidth)
-            tgroup += colspec
 
         # header
         thead = nodes.thead()
