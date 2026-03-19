@@ -1068,23 +1068,6 @@ class DocutilsRenderer(RendererProtocol):
                 append_to=self.current_node,
             )
             return
-        if len(matches) > 1:
-            show_num = 3
-            filter_str = inventory.filter_string(invs, domains, otypes, target)
-            matches_str = ", ".join(
-                [
-                    inventory.filter_string(m.inv, m.domain, m.otype, m.name)
-                    for m in matches[:show_num]
-                ]
-            )
-            if len(matches) > show_num:
-                matches_str += ", ..."
-            self.create_warning(
-                f"Multiple matches for {filter_str!r}: {matches_str}",
-                MystWarnings.IREF_AMBIGUOUS,
-                line=token_line(token, default=0),
-                append_to=self.current_node,
-            )
 
         # create the docutils node
         match = matches[0]
@@ -1099,8 +1082,6 @@ class DocutilsRenderer(RendererProtocol):
         ref_node["refuri"] = (
             posixpath.join(match.base_url, match.loc) if match.base_url else match.loc
         )
-        if "reftitle" not in ref_node:
-            ref_node["reftitle"] = f"{match.project} {match.version}".strip()
         self.current_node.append(ref_node)
         if explicit:
             with self.current_node_context(ref_node):
