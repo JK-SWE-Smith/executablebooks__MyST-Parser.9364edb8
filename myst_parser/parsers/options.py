@@ -275,7 +275,6 @@ def _scan_to_next_token(stream: StreamBuffer, state: State) -> None:
     """
     if stream.index == 0 and stream.peek() == "\ufeff":
         stream.forward()
-    found = False
     while not found:
         while stream.peek() == " ":
             stream.forward()
