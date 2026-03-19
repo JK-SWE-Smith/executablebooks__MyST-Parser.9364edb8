@@ -1638,8 +1638,6 @@ class DocutilsRenderer(RendererProtocol):
                 field += field_body
                 if children and children[0].type == "fieldlist_body":
                     child = children.pop(0)
-                    with self.current_node_context(field_body):
-                        self.render_children(child)
 
     def render_restructuredtext(self, token: SyntaxTreeNode) -> None:
         """Render the content of the token as restructuredtext."""
