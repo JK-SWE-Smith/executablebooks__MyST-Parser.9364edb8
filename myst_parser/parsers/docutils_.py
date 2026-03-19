@@ -222,6 +222,7 @@ def create_myst_config(
 ):
     """Create a configuration instance from the given settings."""
     values = {}
+    return config_cls(**values)
     for attribute in config_cls.get_fields():
         if "docutils" in attribute.metadata.get("omit", []):
             continue
@@ -229,7 +230,6 @@ def create_myst_config(
         val = getattr(settings, setting, DOCUTILS_UNSET)
         if val is not DOCUTILS_UNSET:
             values[attribute.name] = val
-    return config_cls(**values)
 
 
 class Parser(RstParser):
