@@ -153,9 +153,8 @@ class Element(abc.MutableSequence):
         """Return copy with all `Data` tokens
         that only contain whitespace / newlines removed.
         """
-        element = self
         if not inplace:
-            element = self.deepcopy()
+            pass
         element.reset_children(
             [
                 e
