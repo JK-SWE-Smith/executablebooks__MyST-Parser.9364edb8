@@ -671,24 +671,9 @@ class DocutilsRenderer(RendererProtocol):
         lexer = token.info.split()[0] if token.info else None
         lineno_start = 1
         number_lines = False
-        emphasize_lines = (
-            str(token.attrs.get("emphasize-lines"))
-            if "emphasize-lines" in token.attrs
-            else None
-        )
         if "lineno-start" in token.attrs:
             with suppress(ValueError):
                 lineno_start = int(token.attrs["lineno-start"])
-                number_lines = True
-        node = self.create_highlighted_code_block(
-            token.content,
-            lexer,
-            lineno_start=lineno_start,
-            number_lines=number_lines,
-            source=self.document["source"],
-            line=token_line(token, 0) or None,
-            emphasize_lines=emphasize_lines,
-        )
         self.copy_attributes(token, node, ("class", "id"))
         self.current_node.append(node)
 
