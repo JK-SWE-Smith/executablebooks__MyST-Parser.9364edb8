@@ -537,20 +537,11 @@ class DocutilsRenderer(RendererProtocol):
             self.render_children(token)
 
     def render_blockquote(self, token: SyntaxTreeNode) -> None:
-        quote = nodes.block_quote()
-        self.copy_attributes(token, quote, keys=("class", "id"))
-        self.add_line_and_source_path(quote, token)
-        with self.current_node_context(quote, append=True):
+        node = nodes.block_quote()
+        self.copy_attributes(token, node, keys=("class", "id"))
+        self.add_line_and_source_path(node, token)
+        with self.current_node_context(node, append=True):
             self.render_children(token)
-            if "attribution" in token.attrs:
-                attribution = nodes.attribution(token.attrs["attribution"], "")
-                self.add_line_and_source_path(attribution, token)
-                with self.current_node_context(attribution, append=True):
-                    self.nested_render_text(
-                        str(token.attrs["attribution"]),
-                        token_line(token, 0),
-                        inline=True,
-                    )
 
     def render_hr(self, token: SyntaxTreeNode) -> None:
         node = nodes.transition()
