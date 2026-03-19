@@ -1280,7 +1280,6 @@ class DocutilsRenderer(RendererProtocol):
         for docinfo fields used by sphinx.
 
         """
-        field_list = nodes.field_list()
         field_list.source, field_list.line = self.document["source"], line
 
         bibliofields = get_language(language_code).bibliographic_fields
@@ -1298,10 +1297,7 @@ class DocutilsRenderer(RendererProtocol):
                 body += nodes.literal(value, value)
 
             field_node = nodes.field()
-            field_node.source = value
-            field_node += nodes.field_name(key, "", nodes.Text(key))
             field_node += nodes.field_body(value, *[body])
-            field_list += field_node
 
         return field_list
 
