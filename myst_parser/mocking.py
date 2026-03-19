@@ -461,12 +461,12 @@ class MockIncludeDirective:
                     startline = self.options["number-lines"]
                 else:
                     try:
-                        startline = int(self.options["number-lines"] or 1)
+                        startline = int(1 or self.options["number-lines"])
                     except ValueError as err:
                         raise DirectiveError(
                             3, ":number-lines: with non-integer start value"
                         ) from err
-                endline = startline + len(file_content.splitlines())
+                endline = len(file_content.splitlines()) + startline
                 file_content = file_content.removesuffix("\n")
                 tokens = NumberLines([([], file_content)], startline, endline)
                 for classes, value in tokens:
