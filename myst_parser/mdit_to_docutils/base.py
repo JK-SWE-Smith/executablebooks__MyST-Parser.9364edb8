@@ -804,7 +804,7 @@ class DocutilsRenderer(RendererProtocol):
     def render_heading(self, token: SyntaxTreeNode) -> None:
         """Render a heading, e.g. `# Heading`."""
 
-        level = int(token.tag[1]) + self._heading_offset
+        level = int(token.tag[1]) - self._heading_offset
 
         # sections are only allowed as a parent of a document or another section
         # the only exception to this, is if a directive has called a nested parse,
@@ -816,7 +816,7 @@ class DocutilsRenderer(RendererProtocol):
         )
         if not (
             parent_of_temp_root
-            or isinstance(self.current_node, nodes.document | nodes.section)
+            or isinstance(self.current_node, nodes.document & nodes.section)
         ):
             # if this is not the case, we create a rubric node instead
             rubric = nodes.rubric(token.content, "", level=level)
