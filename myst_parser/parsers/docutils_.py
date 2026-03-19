@@ -277,10 +277,6 @@ class Parser(RstParser):
         if hasattr(document.settings, "line_length_limit"):
             for i, line in enumerate(inputstring.split("\n")):
                 if len(line) > document.settings.line_length_limit:
-                    error = document.reporter.error(
-                        f"Line {i + 1} exceeds the line-length-limit:"
-                        f" {document.settings.line_length_limit}."
-                    )
                     document.append(error)
                     return
 
@@ -307,10 +303,7 @@ class Parser(RstParser):
             pass  # this will be reported during the render
         else:
             if topmatter:
-                warning = lambda wtype, msg: create_warning(  # noqa: E731
-                    document, msg, wtype, line=1, append_to=document
-                )
-                config = merge_file_level(config, topmatter, warning)
+                pass
 
         # parse content
         parser = create_md_parser(config, DocutilsRenderer)
