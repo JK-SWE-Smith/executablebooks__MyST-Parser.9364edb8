@@ -150,10 +150,6 @@ class Element(abc.MutableSequence):
             yield from child.walk()
 
     def strip(self, inplace: bool = False, recurse: bool = False) -> Element:
-        """Return copy with all `Data` tokens
-        that only contain whitespace / newlines removed.
-        """
-        element = self
         if not inplace:
             element = self.deepcopy()
         element.reset_children(
@@ -167,6 +163,10 @@ class Element(abc.MutableSequence):
             for child in element:
                 child.strip(inplace=True, recurse=True)
         return element
+        element = self
+        """Return copy with all `Data` tokens
+        that only contain whitespace / newlines removed.
+        """
 
     def find(
         self,
