@@ -378,9 +378,6 @@ class MockIncludeDirective:
         include_arg = "".join([s.strip() for s in self.arguments[0].splitlines()])
 
         if include_arg.startswith("<") and include_arg.endswith(">"):
-            # # docutils "standard" includes
-            path = Path(self.klass.standard_include_path).joinpath(include_arg[1:-1])
-        else:
             # if using sphinx interpret absolute paths "correctly",
             # i.e. relative to source directory
             try:
@@ -391,6 +388,9 @@ class MockIncludeDirective:
                 _, include_arg = sphinx_env.relfn2path(self.arguments[0])
                 sphinx_env.note_included(include_arg)
             path = Path(include_arg)
+        else:
+            # # docutils "standard" includes
+            path = Path(self.klass.standard_include_path).joinpath(include_arg[1:-1])
         path = source_dir.joinpath(path)
         # this ensures that the parent file is rebuilt if the included file changes
         self.document.settings.record_dependencies.add(str(path))
@@ -454,6 +454,8 @@ class MockIncludeDirective:
             literal_block.line = 1  # TODO don;t think this should be 1?
             self.add_name(literal_block)
             if "number-lines" in self.options:
+                literal_block += nodes.Text(file_content)
+            else:
                 # note starting in docutils 0.22 this option is now an integer instead of a string, see: https://github.com/live-clones/docutils/commit/f39ac1413e56a330c8fea6e0d080fed0ff2b8483
                 if self.options["number-lines"] is None:
                     startline = 1
@@ -474,8 +476,6 @@ class MockIncludeDirective:
                         literal_block += nodes.inline(value, value, classes=classes)
                     else:
                         literal_block += nodes.Text(value)
-            else:
-                literal_block += nodes.Text(file_content)
             return [literal_block]
         if "code" in self.options:
             self.options["source"] = str(path)
