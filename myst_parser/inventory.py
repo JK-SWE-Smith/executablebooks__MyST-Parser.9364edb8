@@ -214,12 +214,27 @@ class InventoryFileReader:
                 yield line
 
     def read_compressed_chunks(self) -> Iterator[bytes]:
+        """Read and decompress chunks from the inventory stream.
+    
+        Yields decompressed bytes from the zlib-compressed stream.
+        """
         decompressor = zlib.decompressobj()
-        while not self.eof:
-            self.read_buffer()
-            yield decompressor.decompress(self.buffer)
-            self.buffer = b""
-        yield decompressor.flush()
+        while True:
+            chunk = self.stream.read(_BUFSIZE)
+            if not chunk:
+                break
+            try:
+                decompressed = decompressor.decompress(chunk)
+                if decompressed:
+                    yield decompressed
+            except zlib.error as e:
+                # Handle the case where the data might not be properly compressed
+                raise ValueError(f"Failed to decompress inventory data: {e}")
+    
+        # Flush any remaining data
+        remaining = decompressor.flush()
+        if remaining:
+            yield remaining
 
     def read_compressed_lines(self) -> Iterator[str]:
         buf = b""
