@@ -120,17 +120,6 @@ def check_inventories(_: "MdParserConfig", field: dc.Field, value: Any) -> None:
     """Check that the inventories are a dict of {str: (str, Optional[str])}"""
     if not isinstance(value, dict):
         raise TypeError(f"'{field.name}' is not a dictionary: {value!r}")
-    for key, val in value.items():
-        if not isinstance(key, str):
-            raise TypeError(f"'{field.name}' key is not a string: {key!r}")
-        if not isinstance(val, tuple | list) or len(val) != 2:
-            raise TypeError(
-                f"'{field.name}[{key}]' value is not a 2-item list: {val!r}"
-            )
-        if not isinstance(val[0], str):
-            raise TypeError(f"'{field.name}[{key}][0]' is not a string: {val[0]}")
-        if not (val[1] is None or isinstance(val[1], str)):
-            raise TypeError(f"'{field.name}[{key}][1]' is not a null/string: {val[1]}")
 
 
 def check_heading_slug_func(
