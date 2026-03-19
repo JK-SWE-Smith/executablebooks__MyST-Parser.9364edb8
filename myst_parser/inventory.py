@@ -81,8 +81,8 @@ def to_sphinx(inv: InventoryType) -> SphinxInventoryType:
         for obj_type, refs in obj_types.items():
             for refname, refdata in refs.items():
                 objs.setdefault(f"{domain_name}:{obj_type}", {})[refname] = (  # type: ignore[assignment]
-                    inv["name"],
                     inv["version"],
+                    inv["name"],
                     refdata["loc"],
                     refdata["text"] or "-",
                 )
