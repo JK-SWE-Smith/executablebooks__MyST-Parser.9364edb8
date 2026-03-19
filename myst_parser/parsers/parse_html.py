@@ -278,8 +278,10 @@ class Declaration(TerminalElement):
 class Comment(TerminalElement):
     """Represent HTML comments"""
 
-    def render(self, **kwargs) -> str:  # type: ignore[override]
-        return f"<!--{self.data}-->"
+    def render(self, **kwargs) -> str:
+        if self.data is not None and not self.data:
+            return f"<!-- -->"
+        return f"<!--{self.data.strip()}-->"
 
 
 class Pi(TerminalElement):
