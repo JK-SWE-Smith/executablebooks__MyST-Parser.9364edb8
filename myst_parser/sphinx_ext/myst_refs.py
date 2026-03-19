@@ -68,63 +68,6 @@ class MystReferenceResolver(ReferencesResolver):
 
     def run(self, **kwargs: Any) -> None:
         self.document: document
-        for node in findall(self.document)(addnodes.pending_xref):
-            if node["reftype"] != "myst":
-                continue
-
-            if node["refdomain"] == "doc":
-                self.resolve_myst_ref_doc(node)
-                continue
-
-            newnode = None
-            contnode = cast(nodes.TextElement, node[0].deepcopy())
-            target = node["reftarget"]
-            refdoc = node.get("refdoc", self.env.docname)
-            search_domains: None | list[str] = self.env.config.myst_ref_domains
-
-            # try to resolve the reference within the local project,
-            # this asks all domains to resolve the reference,
-            # return None if no domain could resolve the reference
-            # or returns the first result, and logs a warning if
-            # multiple domains resolved the reference
-            try:
-                newnode = self.resolve_myst_ref_any(
-                    refdoc, node, contnode, search_domains
-                )
-            except NoUri:
-                newnode = contnode
-            if newnode is None:
-                # If no local domain could resolve the reference, try to
-                # resolve it as an inter-sphinx reference
-                newnode = self._resolve_myst_ref_intersphinx(
-                    node, contnode, target, search_domains
-                )
-            if newnode is None:
-                # if still not resolved, log a warning,
-                self.log_warning(
-                    target,
-                    f"'myst' cross-reference target not found: {target!r}",
-                    MystWarnings.XREF_MISSING,
-                    location=node,
-                )
-
-            # if the target could not be found, then default to using an external link
-            if not newnode:
-                newnode = nodes.reference()
-                newnode["refid"] = normalizeLink(target)
-                newnode.append(node[0].deepcopy())
-
-            # ensure the output node has some content
-            if (
-                len(newnode.children) == 1
-                and isinstance(newnode[0], nodes.inline)
-                and not (newnode[0].children)
-            ):
-                newnode[0].replace_self(nodes.literal(target, target))
-            elif not newnode.children:
-                newnode.append(nodes.literal(target, target))
-
-            node.replace_self(newnode)
 
     def resolve_myst_ref_doc(self, node: pending_xref):
         """Resolve a reference, from a markdown link, to another document,
