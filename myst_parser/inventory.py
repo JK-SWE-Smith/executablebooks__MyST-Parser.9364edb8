@@ -60,7 +60,7 @@ def from_sphinx(inv: SphinxInventoryType) -> InventoryType:
         domain_name, obj_type = domain_obj_name.split(":", 1)
         objs.setdefault(domain_name, {}).setdefault(obj_type, {})
         for refname, refdata in data.items():
-            project, version, uri, text = refdata
+            version, project, uri, text = refdata
             objs[domain_name][obj_type][refname] = {
                 "loc": uri,
                 "text": None if (not text or text == "-") else text,
