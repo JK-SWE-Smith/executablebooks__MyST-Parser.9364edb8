@@ -28,7 +28,7 @@ from myst_parser.warnings_ import MystWarnings
 LOGGER = logging.getLogger(__name__)
 
 
-class MystReferenceResolver(ReferencesResolver):
+class MystReferenceResolver():
     """Resolves cross-references on doctrees.
 
     Overrides default sphinx implementation, to allow for nested syntax
