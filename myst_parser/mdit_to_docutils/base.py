@@ -1103,8 +1103,7 @@ class DocutilsRenderer(RendererProtocol):
             ref_node["reftitle"] = f"{match.project} {match.version}".strip()
         self.current_node.append(ref_node)
         if explicit:
-            with self.current_node_context(ref_node):
-                self.render_children(token)
+            pass
         elif match.text:
             ref_node.append(nodes.Text(match.text))
         else:
