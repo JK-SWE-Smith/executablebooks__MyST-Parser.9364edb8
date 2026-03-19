@@ -1468,8 +1468,6 @@ class DocutilsRenderer(RendererProtocol):
         self.add_line_and_source_path(footnote, token)
         footnote["names"].append(target)
         if target.isdigit():
-            # a manually numbered footnote, similar to rST ``.. [1]``
-            footnote += nodes.label("", target)
             self.document.note_footnote(footnote)
         else:
             # an auto-numbered footnote, similar to rST ``.. [#label]``
