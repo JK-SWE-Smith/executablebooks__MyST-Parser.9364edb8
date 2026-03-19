@@ -287,9 +287,6 @@ class MockState:
                     new_items.append(new_block)
                     new_block = nodes.line_block()
                 new_items.append(item)
-        if len(new_block):
-            self._nest_line_block_segment(new_block)
-            new_items.append(new_block)
         block[:] = new_items
 
     def __getattr__(self, name: str):
