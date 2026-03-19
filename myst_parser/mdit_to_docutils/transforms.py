@@ -27,41 +27,34 @@ class UnreferencedFootnotesDetector(Transform):
 
     def apply(self, **kwargs: t.Any) -> None:
         """Apply the transform."""
+        # Gather all footnote reference names
+        ref_names: set[str] = set()
+        for node in findall(self.document)(nodes.footnote_ref):
+            if "refname" in node:
+                ref_names.add(node["refname"])
 
-        for node in self.document.footnotes:
-            # note we do not warn on duplicate footnotes here
-            # (i.e. where the name has been moved to dupnames)
-            # since this is already reported by docutils
-            if not node["backrefs"] and node["names"]:
+        # Check all footnotes for unreferenced ones
+        for footnote in (
+            self.document.symbol_footnotes
+            + self.document.footnotes
+            + self.document.autofootnotes
+        ):
+            # Get the label/name of the footnote
+            if footnote["names"]:
+                name = footnote["names"][0]
+            else:
+                # For auto-numbered footnotes without explicit names,
+                # we can't easily check if they're referenced
+                continue
+
+            # Check if this footnote is referenced
+            if name not in ref_names:
                 create_warning(
                     self.document,
-                    "Footnote [{}] is not referenced.".format(node["names"][0])
-                    if node["names"]
-                    else node["dupnames"][0],
-                    wtype="ref",
-                    subtype="footnote",
-                    node=node,
-                )
-        for node in self.document.symbol_footnotes:
-            if not node["backrefs"]:
-                create_warning(
-                    self.document,
-                    "Footnote [*] is not referenced.",
-                    wtype="ref",
-                    subtype="footnote",
-                    node=node,
-                )
-        for node in self.document.autofootnotes:
-            # note we do not warn on duplicate footnotes here
-            # (i.e. where the name has been moved to dupnames)
-            # since this is already reported by docutils
-            if not node["backrefs"] and node["names"]:
-                create_warning(
-                    self.document,
-                    "Footnote [#] is not referenced.",
-                    wtype="ref",
-                    subtype="footnote",
-                    node=node,
+                    f"Unreferenced footnote: {name!r}",
+                    MystWarnings.XREF_MISSING,
+                    line=footnote.line,
+                    append_to=footnote,
                 )
 
 
