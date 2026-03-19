@@ -63,21 +63,20 @@ class MystParser(SphinxParser):
         :param document: The root docutils node to add AST elements to
 
         """
-        # get the global config
         config: MdParserConfig = document.settings.env.myst_config
 
-        # update the global config with the file-level config
+        parser = create_md_parser(config, SphinxRenderer)
+
         try:
             topmatter = read_topmatter(inputstring)
         except TopmatterReadError:
-            pass  # this will be reported during the render
+            pass
         else:
             if topmatter:
-                warning = lambda wtype, msg: create_warning(  # noqa: E731
+                warning = lambda wtype, msg: create_warning(
                     document, msg, wtype, line=1, append_to=document
                 )
                 config = merge_file_level(config, topmatter, warning)
 
-        parser = create_md_parser(config, SphinxRenderer)
         parser.options["document"] = document
         parser.render(inputstring)
