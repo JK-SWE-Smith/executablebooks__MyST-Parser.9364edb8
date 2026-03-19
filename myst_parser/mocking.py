@@ -349,25 +349,6 @@ class MockIncludeDirective:
     https://docutils.sourceforge.io/docs/ref/rst/directives.html#including-an-external-document-fragment
     """
 
-    def __init__(
-        self,
-        renderer: DocutilsRenderer,
-        name: str,
-        klass: type[Include],
-        arguments: list[str],
-        options: dict[str, Any],
-        body: list[str],
-        lineno: int,
-    ):
-        self.renderer = renderer
-        self.document = renderer.document
-        self.name = name
-        self.klass = klass
-        self.arguments = arguments
-        self.options = options
-        self.body = body
-        self.lineno = lineno
-
     def run(self) -> list[nodes.Element]:
         from docutils.parsers.rst.directives.body import CodeBlock, NumberLines
 
