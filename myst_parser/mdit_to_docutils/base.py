@@ -1404,13 +1404,15 @@ class DocutilsRenderer(RendererProtocol):
         self.current_node.append(node)
 
     def render_math_block_label(self, token: SyntaxTreeNode) -> None:
+        """Render a math block with a label."""
         content = token.content
-        label = token.info
         node = nodes.math_block(content, content, nowrap=False, number=None)
         self.add_line_and_source_path(node, token)
-        name = nodes.fully_normalize_name(label)
-        node["names"].append(name)
-        self.document.note_explicit_target(node, node)
+    
+        # If the token has a label, store it for reference resolution
+        if "label" in token.attrs:
+            node["label"] = token.attrs["label"]
+    
         self.current_node.append(node)
 
     def render_amsmath(self, token: SyntaxTreeNode) -> None:

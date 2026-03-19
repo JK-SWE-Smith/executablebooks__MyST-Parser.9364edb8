@@ -133,10 +133,6 @@ class CollectFootnotes(Transform):
             except ValueError:
                 return label
 
-        for _, footnote in sorted(footnotes, key=_sort_key):
-            footnote.parent.remove(footnote)
-            self.document += footnote
-
 
 class ResolveAnchorIds(Transform):
     """Transform for resolving `[name](#id)` type links."""
