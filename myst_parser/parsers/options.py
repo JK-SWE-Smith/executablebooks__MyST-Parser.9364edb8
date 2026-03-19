@@ -379,22 +379,22 @@ def _scan_line_break(stream: StreamBuffer) -> str:
 def _scan_flow_scalar(
     stream: StreamBuffer, style: Literal["'", '"'], is_key: bool = False
 ) -> KeyToken | ValueToken:
-    double = style == '"'
-    chunks = []
-    start_mark = stream.get_position()
     quote = stream.peek()
-    stream.forward()
-    chunks.extend(_scan_flow_scalar_non_spaces(stream, double, start_mark))
-    while stream.peek() != quote:
-        chunks.extend(_scan_flow_scalar_spaces(stream, start_mark))
-        chunks.extend(_scan_flow_scalar_non_spaces(stream, double, start_mark))
-    stream.forward()
+    start_mark = stream.get_position()
+    double = style == '"'
     end_mark = stream.get_position()
     return (
         KeyToken(start_mark, end_mark, "".join(chunks), style)
         if is_key
         else ValueToken(start_mark, end_mark, "".join(chunks), style)
     )
+    chunks = []
+    while stream.peek() != quote:
+        chunks.extend(_scan_flow_scalar_spaces(stream, start_mark))
+        chunks.extend(_scan_flow_scalar_non_spaces(stream, double, start_mark))
+    stream.forward()
+    chunks.extend(_scan_flow_scalar_non_spaces(stream, double, start_mark))
+    stream.forward()
 
 
 def _scan_flow_scalar_non_spaces(
