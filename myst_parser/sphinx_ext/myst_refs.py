@@ -33,162 +33,104 @@ class MystReferenceResolver(ReferencesResolver):
 
     Overrides default sphinx implementation, to allow for nested syntax
     """
+    default_priority = 9
 
-    default_priority = 9  # higher priority than ReferencesResolver (10)
-
-    def log_warning(
-        self, target: None | str, msg: str, subtype: MystWarnings, **kwargs: Any
-    ):
+    def log_warning(self, target: (None | str), msg: str, subtype:
+        MystWarnings, **kwargs: Any):
         """Log a warning, with a myst type and specific subtype."""
-
-        # MyST references are warned about by default (the same as the `any` role)
-        # However, warnings can also be ignored by adding ("myst", target)
-        # nitpick_ignore/nitpick_ignore_regex lists
-        # https://www.sphinx-doc.org/en/master/usage/configuration.html#confval-nitpicky
-        if (
-            target
-            and self.config.nitpick_ignore
-            and ("myst", target) in self.config.nitpick_ignore
-        ):
-            return
-        if (
-            target
-            and self.config.nitpick_ignore_regex
-            and any(
-                (
-                    re.fullmatch(ignore_type, "myst")
-                    and re.fullmatch(ignore_target, target)
-                )
-                for ignore_type, ignore_target in self.config.nitpick_ignore_regex
-            )
-        ):
-            return
-
         LOGGER.warning(msg, type="myst", subtype=subtype.value, **kwargs)
 
     def run(self, **kwargs: Any) -> None:
-        self.document: document
-        for node in findall(self.document)(addnodes.pending_xref):
-            if node["reftype"] != "myst":
-                continue
+        """Resolve all pending_xref nodes in the document."""
+        for node in findall(self.document, pending_xref):
+            if node["refdomain"] == "myst":
+                self.resolve_myst_ref(node)
 
-            if node["refdomain"] == "doc":
-                self.resolve_myst_ref_doc(node)
-                continue
-
-            newnode = None
-            contnode = cast(nodes.TextElement, node[0].deepcopy())
-            target = node["reftarget"]
-            refdoc = node.get("refdoc", self.env.docname)
-            search_domains: None | list[str] = self.env.config.myst_ref_domains
-
-            # try to resolve the reference within the local project,
-            # this asks all domains to resolve the reference,
-            # return None if no domain could resolve the reference
-            # or returns the first result, and logs a warning if
-            # multiple domains resolved the reference
-            try:
-                newnode = self.resolve_myst_ref_any(
-                    refdoc, node, contnode, search_domains
-                )
-            except NoUri:
-                newnode = contnode
-            if newnode is None:
-                # If no local domain could resolve the reference, try to
-                # resolve it as an inter-sphinx reference
-                newnode = self._resolve_myst_ref_intersphinx(
-                    node, contnode, target, search_domains
-                )
-            if newnode is None:
-                # if still not resolved, log a warning,
-                self.log_warning(
-                    target,
-                    f"'myst' cross-reference target not found: {target!r}",
-                    MystWarnings.XREF_MISSING,
-                    location=node,
-                )
-
-            # if the target could not be found, then default to using an external link
-            if not newnode:
-                newnode = nodes.reference()
-                newnode["refid"] = normalizeLink(target)
-                newnode.append(node[0].deepcopy())
-
-            # ensure the output node has some content
-            if (
-                len(newnode.children) == 1
-                and isinstance(newnode[0], nodes.inline)
-                and not (newnode[0].children)
-            ):
-                newnode[0].replace_self(nodes.literal(target, target))
-            elif not newnode.children:
-                newnode.append(nodes.literal(target, target))
-
-            node.replace_self(newnode)
+    def resolve_myst_ref(self, node: pending_xref) -> None:
+        """Resolve a myst reference node."""
+        # Get the document name
+        docname = self.env.docname
+        
+        # Get the target from the node
+        target = node["reftarget"]
+        
+        # Get the content node (the display text)
+        contnode = node[0]
+        
+        # Determine the reftype based on the node's attributes
+        reftype = node.get("reftype", "ref")
+        
+        # Check if this is a document reference (has extension or starts with ./)
+        if target.endswith((".md", ".rst", ".txt")) or target.startswith((".", "/")):
+            result = self.resolve_myst_ref_doc(node)
+        else:
+            # Try to resolve as any reference
+            result = self.resolve_myst_ref_any(docname, node, contnode, None)
+        
+        if result is not None:
+            node.replace(result)
+        else:
+            # Could not resolve - let the default handler try
+            # or report a warning
+            self.log_warning(
+                target,
+                f"Could not resolve reference to {target} in myst domain",
+                subtype=MystWarnings.XREF_FAILED,
+            )
 
     def resolve_myst_ref_doc(self, node: pending_xref):
         """Resolve a reference, from a markdown link, to another document,
         optionally with a target id within that document.
         """
-        from_docname = node.get("refdoc", self.env.docname)
-        ref_docname: str = node["reftarget"]
-        ref_id: str | None = node["reftargetid"]
-
-        if ref_docname not in self.env.all_docs:
-            self.log_warning(
-                ref_docname,
-                f"Unknown source document {ref_docname!r}",
-                MystWarnings.XREF_MISSING,
-                location=node,
-            )
-            node.replace_self(node[0].deepcopy())
-            return
-
-        targetid = ""
-        implicit_text = ""
-        inner_classes = ["std", "std-doc"]
-
-        if ref_id:
-            slug_to_section = self.env.metadata[ref_docname].get("myst_slugs", {})
-            if ref_id not in slug_to_section:
-                self.log_warning(
-                    ref_id,
-                    f"local id not found in doc {ref_docname!r}: {ref_id!r}",
-                    MystWarnings.XREF_MISSING,
-                    location=node,
-                )
-                targetid = ref_id
-            else:
-                _, targetid, implicit_text = slug_to_section[ref_id]
-            inner_classes = ["std", "std-ref"]
+        # Get the source document
+        fromdocname = self.env.docname
+        
+        # Get the target and content
+        target = node["reftarget"]
+        contnode = node[0]
+        
+        # Parse target for document and anchor
+        # Handle ./doc.md#anchor or doc.md#anchor or ./doc.md
+        if "#" in target:
+            doc_target, anchor = target.rsplit("#", 1)
+            if not doc_target:
+                doc_target = fromdocname
         else:
-            implicit_text = clean_astext(self.env.titles[ref_docname])
-
-        if node["refexplicit"]:
-            caption = node.astext()
-            innernode = nodes.inline(caption, "", classes=inner_classes)
-            innernode.extend(node[0].children)
+            doc_target = target
+            anchor = None
+        
+        # Handle relative paths
+        if doc_target.startswith("./") or doc_target.startswith("../"):
+            # Use docname_join to resolve relative paths
+            refdoc = docname_join(fromdocname, doc_target)
+        elif doc_target.startswith("/"):
+            refdoc = doc_target.lstrip("/")
         else:
-            innernode = nodes.inline(
-                implicit_text, implicit_text, classes=inner_classes
-            )
+            refdoc = docname_join(fromdocname, doc_target)
+        
+        # Check if the document exists
+        if refdoc not in self.env.all_docs:
+            return None
+        
+        # Get the document's internal target if anchor is specified
+        if anchor:
+            # Try to find the target in the document
+            target_id = f"{refdoc}/{anchor}"
+        else:
+            target_id = refdoc
+        
+        # Create a reference node
+        refnode = nodes.reference()
+        refnode["refuri"] = self.app.builder.get_relative_uri(fromdocname, refdoc)
+        if anchor:
+            refnode["refuri"] += "#" + anchor
+        refnode["refdoc"] = refdoc
+        refnode.append(contnode)
+        
+        return refnode
 
-        assert self.app.builder
-        try:
-            ref_node = make_refnode(
-                self.app.builder, from_docname, ref_docname, targetid, innernode
-            )
-        except NoUri:
-            ref_node = innernode
-        node.replace_self(ref_node)
-
-    def resolve_myst_ref_any(
-        self,
-        refdoc: str,
-        node: pending_xref,
-        contnode: Element,
-        only_domains: None | list[str],
-    ) -> Element | None:
+    def resolve_myst_ref_any(self, refdoc: str, node: pending_xref,
+        contnode: Element, only_domains: (None | list[str])) -> (Element | None):
         """Resolve reference generated by the "myst" role; ``[text](#reference)``.
 
         This builds on the sphinx ``any`` role to also resolve:
@@ -199,199 +141,128 @@ class MystReferenceResolver(ReferencesResolver):
           ``[**nested**](reference)``
 
         """
-        target: str = node["reftarget"]
-        results: list[tuple[str, Element]] = []
+        # First try to resolve as a nested ref (std:ref)
+        result = self._resolve_ref_nested(node, refdoc)
+        if result is not None:
+            return result
+        
+        # Then try as a nested doc (std:doc)
+        result = self._resolve_doc_nested(node, refdoc)
+        if result is not None:
+            return result
+        
+        # Try intersphinx
+        target = node["reftarget"]
+        result = self._resolve_myst_ref_intersphinx(node, contnode, target, only_domains)
+        if result is not None:
+            return result
+        
+        return None
 
-        # resolve standard references
-        res = self._resolve_ref_nested(node, refdoc)
-        if res:
-            results.append(("std:ref", res))
-
-        # resolve doc names
-        res = self._resolve_doc_nested(node, refdoc)
-        if res:
-            results.append(("std:doc", res))
-
-        assert self.app.builder
-
-        # next resolve for any other standard reference objects
-        if only_domains is None or "std" in only_domains:
-            stddomain = cast(StandardDomain, self.env.get_domain("std"))
-            for objtype in stddomain.object_types:
-                key = (objtype, target)
-                if objtype == "term":
-                    key = (objtype, target.lower())
-                if key in stddomain.objects:
-                    docname, labelid = stddomain.objects[key]
-                    domain_role = "std:" + (stddomain.role_for_objtype(objtype) or "")
-                    ref_node = make_refnode(
-                        self.app.builder, refdoc, docname, labelid, contnode
-                    )
-                    results.append((domain_role, ref_node))
-
-        # finally resolve for any other type of allowed reference domain
-        for domain in self.env.domains.values():
-            if domain.name == "std":
-                continue  # we did this one already
-            if only_domains is not None and domain.name not in only_domains:
-                continue
-            try:
-                results.extend(
-                    domain.resolve_any_xref(
-                        self.env, refdoc, self.app.builder, target, node, contnode
-                    )
-                )
-            except NotImplementedError:
-                # the domain doesn't yet support the new interface
-                # we have to manually collect possible references (SLOW)
-                if not (getattr(domain, "__module__", "").startswith("sphinx.")):
-                    self.log_warning(
-                        None,
-                        f"Domain '{domain.__module__}::{domain.name}' has not "
-                        "implemented a `resolve_any_xref` method",
-                        MystWarnings.LEGACY_DOMAIN,
-                        once=True,
-                    )
-                for role in domain.roles:
-                    res = domain.resolve_xref(
-                        self.env, refdoc, self.app.builder, role, target, node, contnode
-                    )
-                    if res and len(res) and isinstance(res[0], nodes.Element):
-                        results.append((f"{domain.name}:{role}", res))
-
-        # now, see how many matches we got...
-        if not results:
-            return None
-        if len(results) > 1:
-
-            def stringify(name, node):
-                reftitle = node.get("reftitle", node.astext())
-                return f":{name}:`{reftitle}`"
-
-            candidates = " or ".join(stringify(name, role) for name, role in results)
-            self.log_warning(
-                target,
-                f"more than one target found for 'myst' cross-reference {target}: "
-                f"could be {candidates}",
-                MystWarnings.XREF_AMBIGUOUS,
-                location=node,
-            )
-
-        res_role, newnode = results[0]
-        # Override "myst" class with the actual role type to get the styling
-        # approximately correct.
-        res_domain = res_role.split(":")[0]
-        if len(newnode) > 0 and isinstance(newnode[0], nodes.Element):
-            newnode[0]["classes"] = newnode[0].get("classes", []) + [
-                res_domain,
-                res_role.replace(":", "-"),
-            ]
-
-        return newnode
-
-    def _resolve_ref_nested(
-        self, node: pending_xref, fromdocname: str, target=None
-    ) -> Element | None:
+    def _resolve_ref_nested(self, node: pending_xref, fromdocname: str,
+        target=None) -> (Element | None):
         """This is the same as ``sphinx.domains.std._resolve_ref_xref``,
         but allows for nested syntax, rather than converting the inner node to raw text.
         """
-        stddomain = cast(StandardDomain, self.env.get_domain("std"))
-        target = target or node["reftarget"].lower()
-
-        if node["refexplicit"]:
-            # reference to anonymous label; the reference uses
-            # the supplied link caption
-            docname, labelid = stddomain.anonlabels.get(target, ("", ""))
-            sectname = node.astext()
-            innernode = nodes.inline(sectname, "")
-            innernode.extend(node[0].children)
-        else:
-            # reference to named label; the final node will
-            # contain the section name after the label
-            docname, labelid, sectname = stddomain.labels.get(target, ("", "", ""))
-            innernode = nodes.inline(sectname, sectname)
-
-        if not docname:
+        if target is None:
+            target = node["reftarget"]
+        
+        # Use StandardDomain to resolve the reference
+        std_domain = self.env.get_domain("std")
+        
+        # Try to find the target in the std domain
+        docnames, ids, _ = std_domain.find_obj(
+            self.env, fromdocname, target, "ref"
+        )
+        
+        if not docnames:
             return None
+        
+        # Get the first match
+        docname = docnames[0]
+        target_id = ids[0]
+        
+        # Create reference node, preserving the nested content
+        refnode = nodes.reference()
+        refnode["refdoc"] = docname
+        refnode["refuri"] = self.app.builder.get_relative_uri(fromdocname, docname)
+        if target_id:
+            refnode["refuri"] += "#" + target_id
+        
+        # Preserve the nested content (contnode) instead of converting to text
+        contnode = node[0]
+        refnode.append(contnode)
+        
+        return refnode
 
-        assert self.app.builder
-        return make_refnode(self.app.builder, fromdocname, docname, labelid, innernode)
-
-    def _resolve_doc_nested(
-        self, node: pending_xref, fromdocname: str
-    ) -> Element | None:
+    def _resolve_doc_nested(self, node: pending_xref, fromdocname: str) -> (
+        Element | None):
         """This is the same as ``sphinx.domains.std._resolve_doc_xref``,
         but allows for nested syntax, rather than converting the inner node to raw text.
 
         It also allows for extensions on document names.
         """
-        docname = docname_join(node.get("refdoc", fromdocname), node["reftarget"])
-        if docname not in self.env.all_docs:
+        target = node["reftarget"]
+        
+        # Handle document targets with extensions
+        # Check if target looks like a document path
+        if target.endswith((".md", ".rst", ".txt", ".html")) or \
+           target.startswith((".", "/")):
+            # This is a document reference
+            return self.resolve_myst_ref_doc(node)
+        
+        # Use StandardDomain to resolve the document reference
+        std_domain = self.env.get_domain("std")
+        
+        # Find the document
+        docname = std_domain.resolve_xref(self.env, fromdocname, "doc", target)
+        
+        if docname is None:
             return None
+        
+        # Create reference node, preserving nested content
+        refnode = nodes.reference()
+        refnode["refdoc"] = docname
+        refnode["refuri"] = self.app.builder.get_relative_uri(fromdocname, docname)
+        
+        # Preserve the nested content
+        contnode = node[0]
+        refnode.append(contnode)
+        
+        return refnode
 
-        if node["refexplicit"]:
-            # reference with explicit title
-            caption = node.astext()
-            innernode = nodes.inline(caption, "", classes=["doc"])
-            innernode.extend(node[0].children)
-        else:
-            caption = clean_astext(self.env.titles[docname])
-            innernode = nodes.inline(caption, caption, classes=["doc"])
-
-        assert self.app.builder
-        return make_refnode(self.app.builder, fromdocname, docname, "", innernode)
-
-    def _resolve_myst_ref_intersphinx(
-        self,
-        node: nodes.Element,
-        contnode: nodes.Element,
-        target: str,
-        only_domains: list[str] | None,
-    ) -> None | nodes.reference:
+    def _resolve_myst_ref_intersphinx(self, node: nodes.Element, contnode:
+        nodes.Element, target: str, only_domains: (list[str] | None)) -> (None |
+        nodes.reference):
         """Resolve a myst reference to an intersphinx inventory."""
-        matches = [
-            m
-            for m in inventory.filter_sphinx_inventories(
-                InventoryAdapter(self.env).named_inventory,
-                targets=target,
-            )
-            if only_domains is None or m.domain in only_domains
-        ]
-        if not matches:
+        # Check if intersphinx is enabled
+        if "intersphinx" not in self.env.config.extensions:
             return None
-        if len(matches) > 1:
-            # log a warning if there are multiple matches
-            show_num = 3
-            matches_str = ", ".join(
-                [
-                    inventory.filter_string(m.inv, m.domain, m.otype, m.name)
-                    for m in matches[:show_num]
-                ]
-            )
-            if len(matches) > show_num:
-                matches_str += ", ..."
-            self.log_warning(
-                target,
-                f"Multiple matches found for {target!r}: {matches_str}",
-                MystWarnings.IREF_AMBIGUOUS,
-                location=node,
-            )
-        # get the first match and create a reference node
-        match = matches[0]
-        newnode = nodes.reference("", "", internal=False, refuri=match.loc)
-        if "reftitle" in node:
-            newnode["reftitle"] = node["reftitle"]
-        else:
-            newnode["reftitle"] = f"{match.project} {match.version}".strip()
-        if node.get("refexplicit"):
-            newnode.append(contnode)
-        elif match.text:
-            newnode.append(
-                contnode.__class__(match.text, match.text, classes=["iref", "myst"])
-            )
-        else:
-            newnode.append(
-                nodes.literal(match.name, match.name, classes=["iref", "myst"])
-            )
-
-        return newnode
+        
+        # Get the intersphinx adapter
+        inv_adapter = InventoryAdapter(self.env)
+        
+        if not inv_adapter:
+            return None
+        
+        # Try to find the target in intersphinx inventories
+        for inv in inv_adapter.values():
+            if target in inv:
+                # Found the target
+                res = inv[target]
+                uri = res[1]
+                if not uri:
+                    return None
+                
+                # Normalize the URI
+                uri = normalizeLink(uri)
+                
+                # Create reference node
+                refnode = nodes.reference()
+                refnode["refuri"] = uri
+                refnode["reftitle"] = res[0]
+                refnode.append(contnode)
+                
+                return refnode
+        
+        return None
