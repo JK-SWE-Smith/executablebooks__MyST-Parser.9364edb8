@@ -558,7 +558,6 @@ class DocutilsRenderer(RendererProtocol):
         self.current_node.append(node)
 
     def render_code_inline(self, token: SyntaxTreeNode) -> None:
-        node = nodes.literal(token.content, token.content)
         self.add_line_and_source_path(node, token)
         self.copy_attributes(
             token,
