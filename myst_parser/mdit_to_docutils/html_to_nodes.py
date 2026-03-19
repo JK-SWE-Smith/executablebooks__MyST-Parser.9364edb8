@@ -120,12 +120,6 @@ def html_to_nodes(
                 if k in OPTION_KEYS_ADMONITION
             ).rstrip()
             new_children = []
-            for child in children:
-                if child.name == "p":
-                    new_children.extend(child.children)
-                    new_children.append(Data("\n\n"))
-                else:
-                    new_children.append(child)
             content = (
                 options
                 + ("\n\n" if options else "")
