@@ -314,30 +314,31 @@ class MockStateMachine:
     """
 
     def __init__(self, renderer: DocutilsRenderer, lineno: int):
+        """Initialize the mock state machine.
+        
+        :param renderer: The DocutilsRenderer instance.
+        :param lineno: The line number for the state machine.
+        """
         self._renderer = renderer
         self._lineno = lineno
-        self.document = renderer.document
-        self.language = renderer.language_module_rst
-        self.reporter = self.document.reporter
-        self.node: nodes.Element = renderer.current_node
-        self.match_titles: bool = True
+        self.match_titles = False
 
-    def get_source(self, lineno: int | None = None):
+    def get_source(self, lineno: (int | None) = None):
         """Return document source path."""
-        return self.document["source"]
+        return self._renderer.document["source"]
 
-    def get_source_and_line(self, lineno: int | None = None):
+    def get_source_and_line(self, lineno: (int | None) = None):
         """Return (source path, line) tuple for current or given line number."""
-        return self.document["source"], lineno or self._lineno
+        source = self._renderer.document["source"]
+        line = lineno if lineno is not None else self._lineno
+        return source, line
 
     def __getattr__(self, name: str):
         """This method is only be called if the attribute requested has not
         been defined. Defined attributes will not be overridden.
         """
-        if hasattr(RSTStateMachine, name):
-            msg = f"{type(self).__name__} has not yet implemented attribute '{name}'"
-            raise MockingError(msg).with_traceback(sys.exc_info()[2])
-        msg = f"{type(self).__name__} has no attribute {name}"
+        cls = type(self).__name__
+        msg = f"{cls} has not yet implemented attribute '{name}'"
         raise MockingError(msg).with_traceback(sys.exc_info()[2])
 
 
