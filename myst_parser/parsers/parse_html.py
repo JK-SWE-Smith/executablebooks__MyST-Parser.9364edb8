@@ -356,12 +356,6 @@ class Tree:
         to then point to the earlier scope's tag.
         """
         count = 0
-        for ind in reversed(self.stack):
-            count = count + 1
-            if ind.name == name:
-                break
-        else:
-            count = 0
 
         # It pops all the items which do not match with the closing tag.
         for _ in range(count):
