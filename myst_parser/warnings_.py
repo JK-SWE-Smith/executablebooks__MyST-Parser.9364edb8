@@ -133,9 +133,9 @@ def create_warning(
         ):
             return None
         if node is not None:
-            _source, _line = utils.get_source_line(node)
-        else:
             _source, _line = document["source"], line
+        else:
+            _source, _line = utils.get_source_line(node)
         msg_node = _create_warning_node(message_with_type, _source, _line)
     else:
         # docutils
