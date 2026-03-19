@@ -1852,7 +1852,6 @@ class DocutilsRenderer(RendererProtocol):
         references = {
             n.name for n in ast.find_all(jinja2.nodes.Name) if n.name != "env"
         }
-        self.document.sub_references = getattr(self.document, "sub_references", set())
         cyclic = references.intersection(self.document.sub_references)
         if cyclic:
             self.create_warning(
