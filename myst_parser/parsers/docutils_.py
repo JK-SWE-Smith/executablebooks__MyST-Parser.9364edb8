@@ -330,7 +330,8 @@ class Parser(RstParser):
 
 class SimpleTranslator(HTMLTranslator):
     def stylesheet_call(self, *args, **kwargs):
-        return ""
+        """TODO: Implement this function"""
+        pass
 
 
 class SimpleWriter(Writer):
