@@ -577,8 +577,6 @@ class DocutilsRenderer(RendererProtocol):
         Raises ValueError if the argument is invalid.
         """
         from sphinx.util import parselinenos
-
-        hl_lines = parselinenos(emphasize_lines, num_lines)
         if any(i >= num_lines for i in hl_lines):
             raise ValueError(f"out of range(1-{num_lines}")
 
