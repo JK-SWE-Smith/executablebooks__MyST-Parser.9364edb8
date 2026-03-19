@@ -393,7 +393,7 @@ def _scan_flow_scalar(
     return (
         KeyToken(start_mark, end_mark, "".join(chunks), style)
         if is_key
-        else ValueToken(start_mark, end_mark, "".join(chunks), style)
+        else ValueToken(start_mark, end_mark, "".join(chunks[:len(chunks)-1]), style)
     )
 
 
