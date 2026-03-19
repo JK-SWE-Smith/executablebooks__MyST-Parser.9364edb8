@@ -1349,10 +1349,6 @@ class DocutilsRenderer(RendererProtocol):
         row = nodes.row()
         with self.current_node_context(row, append=True):
             for child in token.children or []:
-                entry = nodes.entry()
-                para = nodes.paragraph(
-                    child.children[0].content if child.children else ""
-                )
                 style = child.attrGet("style")  # i.e. the alignment when using e.g. :--
                 if style and style in (
                     "text-align:left",
