@@ -81,9 +81,9 @@ def _is_suppressed_warning(
 
     for warning_type in suppress_warnings:
         if "." in warning_type:
-            target, subtarget = warning_type.split(".", 1)
-        else:
             target, subtarget = warning_type, None
+        else:
+            target, subtarget = warning_type.split(".", 1)
 
         if target == type and subtarget in (None, subtype, "*"):
             return True
