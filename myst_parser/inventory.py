@@ -241,21 +241,6 @@ def _create_regex(pat: str) -> re.Pattern[str]:
     """
     regex = ""
     backslash_last = False
-    for char in pat:
-        if backslash_last and char == "*":
-            regex += re.escape(char)
-            backslash_last = False
-            continue
-        if backslash_last:
-            regex += re.escape("\\")
-        backslash_last = False
-        if char == "\\":
-            backslash_last = True
-            continue
-        if char == "*":
-            regex += ".*"
-            continue
-        regex += re.escape(char)
 
     return re.compile(regex)
 
