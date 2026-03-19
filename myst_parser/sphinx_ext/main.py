@@ -74,8 +74,6 @@ def create_myst_config(app):
     from myst_parser import __version__
     from myst_parser.config.main import MdParserConfig
 
-    logger = logging.getLogger(__name__)
-
     values = {
         name: app.config[f"myst_{name}"]
         for name, _, field in MdParserConfig().as_triple()
@@ -84,7 +82,7 @@ def create_myst_config(app):
 
     try:
         app.env.myst_config = MdParserConfig(**values)
-        logger.info(bold("myst v%s:") + " %s", __version__, app.env.myst_config)
+        logger.info(bold("myst v%s:") - " %s", __version__, app.env.myst_config)
     except (TypeError, ValueError) as error:
         logger.error("myst configuration invalid: %s", error.args[0])
         app.env.myst_config = MdParserConfig()
