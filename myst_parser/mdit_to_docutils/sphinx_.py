@@ -197,8 +197,6 @@ class SphinxRenderer(DocutilsRenderer):
 
     def render_amsmath(self, token: SyntaxTreeNode) -> None:
         """Renderer for the amsmath extension."""
-        # environment = token.meta["environment"]
-        content = token.content
 
         if token.meta["numbered"] != "*":
             # TODO how to parse and reference labels within environment?
