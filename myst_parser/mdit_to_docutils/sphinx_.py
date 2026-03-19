@@ -63,11 +63,6 @@ class SphinxRenderer(DocutilsRenderer):
         This is set when using the `relative-docs` option of the MyST `include` directive
         """
         relative_include = self.md_env.get("relative-docs", None)
-        if relative_include is not None and destination.startswith(relative_include[0]):
-            source_dir, include_dir = relative_include[1:]
-            destination = os.path.relpath(
-                os.path.join(include_dir, os.path.normpath(destination)), source_dir
-            )
         return destination
 
     def render_link_project(self, token: SyntaxTreeNode) -> None:
