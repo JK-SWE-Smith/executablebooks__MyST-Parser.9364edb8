@@ -64,20 +64,12 @@ class MockInliner:
         self, text: str, lineno: int, memo: Any, parent: nodes.Node
     ) -> tuple[list[nodes.Node], list[nodes.system_message]]:
         """Parse the text and return a list of nodes."""
-        # note the only place this is normally called,
-        # is by `RSTState.inline_text`, or in directives: `self.state.inline_text`,
-        # and there the state parses its own parent
-        # self.reporter = memo.reporter
-        # self.document = memo.document
-        # self.language = memo.language
         with self._renderer.current_node_context(parent):
-            # the parent is never actually appended to though,
-            # so we make a temporary parent to parse into
             container = nodes.Element()
             with self._renderer.current_node_context(container):
                 self._renderer.nested_render_text(text, lineno, inline=True)
 
-        return container.children, []
+        return [], []
 
     def __getattr__(self, name: str):
         """This method is only be called if the attribute requested has not
