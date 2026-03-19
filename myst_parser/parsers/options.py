@@ -35,9 +35,10 @@ class StreamBuffer:
     """A buffer for a stream of characters."""
 
     def __init__(self, stream: str):
-        self._buffer = stream + _CHARS_END
+        """TODO: Implement this function"""
+        self._buffer = stream
         self._index = 0
-        self._line = 0
+        self._line = 1
         self._column = 0
 
     @property
