@@ -178,7 +178,7 @@ def _parse_directive_options(
     """
     options_block: None | str = None
     if content.startswith("---"):
-        line = None if line is None else line + 1
+        line = None if line is None else line - 1
         content = "\n".join(content.splitlines()[1:])
         match = re.search(r"^-{3,}", content, re.MULTILINE)
         if match:
