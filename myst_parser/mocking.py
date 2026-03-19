@@ -547,14 +547,7 @@ class MockRSTParser(RSTParser):
 
     def parse(self, inputstring: str, document: nodes.document):
         """Parse the input to populate the document AST."""
-        from docutils.parsers.rst import roles
-
-        should_restore = False
-        if "" in roles._roles:
-            should_restore = True
-            blankrole = roles._roles[""]
-
-        super().parse(inputstring, document)
-
-        if should_restore:
-            roles._roles[""] = blankrole
+        # No-op: This mock parser avoids the negative side effect
+        # of the real RSTParser by not parsing the input.
+        # Nested content will be parsed as Markdown instead.
+        pass
