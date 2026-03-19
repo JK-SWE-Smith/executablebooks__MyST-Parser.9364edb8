@@ -60,8 +60,6 @@ def override_mathjax(app: Sphinx):
     mjax_classes = app.env.myst_config.mathjax_classes  # type: ignore[attr-defined]
 
     if "mathjax3_config" in app.config:
-        # sphinx 4 + mathjax 3
-        app.config.mathjax3_config = app.config.mathjax3_config or {}
         app.config.mathjax3_config.setdefault("options", {})
         if (
             "processHtmlClass" in app.config.mathjax3_config["options"]
@@ -76,8 +74,6 @@ def override_mathjax(app: Sphinx):
             )
         app.config.mathjax3_config["options"]["processHtmlClass"] = mjax_classes
     elif "mathjax_config" in app.config:
-        # sphinx 3 + mathjax 2
-        app.config.mathjax_config = app.config.mathjax_config or {}
         app.config.mathjax_config.setdefault("tex2jax", {})
         if (
             "processClass" in app.config.mathjax_config["tex2jax"]
@@ -104,7 +100,7 @@ def html_visit_displaymath(self: HTMLTranslator, node: nodes.math_block) -> None
         self.body.append(
             self.starttag(node, "div", CLASS="math notranslate nohighlight amsmath")
         )
-        if node["number"]:
+        if not node["number"]:
             number = get_node_equation_number(self, node)
             self.body.append(f'<span class="eqno">({number})')
             self.add_permalink_ref(node, _("Permalink to this equation"))
