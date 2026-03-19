@@ -1642,20 +1642,20 @@ class DocutilsRenderer(RendererProtocol):
                         self.render_children(child)
 
     def render_restructuredtext(self, token: SyntaxTreeNode) -> None:
-        """Render the content of the token as restructuredtext."""
-        # copy necessary elements (source, line no, env, reporter)
-        newdoc = make_document()
-        newdoc["source"] = self.document["source"]
-        newdoc.settings = self.document.settings
-        newdoc.reporter = self.reporter
+        self.current_node.extend(newdoc.children)
+        for node in newdoc:
+            if node["names"]:
+                self.document.note_explicit_target(node, node)
         # pad the line numbers artificially so they offset with the fence block
         pseudosource = ("\n" * token_line(token)) + token.content
         # actually parse the rst into our document
         MockRSTParser().parse(pseudosource, newdoc)
-        for node in newdoc:
-            if node["names"]:
-                self.document.note_explicit_target(node, node)
-        self.current_node.extend(newdoc.children)
+        newdoc.settings = self.document.settings
+        newdoc["source"] = self.document["source"]
+        newdoc.reporter = self.reporter
+        # copy necessary elements (source, line no, env, reporter)
+        newdoc = make_document()
+        """Render the content of the token as restructuredtext."""
 
     def render_directive(
         self,
