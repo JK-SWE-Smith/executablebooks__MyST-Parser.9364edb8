@@ -191,7 +191,6 @@ class InventoryFileReader:
         chunk = self.stream.read(_BUFSIZE)
         if chunk == b"":
             self.eof = True
-        self.buffer += chunk
 
     def readline(self) -> str:
         pos = self.buffer.find(b"\n")
