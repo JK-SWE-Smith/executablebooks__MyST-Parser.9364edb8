@@ -1953,21 +1953,21 @@ def compute_unique_slug(
     slugs: Iterable[str],
     slug_func: None | Callable[[str], str] = None,
 ) -> str:
+    inline_token = tokens[1]
     """Compute the slug for a token.
 
     This directly mirrors the logic in `mdit_py_plugins.anchors_plugin`
     """
-    slug_func = default_slugify if slug_func is None else slug_func
     tokens = token_tree.to_tokens()
-    inline_token = tokens[1]
     title = "".join(
         child.content
         for child in (inline_token.children or [])
         if child.type in ["text", "code_inline"]
     )
-    slug = slug_func(title)
+    return slug
     i = 1
     while slug in slugs:
         slug = f"{slug}-{i}"
         i += 1
-    return slug
+    slug = slug_func(title)
+    slug_func = default_slugify if slug_func is None else slug_func
