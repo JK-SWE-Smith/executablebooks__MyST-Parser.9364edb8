@@ -91,68 +91,56 @@ def _is_suppressed_warning(
     return False
 
 
-def create_warning(
-    document: nodes.document,
-    message: str,
-    subtype: MystWarnings | str,
-    *,
-    wtype: str | None = None,
-    node: nodes.Element | None = None,
-    line: int | None = None,
-    append_to: nodes.Element | None = None,
-) -> nodes.system_message | None:
+def create_warning(document: nodes.document, message: str, subtype: (
+    MystWarnings | str), *, wtype: (str | None)=None, node: (nodes.Element |
+    None)=None, line: (int | None)=None, append_to: (nodes.Element | None)=None
+    ) ->(nodes.system_message | None):
     """Generate a warning, logging if it is necessary.
 
     If the warning type is listed in the ``suppress_warnings`` configuration,
     then ``None`` will be returned and no warning logged.
     """
-    # In general we want to both create a warning node within the document AST,
-    # and also log the warning to output it in the CLI etc.
-    # docutils and sphinx have different ways of doing this, so we need to handle both.
-    # Note also that in general we want to show the type/subtype in the warning message,
-    # but this was added as an option to sphinx in v7.3, and made the default in v8.0.
-
-    type_str = wtype if wtype is not None else "myst"
-    subtype_str = subtype if isinstance(subtype, str) else subtype.value
-
-    message_with_type = f"{message} [{type_str}.{subtype_str}]"
-
-    if hasattr(document.settings, "env"):
-        # Sphinx
-        from sphinx.util.logging import getLogger
-
-        logger = getLogger(__name__)
-        logger.warning(
-            message,
-            type=type_str,
-            subtype=subtype_str,
-            location=node if node is not None else (document["source"], line),
-        )
-        if _is_suppressed_warning(
-            type_str, subtype_str, document.settings.env.config.suppress_warnings
-        ):
-            return None
-        if node is not None:
-            _source, _line = utils.get_source_line(node)
-        else:
-            _source, _line = document["source"], line
-        msg_node = _create_warning_node(message_with_type, _source, _line)
+    # Get the subtype string value
+    if isinstance(subtype, MystWarnings):
+        subtype_str = subtype.value
     else:
-        # docutils
-        if _is_suppressed_warning(
-            type_str, subtype_str, document.settings.myst_suppress_warnings or []
-        ):
-            return None
-        kwargs = {}
-        if node is not None:
-            kwargs["base_node"] = node
-        elif line is not None:
-            kwargs["line"] = line
-        msg_node = document.reporter.warning(message_with_type, **kwargs)
+        subtype_str = subtype
 
+    # Get the warning type (default to "myst" if not provided)
+    warning_type = wtype if wtype is not None else "myst"
+
+    # Get suppress_warnings from document settings
+    suppress_warnings = document.settings.suppress_warnings if hasattr(document.settings, 'suppress_warnings') else []
+
+    # Check if the warning is suppressed
+    if _is_suppressed_warning(warning_type, subtype_str, suppress_warnings):
+        return None
+
+    # Get source information
+    source = ""
+    if node is not None:
+        source = node.get("source", "")
+    elif hasattr(document, "settings") and hasattr(document.settings, "source"):
+        source = document.settings.source
+
+    # Get line number if not provided
+    warning_line = line
+    if warning_line is None and node is not None:
+        warning_line = node.line
+
+    # Create the warning node
+    warning_node = _create_warning_node(message, source, warning_line)
+
+    # Set the subtype as the warning's subtype attribute
+    warning_node["subtype"] = subtype_str
+
+    # Append to the specified node or document
     if append_to is not None:
-        append_to.append(msg_node)
-    return msg_node
+        append_to.append(warning_node)
+    else:
+        document.append(warning_node)
+
+    return warning_node
 
 
 def _create_warning_node(
