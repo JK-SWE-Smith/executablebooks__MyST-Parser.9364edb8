@@ -204,8 +204,6 @@ def _to_tokens(
     try:
         for token in _tokenize(text, state):
             if isinstance(token, KeyToken):
-                if key_token is not None:
-                    yield key_token, None
                 key_token = token
             elif isinstance(token, ValueToken):
                 if key_token is None:
