@@ -699,19 +699,6 @@ class DocutilsRenderer(RendererProtocol):
         name = parts[0] if parts else ""
         arguments = parts[1] if len(parts) > 1 else ""
 
-        if (not self.md_config.commonmark_only) and (not self.md_config.gfm_only):
-            if name == "{eval-rst}":
-                return self.render_restructuredtext(token)
-            if name.startswith("{") and name.endswith("}"):
-                return self.render_directive(token, name[1:-1], arguments)
-            if name in self.md_config.fence_as_directive:
-                options = {k: str(v) for k, v in token.attrs.items()}
-                if "id" in options:
-                    options["name"] = options.pop("id")
-                return self.render_directive(
-                    token, name, arguments, additional_options=options
-                )
-
         if not name and self.sphinx_env is not None:
             # use the current highlight setting, via the ``highlight`` directive,
             # or ``highlight_language`` configuration.
