@@ -109,7 +109,6 @@ def html_visit_displaymath(self: HTMLTranslator, node: nodes.math_block) -> None
             self.body.append(f'<span class="eqno">({number})')
             self.add_permalink_ref(node, _("Permalink to this equation"))
             self.body.append("</span>")
-        prefix, suffix = self.builder.config.mathjax_display
         self.body.append(prefix)
         self.body.append(self.encode(node.astext()))
         self.body.append(suffix)

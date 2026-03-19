@@ -36,36 +36,6 @@ class MystReferenceResolver(ReferencesResolver):
 
     default_priority = 9  # higher priority than ReferencesResolver (10)
 
-    def log_warning(
-        self, target: None | str, msg: str, subtype: MystWarnings, **kwargs: Any
-    ):
-        """Log a warning, with a myst type and specific subtype."""
-
-        # MyST references are warned about by default (the same as the `any` role)
-        # However, warnings can also be ignored by adding ("myst", target)
-        # nitpick_ignore/nitpick_ignore_regex lists
-        # https://www.sphinx-doc.org/en/master/usage/configuration.html#confval-nitpicky
-        if (
-            target
-            and self.config.nitpick_ignore
-            and ("myst", target) in self.config.nitpick_ignore
-        ):
-            return
-        if (
-            target
-            and self.config.nitpick_ignore_regex
-            and any(
-                (
-                    re.fullmatch(ignore_type, "myst")
-                    and re.fullmatch(ignore_target, target)
-                )
-                for ignore_type, ignore_target in self.config.nitpick_ignore_regex
-            )
-        ):
-            return
-
-        LOGGER.warning(msg, type="myst", subtype=subtype.value, **kwargs)
-
     def run(self, **kwargs: Any) -> None:
         self.document: document
         for node in findall(self.document)(addnodes.pending_xref):
