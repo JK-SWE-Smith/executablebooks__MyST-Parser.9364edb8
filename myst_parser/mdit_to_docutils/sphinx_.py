@@ -71,33 +71,14 @@ class SphinxRenderer(DocutilsRenderer):
         return destination
 
     def render_link_project(self, token: SyntaxTreeNode) -> None:
-        destination = cast(str, token.attrGet("href") or "")
+        """Render link token `[text](project:target "title")`."""
+        destination = self.md.normalizeLinkText(cast(str, token.attrGet("href") or ""))
         destination = destination.removeprefix("project:")
-        if destination.startswith("#"):
-            return self.render_link_anchor(token, destination)
-
-        if not self.sphinx_env.srcdir:  # not set in some test situations
-            return self.render_link_url(token)
-
-        destination = self.md.normalizeLinkText(destination)
         destination = self._handle_relative_docs(destination)
-        path_dest, *_path_ids = destination.split("#", maxsplit=1)
-        path_id = _path_ids[0] if _path_ids else None
         explicit = (token.info != "auto") and (len(token.children or []) > 0)
-        _, abs_path = self.sphinx_env.relfn2path(path_dest, self.sphinx_env.docname)
-        docname = self.sphinx_env.path2doc(abs_path)
-        if not docname:
-            self.create_warning(
-                f"Could not find document: {abs_path}",
-                MystWarnings.XREF_MISSING,
-                line=token_line(token, 0),
-                append_to=self.current_node,
-            )
-            return self.render_link_url(token)
         wrap_node = addnodes.pending_xref(
-            refdomain="doc",
-            reftarget=docname,
-            reftargetid=path_id,
+            refdomain=None,
+            reftarget=destination,
             refdoc=self.sphinx_env.docname,
             reftype="myst",
             refexplicit=explicit,
