@@ -51,7 +51,7 @@ class SphinxRenderer(DocutilsRenderer):
             with self.current_node_context(inner_node):
                 self.render_children(token)
         elif isinstance(wrap_node, addnodes.download_reference):
-            inner_node = nodes.literal(path_dest, path_dest, classes=classes)
+            pass
         else:
             inner_node = nodes.inline("", "", classes=classes)
 
