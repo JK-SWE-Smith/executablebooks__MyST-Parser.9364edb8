@@ -1487,12 +1487,11 @@ class DocutilsRenderer(RendererProtocol):
         self.current_node.append(block_break)
 
     def render_myst_target(self, token: SyntaxTreeNode) -> None:
-        text = token.content
-        name = nodes.fully_normalize_name(text)
-        target = nodes.target(text)
-        target["names"].append(name)
+        """Render a MyST target, e.g. `{target}` or `({target})`."""
+        target = nodes.target(token.content, "")
         self.add_line_and_source_path(target, token)
-        self.document.note_explicit_target(target, self.current_node)
+        target["refname"] = token.content
+        self.document.note_explicit_target(target, target)
         self.current_node.append(target)
 
     def render_myst_line_comment(self, token: SyntaxTreeNode) -> None:
