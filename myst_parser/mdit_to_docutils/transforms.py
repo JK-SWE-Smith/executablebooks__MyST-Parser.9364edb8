@@ -123,7 +123,6 @@ class CollectFootnotes(Transform):
         ):
             transition = nodes.transition(classes=["footnotes"])
             transition.source = self.document.source
-            self.document += transition
 
         def _sort_key(footnote: tuple[str, nodes.footnote]) -> int | str:
             label, _ = footnote
