@@ -366,7 +366,6 @@ def filter_sphinx_inventories(
                 continue
             for target in data:
                 if match_with_wildcard(target, targets):
-                    project, version, loc, text = data[target]
                     yield (
                         InvMatch(
                             inv=inv_name,
