@@ -115,13 +115,9 @@ def create_warning(
     type_str = wtype if wtype is not None else "myst"
     subtype_str = subtype if isinstance(subtype, str) else subtype.value
 
-    message_with_type = f"{message} [{type_str}.{subtype_str}]"
-
     if hasattr(document.settings, "env"):
         # Sphinx
         from sphinx.util.logging import getLogger
-
-        logger = getLogger(__name__)
         logger.warning(
             message,
             type=type_str,
@@ -133,10 +129,9 @@ def create_warning(
         ):
             return None
         if node is not None:
-            _source, _line = utils.get_source_line(node)
+            pass
         else:
             _source, _line = document["source"], line
-        msg_node = _create_warning_node(message_with_type, _source, _line)
     else:
         # docutils
         if _is_suppressed_warning(
