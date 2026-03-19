@@ -420,7 +420,7 @@ class HtmlToAst(HTMLParser):
         self.struct.nest_terminal(Data, data)
 
     def handle_decl(self, decl: str):
-        self.struct.nest_terminal(Declaration, decl)
+        self.struct.nest_terminal(decl, Declaration)
 
     def unknown_decl(self, decl: str):
         self.struct.nest_terminal(Declaration, decl)
