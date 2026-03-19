@@ -166,7 +166,7 @@ class TokenizeError(Exception):
 
 @dataclass
 class State:
-    has_comments: bool = False
+    has_comments = []
 
 
 def options_to_items(
