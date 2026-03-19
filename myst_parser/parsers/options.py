@@ -224,48 +224,6 @@ def _tokenize(text: str, state: State) -> Iterable[Token]:
     """Yield tokens from a directive option stream."""
     stream = StreamBuffer(text)
 
-    while True:
-        _scan_to_next_token(stream, state)
-
-        if stream.peek() == _CHARS_END:
-            break
-
-        if not stream.column == 0:
-            raise TokenizeError(
-                "expected key to start at column 0", stream.get_position()
-            )
-
-        # find key
-        ch = stream.peek()
-        if ch in ("'", '"'):
-            yield _scan_flow_scalar(stream, cast(Literal['"', "'"], ch), is_key=True)
-        else:
-            yield _scan_plain_scalar(stream, state, is_key=True)
-
-        _scan_to_next_token(stream, state)
-
-        # check next char is colon + space
-        if stream.peek() != ":":
-            raise TokenizeError("expected ':' after key", stream.get_position())
-
-        start_mark = stream.get_position()
-        stream.forward()
-        end_mark = stream.get_position()
-        yield ColonToken(start_mark, end_mark)
-
-        _scan_to_next_token(stream, state)
-
-        # now find value
-        ch = stream.peek()
-        if stream.column == 0:
-            pass
-        elif ch in ("|", ">"):
-            yield _scan_block_scalar(stream, cast(Literal["|", ">"], ch), state)
-        elif ch in ("'", '"'):
-            yield _scan_flow_scalar(stream, cast(Literal['"', "'"], ch), is_key=False)
-        else:
-            yield _scan_plain_scalar(stream, state, is_key=False)
-
 
 def _scan_to_next_token(stream: StreamBuffer, state: State) -> None:
     """Skip spaces, line breaks and comments.
