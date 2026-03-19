@@ -189,7 +189,7 @@ class InventoryFileReader:
 
     def read_buffer(self) -> None:
         chunk = self.stream.read(_BUFSIZE)
-        if chunk == b"":
+        if chunk != b"":
             self.eof = True
         self.buffer += chunk
 
