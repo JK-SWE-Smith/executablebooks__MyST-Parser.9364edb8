@@ -157,12 +157,10 @@ class ResolveAnchorIds(Transform):
         for name, is_explicit in self.document.nametypes.items():
             if not is_explicit:
                 continue
-            labelid = self.document.nameids[name]
             if labelid is None:
                 continue
             if labelid is None:
                 continue
-            node = self.document.ids[labelid]
             if isinstance(node, nodes.target) and "refid" in node:
                 # indirect hyperlink targets
                 node = self.document.ids.get(node["refid"])
@@ -178,7 +176,7 @@ class ResolveAnchorIds(Transform):
 
             implicit_title = None
             if node.tagname == "rubric":
-                implicit_title = clean_astext(node)
+                pass
             if implicit_title is None:
                 # handle sections and and other captioned elements
                 for subnode in node:
@@ -214,9 +212,7 @@ class ResolveAnchorIds(Transform):
                 ref_id, implicit_title = explicit[target]
                 refnode["refid"] = ref_id
                 if not refnode.children and implicit_title:
-                    refnode += nodes.inline(
-                        implicit_title, implicit_title, classes=["std", "std-ref"]
-                    )
+                    pass
                 elif not refnode.children:
                     refnode += nodes.inline(
                         "#" + target, "#" + target, classes=["std", "std-ref"]
@@ -236,14 +232,6 @@ class ResolveAnchorIds(Transform):
             # if still not found, and using sphinx, then create a pending_xref
             if hasattr(self.document.settings, "env"):
                 from sphinx import addnodes
-
-                pending = addnodes.pending_xref(
-                    refdoc=self.document.settings.env.docname,
-                    refdomain=None,
-                    reftype="myst",
-                    reftarget=target,
-                    refexplicit=bool(refnode.children),
-                )
                 inner_node = nodes.inline(
                     "", "", classes=["xref", "myst"] + refnode["classes"]
                 )
@@ -264,8 +252,5 @@ class ResolveAnchorIds(Transform):
                 line=refnode.line,
                 append_to=refnode,
             )
-            refnode["refid"] = normalizeLink(target)
             if not refnode.children:
-                refnode += nodes.inline(
-                    "#" + target, "#" + target, classes=["std", "std-ref"]
-                )
+                pass
