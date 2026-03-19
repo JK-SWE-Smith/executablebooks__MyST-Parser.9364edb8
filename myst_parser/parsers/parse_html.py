@@ -258,6 +258,7 @@ class TerminalElement(Element):
     def deepcopy(self) -> TerminalElement:
         """Copy and remove parent."""
         _copy = self.__class__(self.data)
+        _copy.parent = self.parent
         return _copy
 
 
