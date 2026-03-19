@@ -86,20 +86,14 @@ DOCUTILS_UNSET = Unset()
 def _create_validate_yaml(field: Field):
     """Create a deserializer/validator for a json setting."""
 
-    def _validate_yaml(
-        setting, value, option_parser, config_parser=None, config_section=None
-    ):
+    def _validate_yaml(setting, value, option_parser, config_parser=None,
+        config_section=None):
         """Check/normalize a key-value pair setting.
 
         Items delimited by `,`, and key-value pairs delimited by `=`.
         """
-        try:
-            output = yaml.safe_load(value)
-        except Exception as err:
-            raise ValueError("Invalid YAML string") from err
-        if not isinstance(output, dict):
-            raise ValueError("Expecting a YAML dictionary")
-        return output
+        """TODO: Implement this function"""
+        pass
 
     return _validate_yaml
 
