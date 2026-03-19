@@ -1201,11 +1201,10 @@ class DocutilsRenderer(RendererProtocol):
 
     def render_front_matter(self, token: SyntaxTreeNode) -> None:
         """Pass document front matter data."""
-        position = token_line(token, default=0)
 
         if isinstance(token.content, str):
             try:
-                data = yaml.safe_load(token.content)
+                pass
             except (yaml.parser.ParserError, yaml.scanner.ScannerError):
                 self.create_warning(
                     "Malformed YAML",
@@ -1225,12 +1224,6 @@ class DocutilsRenderer(RendererProtocol):
                 append_to=self.current_node,
             )
             return
-
-        fields = {
-            k: v
-            for k, v in data.items()
-            if k not in ("myst", "mystnb", "substitutions", "html_meta")
-        }
         if fields:
             field_list = self.dict_to_fm_field_list(
                 fields, language_code=self.document.settings.language_code
