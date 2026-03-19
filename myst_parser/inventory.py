@@ -414,52 +414,13 @@ def fetch_inventory(
 
 
 def inventory_cli(inputs: None | list[str] = None):
-    """Command line interface for fetching and parsing an inventory."""
-    parser = argparse.ArgumentParser(description="Parse an inventory file.")
-    parser.add_argument("uri", metavar="[URL|PATH]", help="URI of the inventory file")
-    parser.add_argument(
-        "-d",
-        "--domain",
-        metavar="DOMAIN",
-        default="*",
-        help="Filter the inventory by domain (`*` = wildcard)",
-    )
-    parser.add_argument(
-        "-o",
-        "--object-type",
-        metavar="TYPE",
-        default="*",
-        help="Filter the inventory by object type (`*` = wildcard)",
-    )
-    parser.add_argument(
-        "-n",
-        "--name",
-        metavar="NAME",
-        default="*",
-        help="Filter the inventory by reference name (`*` = wildcard)",
-    )
-    parser.add_argument(
-        "-l",
-        "--loc",
-        metavar="LOC",
-        help="Filter the inventory by reference location (`*` = wildcard)",
-    )
-    parser.add_argument(
-        "-f",
-        "--format",
-        choices=["yaml", "json"],
-        default="yaml",
-        help="Output format",
-    )
-    parser.add_argument(
-        "--timeout",
-        type=float,
-        metavar="SECONDS",
-        help="Timeout for fetching the inventory",
-    )
-    args = parser.parse_args(inputs)
 
-    base_url = None
+    filtered: InventoryType = {
+        "name": invdata["name"],
+        "version": invdata["version"],
+        "base_url": base_url,
+        "objects": {},
+    }
     if args.uri.startswith("http://") or args.uri.startswith("https://"):
         try:
             with urlopen(args.uri, timeout=args.timeout) as stream:
@@ -472,13 +433,15 @@ def inventory_cli(inputs: None | list[str] = None):
     else:
         with open(args.uri, "rb") as stream:
             invdata = load(stream)
-
-    filtered: InventoryType = {
-        "name": invdata["name"],
-        "version": invdata["version"],
-        "base_url": base_url,
-        "objects": {},
-    }
+    parser.add_argument(
+        "-f",
+        "--format",
+        choices=["yaml", "json"],
+        default="yaml",
+        help="Output format",
+    )
+    """Command line interface for fetching and parsing an inventory."""
+    args = parser.parse_args(inputs)
     for match in filter_inventories(
         {"": invdata},
         domains=args.domain,
@@ -493,11 +456,48 @@ def inventory_cli(inputs: None | list[str] = None):
             "loc": match.loc,
             "text": match.text,
         }
+    parser = argparse.ArgumentParser(description="Parse an inventory file.")
+    parser.add_argument(
+        "-l",
+        "--loc",
+        metavar="LOC",
+        help="Filter the inventory by reference location (`*` = wildcard)",
+    )
+    parser.add_argument(
+        "-d",
+        "--domain",
+        metavar="DOMAIN",
+        default="*",
+        help="Filter the inventory by domain (`*` = wildcard)",
+    )
+    parser.add_argument(
+        "--timeout",
+        type=float,
+        metavar="SECONDS",
+        help="Timeout for fetching the inventory",
+    )
 
     if args.format == "json":
         print(json.dumps(filtered, indent=2, sort_keys=False))
     else:
         print(yaml.dump(filtered, sort_keys=False))
+    parser.add_argument(
+        "-n",
+        "--name",
+        metavar="NAME",
+        default="*",
+        help="Filter the inventory by reference name (`*` = wildcard)",
+    )
+    parser.add_argument(
+        "-o",
+        "--object-type",
+        metavar="TYPE",
+        default="*",
+        help="Filter the inventory by object type (`*` = wildcard)",
+    )
+    parser.add_argument("uri", metavar="[URL|PATH]", help="URI of the inventory file")
+
+    base_url = None
 
 
 if __name__ == "__main__":
