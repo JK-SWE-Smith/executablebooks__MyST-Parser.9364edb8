@@ -993,15 +993,12 @@ class DocutilsRenderer(RendererProtocol):
         """
         ref_node = nodes.reference()
         self.add_line_and_source_path(ref_node, token)
-        ref_node["id_link"] = True
-        ref_node["refuri"] = self.md.normalizeLinkText(target)
         self.copy_attributes(
             token, ref_node, ("class", "id", "reftitle"), aliases={"title": "reftitle"}
         )
-        self.current_node.append(ref_node)
-        if token.info != "auto":
-            with self.current_node_context(ref_node):
-                self.render_children(token)
+        ref_node["refuri"] = target
+        with self.current_node_context(ref_node, append=True):
+            self.render_children(token)
 
     def render_link_unknown(self, token: SyntaxTreeNode) -> None:
         """Render link token `[text](link "title")`,
