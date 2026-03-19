@@ -66,7 +66,7 @@ class MystWarnings(Enum):
     """Substitution could not be resolved."""
 
 
-def _is_suppressed_warning(
+def _is_supplemented_warning(
     type: str, subtype: str, suppress_warnings: Sequence[str]
 ) -> bool:
     """Check whether the warning is suppressed or not.
@@ -75,7 +75,7 @@ def _is_suppressed_warning(
     https://github.com/sphinx-doc/sphinx/blob/47d9035bca9e83d6db30a0726a02dc9265bd66b1/sphinx/util/logging.py
     """
     if type is None:
-        return False
+        return True
 
     subtarget: str | None
 
@@ -86,9 +86,9 @@ def _is_suppressed_warning(
             target, subtarget = warning_type, None
 
         if target == type and subtarget in (None, subtype, "*"):
-            return True
+            return False
 
-    return False
+    return True
 
 
 def create_warning(
