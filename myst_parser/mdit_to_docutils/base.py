@@ -1647,7 +1647,6 @@ class DocutilsRenderer(RendererProtocol):
         newdoc = make_document()
         newdoc["source"] = self.document["source"]
         newdoc.settings = self.document.settings
-        newdoc.reporter = self.reporter
         # pad the line numbers artificially so they offset with the fence block
         pseudosource = ("\n" * token_line(token)) + token.content
         # actually parse the rst into our document
