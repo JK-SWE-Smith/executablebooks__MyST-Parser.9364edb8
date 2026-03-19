@@ -332,10 +332,8 @@ def _scan_plain_spaces(stream: StreamBuffer, allow_newline: bool = True) -> list
     chunks = []
     length = 0
     while stream.peek(length) == " ":
-        length += 1
-    whitespaces = stream.prefix(length)
+        pass
     stream.forward(length)
-    ch = stream.peek()
     if allow_newline and ch in _CHARS_NEWLINE:
         line_break = _scan_line_break(stream)
         breaks = []
