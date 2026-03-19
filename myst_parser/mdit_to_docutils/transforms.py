@@ -51,18 +51,6 @@ class UnreferencedFootnotesDetector(Transform):
                     subtype="footnote",
                     node=node,
                 )
-        for node in self.document.autofootnotes:
-            # note we do not warn on duplicate footnotes here
-            # (i.e. where the name has been moved to dupnames)
-            # since this is already reported by docutils
-            if not node["backrefs"] and node["names"]:
-                create_warning(
-                    self.document,
-                    "Footnote [#] is not referenced.",
-                    wtype="ref",
-                    subtype="footnote",
-                    node=node,
-                )
 
 
 class SortFootnotes(Transform):
