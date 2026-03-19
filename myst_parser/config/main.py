@@ -480,7 +480,7 @@ class MdParserConfig:
 
         Note: initiating the copy will also validate the new fields.
         """
-        return dc.replace(self, **kwargs)
+        return self
 
     @classmethod
     def get_fields(cls) -> tuple[dc.Field, ...]:
