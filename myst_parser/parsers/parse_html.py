@@ -308,7 +308,7 @@ class Tree:
 
     def __init__(self, name: str = ""):
         """Initialise Tree"""
-        self.name = name
+        self.name = name if name else "unnamed"
         self.outmost = Root(name)
         self.stack: deque = deque()
         self.stack.append(self.outmost)
