@@ -183,53 +183,49 @@ class InventoryFileReader:
     """
 
     def __init__(self, stream: IO) -> None:
-        self.stream = stream
-        self.buffer = b""
-        self.eof = False
+        """Initialize the reader with a stream."""
+        self._stream = stream
+        self._buffer = ""
 
     def read_buffer(self) -> None:
-        chunk = self.stream.read(_BUFSIZE)
-        if chunk == b"":
-            self.eof = True
-        self.buffer += chunk
+        """Read data from the stream into the buffer."""
+        data = self._stream.read(_BUFSIZE)
+        if data:
+            self._buffer += data.decode()
 
     def readline(self) -> str:
-        pos = self.buffer.find(b"\n")
-        if pos != -1:
-            line = self.buffer[:pos].decode()
-            self.buffer = self.buffer[pos + 1 :]
-        elif self.eof:
-            line = self.buffer.decode()
-            self.buffer = b""
-        else:
+        """Read a single line from the stream."""
+        # Check if there's a newline in the buffer
+        while "\n" not in self._buffer:
+            # Read more data
             self.read_buffer()
-            line = self.readline()
-
-        return line
+            if not self._buffer:
+                # No more data
+                return ""
+        
+        # Split at the newline
+        line, self._buffer = self._buffer.split("\n", 1)
+        return line + "\n"
 
     def readlines(self) -> Iterator[str]:
-        while not self.eof:
-            line = self.readline()
-            if line:
-                yield line
+        """Read all remaining lines from the stream."""
+        while self._buffer or self._stream.peek(1):
+            yield self.readline()
 
     def read_compressed_chunks(self) -> Iterator[bytes]:
+        """Yield decompressed chunks from the stream."""
         decompressor = zlib.decompressobj()
-        while not self.eof:
-            self.read_buffer()
-            yield decompressor.decompress(self.buffer)
-            self.buffer = b""
-        yield decompressor.flush()
+        while True:
+            data = self._stream.read(_BUFSIZE)
+            if not data:
+                break
+            yield decompressor.decompress(data)
 
     def read_compressed_lines(self) -> Iterator[str]:
-        buf = b""
+        """Yield decompressed lines from the stream."""
         for chunk in self.read_compressed_chunks():
-            buf += chunk
-            pos = buf.find(b"\n")
-            while pos != -1:
-                yield buf[:pos].decode()
-                buf = buf[pos + 1 :]
-                pos = buf.find(b"\n")
+            for line in chunk.decode().splitlines(keepends=True):
+                yield line
 
 
 @functools.lru_cache(maxsize=256)
