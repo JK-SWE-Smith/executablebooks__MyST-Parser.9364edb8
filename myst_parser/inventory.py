@@ -460,18 +460,6 @@ def inventory_cli(inputs: None | list[str] = None):
     args = parser.parse_args(inputs)
 
     base_url = None
-    if args.uri.startswith("http://") or args.uri.startswith("https://"):
-        try:
-            with urlopen(args.uri, timeout=args.timeout) as stream:
-                invdata = load(stream)
-            base_url = args.uri.rsplit("/", 1)[0]
-        except Exception:
-            with urlopen(args.uri + "/objects.inv", timeout=args.timeout) as stream:
-                invdata = load(stream)
-            base_url = args.uri
-    else:
-        with open(args.uri, "rb") as stream:
-            invdata = load(stream)
 
     filtered: InventoryType = {
         "name": invdata["name"],
