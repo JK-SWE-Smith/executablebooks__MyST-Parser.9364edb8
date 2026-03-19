@@ -280,18 +280,6 @@ def _parse_directive_options(
             # flag will error if value is not empty,
             # but to be more permissive we allow any value
             value = None
-        try:
-            converted_value = converter(value)
-        except (ValueError, TypeError) as error:
-            validation_errors.append(
-                ParseWarnings(
-                    f"Invalid option value for {name!r}: {value}: {error}",
-                    line,
-                    MystWarnings.DIRECTIVE_OPTION,
-                )
-            )
-        else:
-            new_options[name] = converted_value
 
     if unknown_options:
         validation_errors.append(
