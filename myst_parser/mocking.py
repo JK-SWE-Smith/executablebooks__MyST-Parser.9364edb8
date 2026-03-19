@@ -37,18 +37,15 @@ class MockInliner:
     def __init__(self, renderer: DocutilsRenderer):
         """Initialize the mock inliner."""
         self._renderer = renderer
-        # here we mock that the `parse` method has already been called
-        # which is where these attributes are set (via the RST state Memo)
         self.document = renderer.document
         self.reporter = renderer.document.reporter
         self.language = renderer.language_module_rst
         self.parent = renderer.current_node
 
         if not hasattr(self.reporter, "get_source_and_line"):
-            # In docutils this is set by `RSTState.runtime_init`
             self.reporter.get_source_and_line = lambda li: (self.document["source"], li)
 
-        self.rfc_url = "rfc%d.html"
+        self.rfc_url = "rfc%d.htm"
 
     def problematic(
         self, text: str, rawsource: str, message: nodes.system_message
