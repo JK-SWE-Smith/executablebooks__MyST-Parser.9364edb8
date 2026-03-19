@@ -33,10 +33,6 @@ def setup_sphinx(app: Sphinx, load_parser: bool = False) -> None:
     from myst_parser.sphinx_ext.mathjax import override_mathjax
     from myst_parser.sphinx_ext.myst_refs import MystReferenceResolver
 
-    if load_parser:
-        app.add_source_suffix(".md", "markdown")
-        app.add_source_parser(MystParser)
-
     app.add_role("sub-ref", SubstitutionReferenceRole())
     app.add_directive("figure-md", FigureMarkdown)
 
