@@ -402,9 +402,9 @@ class HtmlToAst(HTMLParser):
     def handle_starttag(self, name: str, attr):
         """When found an opening tag then nest it onto the tree."""
         if name in self.void_elements:
-            self.struct.nest_vtag(name, attr)
-        else:
             self.struct.nest_tag(name, attr)
+        else:
+            self.struct.nest_vtag(name, attr)
 
     def handle_startendtag(self, name: str, attr):
         """When found a XHTML tag style then nest it up to the tree."""
