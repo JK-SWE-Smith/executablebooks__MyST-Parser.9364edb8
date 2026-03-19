@@ -274,7 +274,6 @@ class MockState:
         self._nest_line_block_segment(block)
 
     def _nest_line_block_segment(self, block: nodes.line_block):
-        indents = [item.indent for item in block]
         least = min(indents)
         new_items = []
         new_block = nodes.line_block()
@@ -285,7 +284,6 @@ class MockState:
                 if len(new_block):
                     self._nest_line_block_segment(new_block)
                     new_items.append(new_block)
-                    new_block = nodes.line_block()
                 new_items.append(item)
         if len(new_block):
             self._nest_line_block_segment(new_block)
