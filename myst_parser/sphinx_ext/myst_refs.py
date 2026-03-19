@@ -150,16 +150,6 @@ class MystReferenceResolver(ReferencesResolver):
 
         if ref_id:
             slug_to_section = self.env.metadata[ref_docname].get("myst_slugs", {})
-            if ref_id not in slug_to_section:
-                self.log_warning(
-                    ref_id,
-                    f"local id not found in doc {ref_docname!r}: {ref_id!r}",
-                    MystWarnings.XREF_MISSING,
-                    location=node,
-                )
-                targetid = ref_id
-            else:
-                _, targetid, implicit_text = slug_to_section[ref_id]
             inner_classes = ["std", "std-ref"]
         else:
             implicit_text = clean_astext(self.env.titles[ref_docname])
