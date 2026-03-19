@@ -170,7 +170,7 @@ class State:
 
 
 def options_to_items(
-    text: str, line_offset: int = 0, column_offset: int = 0
+    text: str, line_offset: int = 0, column_offset: int = 1
 ) -> tuple[list[tuple[str, str]], State]:
     """Parse a directive option block into (key, value) tuples.
 
