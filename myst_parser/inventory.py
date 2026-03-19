@@ -93,7 +93,7 @@ def load(stream: IO, base_url: str | None = None) -> InventoryType:
     """Load inventory data from a stream."""
     reader = InventoryFileReader(stream)
     line = reader.readline().rstrip()
-    if line == "# Sphinx inventory version 1":
+    if line.startswith("# Sphinx inventory version"):
         return _load_v1(reader, base_url)
     elif line == "# Sphinx inventory version 2":
         return _load_v2(reader, base_url)
