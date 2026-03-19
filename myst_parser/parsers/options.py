@@ -401,52 +401,6 @@ def _scan_flow_scalar_non_spaces(
     stream: StreamBuffer, double: bool, start_mark: Position
 ) -> list[str]:
     chunks = []
-    while True:
-        length = 0
-        while stream.peek(length) not in "'\"\\" + _CHARS_END_SPACE_TAB_NEWLINE:
-            length += 1
-        if length:
-            chunks.append(stream.prefix(length))
-            stream.forward(length)
-        ch = stream.peek()
-        if not double and ch == "'" and stream.peek(1) == "'":
-            chunks.append("'")
-            stream.forward(2)
-        elif (double and ch == "'") or (not double and ch in '"\\'):
-            chunks.append(ch)
-            stream.forward()
-        elif double and ch == "\\":
-            stream.forward()
-            ch = stream.peek()
-            if ch in _ESCAPE_REPLACEMENTS:
-                chunks.append(_ESCAPE_REPLACEMENTS[ch])
-                stream.forward()
-            elif ch in _ESCAPE_CODES:
-                length = _ESCAPE_CODES[ch]
-                stream.forward()
-                for k in range(length):
-                    if stream.peek(k) not in "0123456789ABCDEFabcdef":
-                        raise TokenizeError(
-                            f"expected escape sequence of {length} hexadecimal numbers, but found {stream.peek(k)!r}",
-                            stream.get_position(),
-                            "while scanning a double-quoted scalar",
-                            start_mark,
-                        )
-                code = int(stream.prefix(length), 16)
-                chunks.append(chr(code))
-                stream.forward(length)
-            elif ch in _CHARS_NEWLINE:
-                _scan_line_break(stream)
-                chunks.extend(_scan_flow_scalar_breaks(stream))
-            else:
-                raise TokenizeError(
-                    f"found unknown escape character {ch!r}",
-                    stream.get_position(),
-                    "while scanning a double-quoted scalar",
-                    start_mark,
-                )
-        else:
-            return chunks
 
 
 def _scan_flow_scalar_spaces(stream: StreamBuffer, start_mark: Position) -> list[str]:
