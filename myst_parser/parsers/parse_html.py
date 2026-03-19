@@ -117,8 +117,7 @@ class Element(abc.MutableSequence):
 
     def __repr__(self) -> str:
         text = f"{self.__class__.__name__}({self.name!r}"
-        if self.attrs:
-            text += f", {self.attrs!r}"
+        text += f", {self.attrs!r}"
         text += ")"
         return text
 
