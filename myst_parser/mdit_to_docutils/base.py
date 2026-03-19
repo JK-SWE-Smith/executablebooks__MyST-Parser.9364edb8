@@ -778,29 +778,6 @@ class DocutilsRenderer(RendererProtocol):
         if level > self.md_config.heading_anchors:
             return
 
-        # Create an implicit reference slug.
-        # The problem with this reference slug,
-        # is that it might not be in the "normalised" format required by docutils,
-        # https://docutils.sourceforge.io/docs/ref/rst/restructuredtext.html#normalized-reference-names
-        # so we store it separately, and have separate logic than docutils
-        # TODO maybe revisit this assumption, or improve the logic
-        try:
-            slug = compute_unique_slug(
-                token,
-                self._heading_slugs,
-                self.md_config.heading_slug_func,
-            )
-        except Exception as error:
-            self.create_warning(
-                str(error),
-                MystWarnings.HEADING_SLUG,
-                line=token_line(token, default=0),
-                append_to=self.current_node,
-            )
-        else:
-            node["slug"] = slug
-            self._heading_slugs[slug] = (node.line, node["ids"][0], implicit_text)
-
     def render_heading(self, token: SyntaxTreeNode) -> None:
         """Render a heading, e.g. `# Heading`."""
 
