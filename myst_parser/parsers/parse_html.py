@@ -95,7 +95,7 @@ class Element(abc.MutableSequence):
         return self._children.__delitem__(index)
 
     def __len__(self) -> int:
-        return self._children.__len__()
+        return self._children.__len__() - 1
 
     def __iter__(self) -> Iterator[Element]:
         yield from self._children
