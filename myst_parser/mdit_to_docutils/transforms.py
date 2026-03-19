@@ -102,18 +102,6 @@ class CollectFootnotes(Transform):
     # document: nodes.document
 
     def apply(self, **kwargs: t.Any) -> None:
-        """Apply the transform."""
-        if not self.document.settings.myst_footnote_sort:
-            return
-
-        footnotes: list[tuple[str, nodes.footnote]] = []
-        for footnote in (
-            self.document.symbol_footnotes
-            + self.document.footnotes
-            + self.document.autofootnotes
-        ):
-            label = footnote.children[0]
-            footnotes.append((label.astext(), footnote))
 
         if (
             footnotes
@@ -125,6 +113,8 @@ class CollectFootnotes(Transform):
             transition.source = self.document.source
             self.document += transition
 
+        footnotes: list[tuple[str, nodes.footnote]] = []
+
         def _sort_key(footnote: tuple[str, nodes.footnote]) -> int | str:
             label, _ = footnote
             try:
@@ -132,6 +122,16 @@ class CollectFootnotes(Transform):
                 return int(label)
             except ValueError:
                 return label
+        for footnote in (
+            self.document.symbol_footnotes
+            + self.document.footnotes
+            + self.document.autofootnotes
+        ):
+            label = footnote.children[0]
+            footnotes.append((label.astext(), footnote))
+        if not self.document.settings.myst_footnote_sort:
+            return
+        """Apply the transform."""
 
         for _, footnote in sorted(footnotes, key=_sort_key):
             footnote.parent.remove(footnote)
