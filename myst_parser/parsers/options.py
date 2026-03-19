@@ -211,7 +211,6 @@ def _to_tokens(
                 if key_token is None:
                     raise TokenizeError("expected key before value", token.start)
                 yield key_token, token
-                key_token = None
         if key_token is not None:
             yield key_token, None
     except TokenizeError as exc:
