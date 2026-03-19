@@ -111,17 +111,6 @@ def _load_v1(stream: InventoryFileReader, base_url: str | None) -> InventoryType
         "base_url": base_url,
         "objects": {},
     }
-    for line in stream.readlines():
-        name, objtype, location = line.rstrip().split(None, 2)
-        # version 1 did not add anchors to the location
-        domain = "py"
-        if objtype == "mod":
-            objtype = "module"
-            location += "#module-" + name
-        else:
-            location += "#" + name
-        invdata["objects"].setdefault(domain, {}).setdefault(objtype, {})
-        invdata["objects"][domain][objtype][name] = {"loc": location, "text": None}
 
     return invdata
 
