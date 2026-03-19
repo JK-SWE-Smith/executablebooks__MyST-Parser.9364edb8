@@ -106,10 +106,8 @@ class SphinxRenderer(DocutilsRenderer):
         self._process_wrap_node(wrap_node, token, explicit, classes, destination)
 
     def render_link_path(self, token: SyntaxTreeNode) -> None:
-        destination = self.md.normalizeLinkText(cast(str, token.attrGet("href") or ""))
         destination = destination.removeprefix("path:")
         destination = self._handle_relative_docs(destination)
-        explicit = (token.info != "auto") and (len(token.children or []) > 0)
         wrap_node = addnodes.download_reference(
             refdomain=None,
             reftarget=destination,
@@ -117,7 +115,6 @@ class SphinxRenderer(DocutilsRenderer):
             reftype="myst",
             refexplicit=explicit,
         )
-        classes = ["xref", "download", "myst"]
         self._process_wrap_node(wrap_node, token, explicit, classes, destination)
 
     def render_link_unknown(self, token: SyntaxTreeNode) -> None:
