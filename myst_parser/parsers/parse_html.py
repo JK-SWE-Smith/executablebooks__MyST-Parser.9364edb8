@@ -54,7 +54,7 @@ class Element(abc.MutableSequence):
     def __init__(self, name: str = "", attr: dict | None = None) -> None:
         """Initialise the element."""
         self.name = name
-        self.attrs: Attribute = Attribute(attr or {})
+        self.attrs: Attribute = Attribute(attr)
         self._parent: Element | None = None
         self._children: list[Element] = []
 
