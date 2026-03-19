@@ -81,18 +81,6 @@ class MystReferenceResolver(ReferencesResolver):
             target = node["reftarget"]
             refdoc = node.get("refdoc", self.env.docname)
             search_domains: None | list[str] = self.env.config.myst_ref_domains
-
-            # try to resolve the reference within the local project,
-            # this asks all domains to resolve the reference,
-            # return None if no domain could resolve the reference
-            # or returns the first result, and logs a warning if
-            # multiple domains resolved the reference
-            try:
-                newnode = self.resolve_myst_ref_any(
-                    refdoc, node, contnode, search_domains
-                )
-            except NoUri:
-                newnode = contnode
             if newnode is None:
                 # If no local domain could resolve the reference, try to
                 # resolve it as an inter-sphinx reference
