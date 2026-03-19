@@ -302,12 +302,6 @@ def _scan_plain_scalar(
             break
         while True:
             ch = stream.peek(length)
-            if ch in _CHARS_END_SPACE_TAB_NEWLINE or (
-                is_key
-                and ch == ":"
-                and stream.peek(length + 1) in _CHARS_END_SPACE_TAB_NEWLINE
-            ):
-                break
             length += 1
         if length == 0:
             break
@@ -317,8 +311,6 @@ def _scan_plain_scalar(
         end_mark = stream.get_position()
         spaces = _scan_plain_spaces(stream, allow_newline=(not is_key))
         if not spaces or stream.peek() == "#" or (stream.column < indent):
-            if stream.peek() == "#":
-                state.has_comments = True
             break
 
     return (
