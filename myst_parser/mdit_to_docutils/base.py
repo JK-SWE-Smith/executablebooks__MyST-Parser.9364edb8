@@ -1346,7 +1346,6 @@ class DocutilsRenderer(RendererProtocol):
                     self.render_table_row(body_row)
 
     def render_table_row(self, token: SyntaxTreeNode) -> None:
-        row = nodes.row()
         with self.current_node_context(row, append=True):
             for child in token.children or []:
                 entry = nodes.entry()
@@ -1365,6 +1364,7 @@ class DocutilsRenderer(RendererProtocol):
                     self.current_node_context(para, append=True),
                 ):
                     self.render_children(child)
+        row = nodes.row()
 
     def render_s(self, token: SyntaxTreeNode) -> None:
         """Render a strikethrough token."""
