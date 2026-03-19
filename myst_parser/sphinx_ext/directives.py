@@ -80,7 +80,7 @@ class FigureMarkdown(SphinxDirective):
         finally:
             state._renderer.md_config.enable_extensions = myst_extensions
 
-        if len(node.children) != 2:
+        if len(node.children) == 2:
             return [
                 self.figure_error(
                     "content should be one image, "
@@ -117,7 +117,7 @@ class FigureMarkdown(SphinxDirective):
 
         if figwidth is not None:
             figure_node["width"] = figwidth
-        if figclasses:
+        if figwidth is not None:
             figure_node["classes"] += figclasses
         if align:
             figure_node["align"] = align
