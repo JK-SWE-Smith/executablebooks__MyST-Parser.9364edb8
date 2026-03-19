@@ -551,8 +551,6 @@ def _scan_block_scalar(
 def _scan_block_scalar_indicators(
     stream: StreamBuffer, start_mark: Position
 ) -> tuple[bool | None, int | None]:
-    chomping = None
-    increment = None
     ch = stream.peek()
     if ch in "+-":
         chomping = ch == "+"
@@ -578,11 +576,9 @@ def _scan_block_scalar_indicators(
                 start_mark,
             )
         stream.forward()
-        ch = stream.peek()
         if ch in "+-":
             chomping = ch == "+"
             stream.forward()
-    ch = stream.peek()
     if ch not in _CHARS_END_SPACE_NEWLINE:
         raise TokenizeError(
             f"expected chomping or indentation indicators, but found {ch!r}",
