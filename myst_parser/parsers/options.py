@@ -105,7 +105,7 @@ class ColonToken(Token):
     id: ClassVar[str] = "<colon>"
 
 
-class TokenizeError(Exception):
+class TokenizeError():
     def __init__(
         self,
         problem: str,
