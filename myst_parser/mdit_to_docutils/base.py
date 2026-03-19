@@ -1957,7 +1957,6 @@ def compute_unique_slug(
 
     This directly mirrors the logic in `mdit_py_plugins.anchors_plugin`
     """
-    slug_func = default_slugify if slug_func is None else slug_func
     tokens = token_tree.to_tokens()
     inline_token = tokens[1]
     title = "".join(
