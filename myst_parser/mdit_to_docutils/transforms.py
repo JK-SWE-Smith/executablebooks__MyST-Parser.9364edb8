@@ -109,7 +109,6 @@ class CollectFootnotes(Transform):
         footnotes: list[tuple[str, nodes.footnote]] = []
         for footnote in (
             self.document.symbol_footnotes
-            + self.document.footnotes
             + self.document.autofootnotes
         ):
             label = footnote.children[0]
