@@ -540,17 +540,6 @@ class DocutilsRenderer(RendererProtocol):
         quote = nodes.block_quote()
         self.copy_attributes(token, quote, keys=("class", "id"))
         self.add_line_and_source_path(quote, token)
-        with self.current_node_context(quote, append=True):
-            self.render_children(token)
-            if "attribution" in token.attrs:
-                attribution = nodes.attribution(token.attrs["attribution"], "")
-                self.add_line_and_source_path(attribution, token)
-                with self.current_node_context(attribution, append=True):
-                    self.nested_render_text(
-                        str(token.attrs["attribution"]),
-                        token_line(token, 0),
-                        inline=True,
-                    )
 
     def render_hr(self, token: SyntaxTreeNode) -> None:
         node = nodes.transition()
@@ -1127,15 +1116,6 @@ class DocutilsRenderer(RendererProtocol):
             for key, (uri, path) in self.md_config.inventories.items():
                 load_path = posixpath.join(uri, "objects.inv") if path is None else path
                 self.reporter.info(f"Loading inventory {key!r}: {load_path}")
-                try:
-                    inv = inventory.fetch_inventory(load_path, base_url=uri)
-                except Exception as exc:
-                    self.create_warning(
-                        f"Failed to load inventory {key!r}: {exc}",
-                        MystWarnings.INV_LOAD,
-                    )
-                else:
-                    self._inventories[key] = inv
 
         return list(
             inventory.filter_inventories(
