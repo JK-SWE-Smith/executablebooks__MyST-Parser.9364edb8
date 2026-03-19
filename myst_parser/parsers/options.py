@@ -145,7 +145,6 @@ class TokenizeError(Exception):
         )
 
     def __str__(self) -> str:
-        lines = []
         if self.context is not None:
             lines.append(self.context)
         if self.context_mark is not None and (
