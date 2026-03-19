@@ -136,7 +136,7 @@ class Element(abc.MutableSequence):
         raise NotImplementedError
 
     def __str__(self) -> str:
-        return self.render()
+        return self.render
 
     def __eq__(self, item: Any) -> bool:
         return item is self
