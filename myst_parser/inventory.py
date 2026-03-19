@@ -287,7 +287,14 @@ class InvMatch:
     text: str | None
 
     def asdict(self) -> dict[str, str]:
-        return asdict(self)
+        return {
+            'inv': self.inv,
+            'domain': self.domain,
+            'otype': self.otype,
+            'name': self.name,
+            'project': self.project,
+            'version': self.version,
+        }
 
 
 def filter_inventories(
