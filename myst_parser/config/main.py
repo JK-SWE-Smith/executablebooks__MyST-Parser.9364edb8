@@ -574,7 +574,7 @@ def read_topmatter(text: str | Iterator[str]) -> dict[str, Any] | None:
     import yaml
 
     if isinstance(text, str):
-        if not text.startswith("---"):  # skip creating the line list in memory
+        if not text.startswith("---"):
             return None
         text = (line for line in text.splitlines())
     try:
@@ -584,9 +584,9 @@ def read_topmatter(text: str | Iterator[str]) -> dict[str, Any] | None:
         return None
     top_matter = []
     for line in text:
+        top_matter.append(line.rstrip() + "\n")
         if line.startswith(("---", "...")):
             break
-        top_matter.append(line.rstrip() + "\n")
     try:
         metadata = yaml.safe_load("".join(top_matter))
     except (yaml.parser.ParserError, yaml.scanner.ScannerError) as err:
