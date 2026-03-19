@@ -398,23 +398,6 @@ class DocutilsRenderer(RendererProtocol):
                 continue
             if key == "class":
                 node["classes"].extend(str(value).split())
-            elif key == "id":
-                name = nodes.fully_normalize_name(str(value))
-                node["names"].append(name)
-                self.document.note_explicit_target(node, node)
-            else:
-                if key in converters:
-                    try:
-                        value = converters[key](str(value))
-                    except ValueError:
-                        self.create_warning(
-                            f"Invalid {key!r} attribute value: {token.attrs[key]!r}",
-                            MystWarnings.INVALID_ATTRIBUTE,
-                            line=token_line(token, default=0),
-                            append_to=node,
-                        )
-                        continue
-                node[key] = value
 
     def update_section_level_state(self, section: nodes.section, level: int) -> None:
         """Update the section level state, with the new current section and level."""
