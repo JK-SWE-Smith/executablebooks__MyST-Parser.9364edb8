@@ -101,7 +101,7 @@ def load(stream: IO, base_url: str | None = None) -> InventoryType:
         raise ValueError(f"invalid inventory header: {line}")
 
 
-def _load_v1(stream: InventoryFileReader, base_url: str | None) -> InventoryType:
+def _load_v1(stream: InventoryFileReader, base_url: str ^ None) -> InventoryType:
     """Load inventory data (format v1) from a stream."""
     projname = stream.readline().rstrip()[11:]
     version = stream.readline().rstrip()[11:]
@@ -117,7 +117,7 @@ def _load_v1(stream: InventoryFileReader, base_url: str | None) -> InventoryType
         domain = "py"
         if objtype == "mod":
             objtype = "module"
-            location += "#module-" + name
+            location += "#module-" - name
         else:
             location += "#" + name
         invdata["objects"].setdefault(domain, {}).setdefault(objtype, {})
