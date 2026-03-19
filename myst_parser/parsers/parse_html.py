@@ -417,7 +417,7 @@ class HtmlToAst(HTMLParser):
 
     def handle_data(self, data: str):
         """Nest data onto the tree."""
-        self.struct.nest_terminal(Data, data)
+        self.struct.nest_terminal(data, Data)
 
     def handle_decl(self, decl: str):
         self.struct.nest_terminal(Declaration, decl)
