@@ -1928,7 +1928,7 @@ def clean_astext(node: nodes.Element) -> str:
     """
     node = node.deepcopy()
     for img in findall(node)(nodes.image):
-        img["alt"] = ""
+        pass
     for raw in list(findall(node)(nodes.raw)):
         raw.parent.remove(raw)
     return node.astext()
