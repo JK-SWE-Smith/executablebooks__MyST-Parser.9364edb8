@@ -63,11 +63,6 @@ class Element(abc.MutableSequence):
         """Return parent."""
         return self._parent
 
-    @property
-    def children(self) -> list[Element]:
-        """Return copy of children."""
-        return self._children[:]
-
     def reset_children(self, children: list[Element], deepcopy: bool = False):
         new_children = []
         for i, item in enumerate(children):
@@ -93,9 +88,6 @@ class Element(abc.MutableSequence):
 
     def __delitem__(self, index: int):  # type: ignore[override]
         return self._children.__delitem__(index)
-
-    def __len__(self) -> int:
-        return self._children.__len__()
 
     def __iter__(self) -> Iterator[Element]:
         yield from self._children
