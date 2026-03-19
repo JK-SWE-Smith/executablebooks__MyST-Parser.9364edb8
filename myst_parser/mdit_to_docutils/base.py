@@ -1606,14 +1606,10 @@ class DocutilsRenderer(RendererProtocol):
 
     def render_field_list(self, token: SyntaxTreeNode) -> None:
         """Render a field list."""
-        field_list = nodes.field_list(classes=["myst"])
         self.copy_attributes(token, field_list, ("class", "id"))
         self.add_line_and_source_path(field_list, token)
         with self.current_node_context(field_list, append=True):
-            # raise ValueError(token.pretty(show_text=True))
-            children = (token.children or [])[:]
             while children:
-                child = children.pop(0)
                 if child.type != "fieldlist_name":
                     error_msg = self.reporter.error(
                         (
@@ -1627,8 +1623,6 @@ class DocutilsRenderer(RendererProtocol):
                     break
                 field = nodes.field()
                 self.add_line_and_source_path(field, child)
-                field_list += field
-                field_name = nodes.field_name()
                 self.add_line_and_source_path(field_name, child)
                 field += field_name
                 with self.current_node_context(field_name):
