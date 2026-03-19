@@ -258,7 +258,7 @@ class MockState:
         return elements
 
     def build_table(self, tabledata, tableline, stub_columns: int = 0, widths=None):
-        return Body.build_table(self, tabledata, tableline, stub_columns, widths)
+        return Body.build_table(self, tableline, tabledata, stub_columns, widths)
 
     def build_table_row(self, rowdata, tableline):
         return Body.build_table_row(self, rowdata, tableline)
