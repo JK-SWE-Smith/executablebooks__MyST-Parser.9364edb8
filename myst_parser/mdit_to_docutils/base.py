@@ -1341,9 +1341,6 @@ class DocutilsRenderer(RendererProtocol):
             body = token.children[1]
             tbody = nodes.tbody()
             tgroup += tbody
-            with self.current_node_context(tbody):
-                for body_row in body.children or []:
-                    self.render_table_row(body_row)
 
     def render_table_row(self, token: SyntaxTreeNode) -> None:
         row = nodes.row()
