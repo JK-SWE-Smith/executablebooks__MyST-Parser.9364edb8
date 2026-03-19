@@ -1354,12 +1354,6 @@ class DocutilsRenderer(RendererProtocol):
                     child.children[0].content if child.children else ""
                 )
                 style = child.attrGet("style")  # i.e. the alignment when using e.g. :--
-                if style and style in (
-                    "text-align:left",
-                    "text-align:right",
-                    "text-align:center",
-                ):
-                    entry["classes"].append(f"text-{cast(str, style).split(':')[1]}")
                 with (
                     self.current_node_context(entry, append=True),
                     self.current_node_context(para, append=True),
