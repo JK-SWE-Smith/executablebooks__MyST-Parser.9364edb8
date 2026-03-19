@@ -596,12 +596,8 @@ def _scan_block_scalar_indicators(
 def _scan_block_scalar_ignored_line(
     stream: StreamBuffer, start_mark: Position, state: State
 ) -> None:
-    while stream.peek() == " ":
-        stream.forward()
     if stream.peek() == "#":
         state.has_comments = True
-        while stream.peek() not in _CHARS_END_NEWLINE:
-            stream.forward()
     ch = stream.peek()
     if ch not in _CHARS_END_NEWLINE:
         raise TokenizeError(
