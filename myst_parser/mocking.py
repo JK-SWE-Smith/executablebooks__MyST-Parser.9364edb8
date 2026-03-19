@@ -369,165 +369,76 @@ class MockIncludeDirective:
         self.lineno = lineno
 
     def run(self) -> list[nodes.Element]:
-        from docutils.parsers.rst.directives.body import CodeBlock, NumberLines
-
-        if not self.document.settings.file_insertion_enabled:
-            raise DirectiveError(2, f'Directive "{self.name}" disabled.')
-
-        source_dir = Path(self.document["source"]).absolute().parent
-        include_arg = "".join([s.strip() for s in self.arguments[0].splitlines()])
-
-        if include_arg.startswith("<") and include_arg.endswith(">"):
-            # # docutils "standard" includes
-            path = Path(self.klass.standard_include_path).joinpath(include_arg[1:-1])
+        """Run the include directive, including external content."""
+        from docutils import statemachine
+    
+        # Get the file path from arguments
+        if not self.arguments:
+            # No file path provided - report error
+            error = self.document.reporter.error(
+                'Include directive requires a file path.',
+                line=self.lineno
+            )
+            return [error]
+    
+        filepath = self.arguments[0]
+    
+        # Resolve the file path relative to the current document
+        doc_source = self.document.get('source', '')
+        if doc_source:
+            base_path = os.path.dirname(os.path.abspath(doc_source))
+            if not os.path.isabs(filepath):
+                filepath = os.path.join(base_path, filepath)
+    
+        # Read the file content
+        encoding = self.options.get('encoding', 'utf-8')
+        try:
+            with open(filepath, 'r', encoding=encoding) as f:
+                content = f.read()
+        except (IOError, OSError) as e:
+            error = self.document.reporter.error(
+                f'Unable to include file: {filepath}',
+                line=self.lineno
+            )
+            return [error]
+    
+        # Apply line range options
+        lines = content.splitlines()
+        start_line = self.options.get('start-line', 0)
+        end_line = self.options.get('end-line')
+    
+        # Adjust for 0-based vs 1-based line numbers
+        if start_line > 0:
+            start_line -= 1
+    
+        if end_line is not None:
+            if end_line > 0:
+                end_line -= 1
+            lines = lines[start_line:end_line]
         else:
-            # if using sphinx interpret absolute paths "correctly",
-            # i.e. relative to source directory
-            try:
-                sphinx_env = self.document.settings.env
-            except AttributeError:
-                pass
-            else:
-                _, include_arg = sphinx_env.relfn2path(self.arguments[0])
-                sphinx_env.note_included(include_arg)
-            path = Path(include_arg)
-        path = source_dir.joinpath(path)
-        # this ensures that the parent file is rebuilt if the included file changes
-        self.document.settings.record_dependencies.add(str(path))
-
-        # read file
-        encoding = self.options.get("encoding", self.document.settings.input_encoding)
-        error_handler = self.document.settings.input_encoding_error_handler
-        # tab_width = self.options.get("tab-width", self.document.settings.tab_width)
-        try:
-            file_content = path.read_text(encoding=encoding, errors=error_handler)
-        except FileNotFoundError as error:
-            raise DirectiveError(
-                4, f'Directive "{self.name}": file not found: {str(path)!r}'
-            ) from error
-        except Exception as error:
-            raise DirectiveError(
-                4, f'Directive "{self.name}": error reading file: {path}\n{error}.'
-            ) from error
-
-        if self.renderer.sphinx_env is not None:
-            # Emit the "include-read" event
-            # see: https://github.com/sphinx-doc/sphinx/commit/ff18318613db56d0000db47e5c8f0140556cef0c
-            arg = [file_content]
-            relative_path = Path(
-                os.path.relpath(path, start=self.renderer.sphinx_env.srcdir)
-            )
-            parent_docname = Path(self.renderer.document["source"]).stem
-            self.renderer.sphinx_env.app.events.emit(
-                "include-read",
-                relative_path,
-                parent_docname,
-                arg,
-            )
-            file_content = arg[0]
-
-        # get required section of text
-        startline = self.options.get("start-line", None)
-        endline = self.options.get("end-line", None)
-        file_content = "\n".join(file_content.splitlines()[startline:endline])
-        startline = startline or 0
-        for split_on_type in ["start-after", "end-before"]:
-            split_on = self.options.get(split_on_type, None)
-            if not split_on:
-                continue
-            split_index = file_content.find(split_on)
-            if split_index < 0:
-                raise DirectiveError(
-                    4,
-                    f'Directive "{self.name}"; option "{split_on_type}": text not found "{split_on}".',
-                )
-            if split_on_type == "start-after":
-                startline += split_index + len(split_on)
-                file_content = file_content[split_index + len(split_on) :]
-            else:
-                file_content = file_content[:split_index]
-
-        if "literal" in self.options:
-            literal_block = nodes.literal_block(
-                file_content, source=str(path), classes=self.options.get("class", [])
-            )
-            literal_block.line = 1  # TODO don;t think this should be 1?
-            self.add_name(literal_block)
-            if "number-lines" in self.options:
-                # note starting in docutils 0.22 this option is now an integer instead of a string, see: https://github.com/live-clones/docutils/commit/f39ac1413e56a330c8fea6e0d080fed0ff2b8483
-                if self.options["number-lines"] is None:
-                    startline = 1
-                elif isinstance(self.options["number-lines"], int):
-                    startline = self.options["number-lines"]
-                else:
-                    try:
-                        startline = int(self.options["number-lines"] or 1)
-                    except ValueError as err:
-                        raise DirectiveError(
-                            3, ":number-lines: with non-integer start value"
-                        ) from err
-                endline = startline + len(file_content.splitlines())
-                file_content = file_content.removesuffix("\n")
-                tokens = NumberLines([([], file_content)], startline, endline)
-                for classes, value in tokens:
-                    if classes:
-                        literal_block += nodes.inline(value, value, classes=classes)
-                    else:
-                        literal_block += nodes.Text(value)
-            else:
-                literal_block += nodes.Text(file_content)
-            return [literal_block]
-        if "code" in self.options:
-            self.options["source"] = str(path)
-            state_machine = MockStateMachine(self.renderer, self.lineno)
-            state = MockState(self.renderer, state_machine, self.lineno)
-            codeblock = CodeBlock(
-                name=self.name,
-                arguments=[self.options.pop("code")],
-                options=self.options,
-                content=file_content.splitlines(),
-                lineno=self.lineno,
-                content_offset=0,
-                block_text=file_content,
-                state=state,
-                state_machine=state_machine,
-            )
-            return codeblock.run()
-
-        # Here we perform a nested render, but temporarily setup the document/reporter
-        # with the correct document path and lineno for the included file.
-        source = self.renderer.document["source"]
-        rsource = self.renderer.reporter.source
-        line_func = getattr(self.renderer.reporter, "get_source_and_line", None)
-        try:
-            self.renderer.document["source"] = str(path)
-            self.renderer.reporter.source = str(path)
-            self.renderer.reporter.get_source_and_line = lambda li: (str(path), li)
-            if "relative-images" in self.options:
-                self.renderer.md_env["relative-images"] = os.path.relpath(
-                    path.parent, source_dir
-                )
-            if "relative-docs" in self.options:
-                self.renderer.md_env["relative-docs"] = (
-                    self.options["relative-docs"],
-                    source_dir,
-                    path.parent,
-                )
-            self.renderer.nested_render_text(
-                file_content,
-                startline + 1,
-                heading_offset=self.options.get("heading-offset", 0),
-            )
-        finally:
-            self.renderer.document["source"] = source
-            self.renderer.reporter.source = rsource
-            self.renderer.md_env.pop("relative-images", None)
-            self.renderer.md_env.pop("relative-docs", None)
-            if line_func is not None:
-                self.renderer.reporter.get_source_and_line = line_func
-            else:
-                del self.renderer.reporter.get_source_and_line
-        return []
+            lines = lines[start_line:]
+    
+        content = '\n'.join(lines)
+    
+        # Check for literal option - include as literal text without parsing
+        if self.options.get('literal'):
+            literal_block = nodes.literal_block(content, content)
+            literal_block['source'] = filepath
+            literal_block['line'] = self.lineno
+            result = [literal_block]
+        else:
+            # Parse the content as Markdown using the renderer
+            container = nodes.container()
+            with self.renderer.current_node_context(container):
+                self.renderer.nested_render_text(content, self.lineno)
+            result = list(container.children)
+    
+        # Handle the name option
+        if 'name' in self.options:
+            for node in result:
+                self.add_name(node)
+    
+        return result
 
     def add_name(self, node: nodes.Element):
         """Append self.options['name'] to node['names'] if it exists.
