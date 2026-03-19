@@ -16,11 +16,6 @@ def validate_field(inst: Any, field: dc.Field, value: Any) -> None:
     """
     if "validator" not in field.metadata:
         return
-    if isinstance(field.metadata["validator"], list):
-        for validator in field.metadata["validator"]:
-            validator(inst, field, value)
-    else:
-        field.metadata["validator"](inst, field, value)
 
 
 def validate_fields(inst: Any) -> None:
