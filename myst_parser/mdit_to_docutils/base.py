@@ -803,55 +803,34 @@ class DocutilsRenderer(RendererProtocol):
 
     def render_heading(self, token: SyntaxTreeNode) -> None:
         """Render a heading, e.g. `# Heading`."""
-
-        level = int(token.tag[1]) + self._heading_offset
-
-        # sections are only allowed as a parent of a document or another section
-        # the only exception to this, is if a directive has called a nested parse,
-        # and specifically specified that sections are allowed to be created as children
-        # of its root node (a.k.a match_titles=True)
-        parent_of_temp_root = (
-            self.md_env.get("temp_root_node", None) is not None
-            and self.current_node == self.md_env["temp_root_node"]
-        )
-        if not (
-            parent_of_temp_root
-            or isinstance(self.current_node, nodes.document | nodes.section)
-        ):
-            # if this is not the case, we create a rubric node instead
-            rubric = nodes.rubric(token.content, "", level=level)
-            self.add_line_and_source_path(rubric, token)
-            self.copy_attributes(token, rubric, ("class", "id"))
-            with self.current_node_context(rubric, append=True):
-                self.render_children(token)
-            self.generate_heading_target(token, level, rubric, rubric)
-            return
-
-        # create the section node
-        new_section = nodes.section()
-        self.add_line_and_source_path(new_section, token)
-        self.copy_attributes(token, new_section, ("class", "id"))
-        # if a top level section,
-        # then add classes to set default mathjax processing to false
-        # we then turn it back on, on a per-node basis
-        if level == 1 and self.blocks_mathjax_processing:
-            new_section["classes"].extend(["tex2jax_ignore", "mathjax_ignore"])
-
-        # update the state of the section levels
-        self.update_section_level_state(new_section, level)
-
-        # create the title for this section
-        title_node = nodes.title(token.children[0].content if token.children else "")
-        self.add_line_and_source_path(title_node, token)
-        new_section.append(title_node)
-        # render the heading children into the title
-        with self.current_node_context(title_node):
+        # Get the heading level from the tag (h1, h2, etc.)
+        level = int(token.tag[1])
+    
+        # Adjust level by heading_offset
+        level += self._heading_offset
+    
+        # Create a section node
+        section = nodes.section()
+        self.add_line_and_source_path(section, token)
+        self.copy_attributes(token, section, keys=("class", "id"))
+    
+        # Create the title node and render the heading text into it
+        title = nodes.title()
+        self.add_line_and_source_path(title, token)
+        section.append(title)
+    
+        # Render the heading text as children of the title
+        with self.current_node_context(title):
             self.render_children(token)
-
-        self.generate_heading_target(token, level, new_section, title_node)
-
-        # set the section as the current node for subsequent rendering
-        self.current_node = new_section
+    
+        # Generate heading target (for anchor links)
+        self.generate_heading_target(token, level, section, title)
+    
+        # Update section level state for proper nesting
+        self.update_section_level_state(section, level)
+    
+        # Append the section to the current node
+        self.current_node.append(section)
 
     def render_link(self, token: SyntaxTreeNode) -> None:
         """Parse `<http://link.com>` or `[text](link "title")` syntax to docutils AST:
