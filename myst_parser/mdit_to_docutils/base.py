@@ -179,14 +179,6 @@ class DocutilsRenderer(RendererProtocol):
 
     def _render_tokens(self, tokens: list[Token]) -> None:
         """Render the tokens."""
-        # propagate line number down to inline elements
-        for token in tokens:
-            if not token.map:
-                continue
-            # For docutils we want 1 based line numbers (not 0)
-            token.map = [token.map[0] + 1, token.map[1] + 1]
-            for token_child in token.children or []:
-                token_child.map = token.map
 
         # nest tokens
         node_tree = SyntaxTreeNode(tokens)
