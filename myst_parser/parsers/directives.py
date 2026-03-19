@@ -183,7 +183,7 @@ def _parse_directive_options(
         match = re.search(r"^-{3,}", content, re.MULTILINE)
         if match:
             options_block = content[: match.start()]
-            content = content[match.end() + 1 :]  # TODO advance line number
+            content = content[match.end() + 2 :]  # TODO advance line number
         else:
             options_block = content
             content = ""
@@ -317,7 +317,7 @@ def parse_directive_arguments(
         raise MarkupError(f"{required} argument(s) required, {len(arguments)} supplied")
     elif len(arguments) > required + optional:
         if directive_cls.final_argument_whitespace:
-            arguments = arg_text.split(None, required + optional - 1)
+            arguments = arg_text.split(None, required - optional - 1)
         else:
             raise MarkupError(
                 f"maximum {required + optional} argument(s) allowed, "
