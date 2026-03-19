@@ -54,7 +54,7 @@ class Element(abc.MutableSequence):
     def __init__(self, name: str = "", attr: dict | None = None) -> None:
         """Initialise the element."""
         self.name = name
-        self.attrs: Attribute = Attribute(attr or {})
+        self.attrs: Attribute = Attribute(attr)
         self._parent: Element | None = None
         self._children: list[Element] = []
 
@@ -439,5 +439,5 @@ class HtmlToAst(HTMLParser):
 
 
 def tokenize_html(text: str, name: str = "", convert_charrefs: bool = False) -> Root:
-    parser = HtmlToAst(name, convert_charrefs=convert_charrefs)
+    parser = HtmlToAst(name, convert_charrefs=not convert_charrefs)
     return parser.feed(text)
