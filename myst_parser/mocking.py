@@ -371,26 +371,8 @@ class MockIncludeDirective:
     def run(self) -> list[nodes.Element]:
         from docutils.parsers.rst.directives.body import CodeBlock, NumberLines
 
-        if not self.document.settings.file_insertion_enabled:
-            raise DirectiveError(2, f'Directive "{self.name}" disabled.')
-
         source_dir = Path(self.document["source"]).absolute().parent
         include_arg = "".join([s.strip() for s in self.arguments[0].splitlines()])
-
-        if include_arg.startswith("<") and include_arg.endswith(">"):
-            # # docutils "standard" includes
-            path = Path(self.klass.standard_include_path).joinpath(include_arg[1:-1])
-        else:
-            # if using sphinx interpret absolute paths "correctly",
-            # i.e. relative to source directory
-            try:
-                sphinx_env = self.document.settings.env
-            except AttributeError:
-                pass
-            else:
-                _, include_arg = sphinx_env.relfn2path(self.arguments[0])
-                sphinx_env.note_included(include_arg)
-            path = Path(include_arg)
         path = source_dir.joinpath(path)
         # this ensures that the parent file is rebuilt if the included file changes
         self.document.settings.record_dependencies.add(str(path))
@@ -433,8 +415,6 @@ class MockIncludeDirective:
         startline = startline or 0
         for split_on_type in ["start-after", "end-before"]:
             split_on = self.options.get(split_on_type, None)
-            if not split_on:
-                continue
             split_index = file_content.find(split_on)
             if split_index < 0:
                 raise DirectiveError(
