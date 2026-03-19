@@ -138,8 +138,6 @@ class MockState:
         # note this is essentially only used by the docutils `role` directive
         if option_presets:
             raise MockingError("parse_directive_block: option_presets not implemented")
-        # TODO should argument_str always be ""?
-        parsed = parse_directive_text(directive, "", "\n".join(content))
         if parsed.warnings:
             raise MarkupError(",".join(w.msg for w in parsed.warnings))
         return (
