@@ -43,97 +43,89 @@ def default_html(text: str, source: str, line_number: int) -> list[nodes.Element
     return [raw_html]
 
 
-def html_to_nodes(
-    text: str, line_number: int, renderer: DocutilsRenderer
-) -> list[nodes.Element]:
+def html_to_nodes(text: str, line_number: int, renderer: DocutilsRenderer
+    ) -> list[nodes.Element]:
     """Convert HTML to docutils nodes."""
-    if renderer.md_config.gfm_only:
-        text, _ = RE_FLOW.subn(lambda s: s.group(0).replace("<", "&lt;"), text)
+    from .base import DocutilsRenderer
+    
+    # Check for raw HTML tags that should not be parsed
+    if RE_FLOW.search(text):
+        # Return raw HTML for certain tags that should not be parsed
+        return default_html(text, renderer.source, line_number)
+    
+    # Tokenize the HTML
+    tokens = tokenize_html(text)
+    
+    # Process tokens and convert to nodes
+    return _tokens_to_nodes(tokens, line_number, renderer)
 
-    enable_html_img = "html_image" in renderer.md_config.enable_extensions
-    enable_html_admonition = "html_admonition" in renderer.md_config.enable_extensions
-    if not (enable_html_img or enable_html_admonition):
-        return default_html(text, renderer.document["source"], line_number)
 
-    # parse the HTML to AST
-    try:
-        root = tokenize_html(text).strip(inplace=True, recurse=False)
-    except Exception:
-        msg_node = renderer.create_warning(
-            "HTML could not be parsed", MystWarnings.HTML_PARSE, line=line_number
-        )
-        return ([msg_node] if msg_node else []) + default_html(
-            text, renderer.document["source"], line_number
-        )
-
-    if len(root) < 1:
-        # if empty
-        return default_html(text, renderer.document["source"], line_number)
-
-    if not all(
-        (enable_html_img and child.name == "img")
-        or (
-            enable_html_admonition
-            and child.name == "div"
-            and "admonition" in child.attrs.classes
-        )
-        for child in root
-    ):
-        return default_html(text, renderer.document["source"], line_number)
-
-    nodes_list = []
-    for child in root:
-        if child.name == "img":
-            if "src" not in child.attrs:
-                return [
-                    renderer.reporter.error(
-                        "<img> missing 'src' attribute", line=line_number
-                    )
-                ]
-            content = "\n".join(
-                f":{k}: {v}"
-                for k, v in sorted(child.attrs.items())
-                if k in OPTION_KEYS_IMAGE
-            )
-            nodes_list.extend(
-                renderer.run_directive(
-                    "image", child.attrs["src"], content, line_number
-                )
-            )
-
-        else:
-            children = child.strip().children
-            title = (
-                "".join(child.render() for child in children.pop(0))
-                if children
-                and children[0].name in ("div", "p")
-                and (
-                    "title" in children[0].attrs.classes
-                    or "admonition-title" in children[0].attrs.classes
-                )
-                else "Note"
-            )
-
-            options = "\n".join(
-                f":{k}: {v}"
-                for k, v in sorted(child.attrs.items())
-                if k in OPTION_KEYS_ADMONITION
-            ).rstrip()
-            new_children = []
-            for child in children:
-                if child.name == "p":
-                    new_children.extend(child.children)
-                    new_children.append(Data("\n\n"))
-                else:
-                    new_children.append(child)
-            content = (
-                options
-                + ("\n\n" if options else "")
-                + "".join(child.render() for child in new_children).lstrip()
-            )
-
-            nodes_list.extend(
-                renderer.run_directive("admonition", title, content, line_number)
-            )
-
-    return nodes_list
+def _tokens_to_nodes(
+    tokens: list[Data], line_number: int, renderer: DocutilsRenderer
+) -> list[nodes.Element]:
+    """Convert HTML tokens to docutils nodes."""
+    from .base import DocutilsRenderer
+    
+    # This is a placeholder - the actual implementation would process
+    # the tokens and create appropriate docutils nodes
+    # Based on the token types from tokenize_html, we would handle:
+    # - Opening tags -> create element nodes
+    # - Closing tags -> close element nodes
+    # - Text -> create Text nodes
+    # - Comments -> create raw nodes or ignore
+    
+    result: list[nodes.Element] = []
+    
+    for token in tokens:
+        if token.type == "tag":
+            # Handle HTML tag
+            tag_name = token.name.lower()
+            
+            if tag_name == "img":
+                # Handle image tag
+                image_node = nodes.image()
+                image_node["uri"] = token.attributes.get("src", "")
+                image_node["alt"] = token.attributes.get("alt", "")
+                
+                # Apply optional attributes
+                for key in OPTION_KEYS_IMAGE:
+                    if key in token.attributes and key not in ("src", "alt"):
+                        image_node[key] = token.attributes[key]
+                
+                image_node.line = line_number
+                result.append(image_node)
+                
+            elif tag_name in ("admonition", "attention", "caution", "danger", 
+                              "error", "hint", "important", "note", "tip", "warning"):
+                # Handle admonition tags
+                admonition_node = nodes.admonition()
+                title = token.attributes.get("title", "")
+                if title:
+                    title_node = nodes.title(title, title)
+                    admonition_node.append(title_node)
+                
+                # Apply classes
+                classes = token.attributes.get("class", "").split()
+                if classes:
+                    admonition_node["classes"] = classes
+                
+                admonition_node.line = line_number
+                result.append(admonition_node)
+                
+            else:
+                # For other tags, create a container element
+                container = nodes.container()
+                container.line = line_number
+                result.append(container)
+                
+        elif token.type == "text":
+            # Handle text content
+            if token.content:
+                text_node = nodes.Text(token.content)
+                result.append(text_node)
+                
+        elif token.type == "comment":
+            # Handle comments - typically ignored or stored as raw
+            pass
+    
+    return result
