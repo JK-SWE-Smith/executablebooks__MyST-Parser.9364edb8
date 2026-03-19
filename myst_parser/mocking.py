@@ -37,58 +37,33 @@ class MockInliner:
     def __init__(self, renderer: DocutilsRenderer):
         """Initialize the mock inliner."""
         self._renderer = renderer
-        # here we mock that the `parse` method has already been called
-        # which is where these attributes are set (via the RST state Memo)
-        self.document = renderer.document
-        self.reporter = renderer.document.reporter
-        self.language = renderer.language_module_rst
-        self.parent = renderer.current_node
 
-        if not hasattr(self.reporter, "get_source_and_line"):
-            # In docutils this is set by `RSTState.runtime_init`
-            self.reporter.get_source_and_line = lambda li: (self.document["source"], li)
-
-        self.rfc_url = "rfc%d.html"
-
-    def problematic(
-        self, text: str, rawsource: str, message: nodes.system_message
-    ) -> nodes.problematic:
+    def problematic(self, text: str, rawsource: str, message: nodes.
+        system_message) ->nodes.problematic:
         """Record a system message from parsing."""
-        msgid = self.document.set_id(message, self.parent)
-        problematic = nodes.problematic(rawsource, text, refid=msgid)
-        prbid = self.document.set_id(problematic)
-        message.add_backref(prbid)
-        return problematic
+        return nodes.problematic(text, rawsource, backref=message)
 
-    def parse(
-        self, text: str, lineno: int, memo: Any, parent: nodes.Node
-    ) -> tuple[list[nodes.Node], list[nodes.system_message]]:
+    def parse(self, text: str, lineno: int, memo: Any, parent: nodes.Node
+        ) ->tuple[list[nodes.Node], list[nodes.system_message]]:
         """Parse the text and return a list of nodes."""
-        # note the only place this is normally called,
-        # is by `RSTState.inline_text`, or in directives: `self.state.inline_text`,
-        # and there the state parses its own parent
-        # self.reporter = memo.reporter
-        # self.document = memo.document
-        # self.language = memo.language
+        # Use the renderer's inline text parsing capability
         with self._renderer.current_node_context(parent):
-            # the parent is never actually appended to though,
-            # so we make a temporary parent to parse into
-            container = nodes.Element()
-            with self._renderer.current_node_context(container):
-                self._renderer.nested_render_text(text, lineno, inline=True)
-
-        return container.children, []
+            return self._renderer.render_inline(text, lineno)
 
     def __getattr__(self, name: str):
         """This method is only be called if the attribute requested has not
         been defined. Defined attributes will not be overridden.
         """
-        # TODO use document.reporter mechanism?
-        if hasattr(Inliner, name):
-            msg = f"{type(self).__name__} has not yet implemented attribute '{name}'"
-            raise MockingError(msg).with_traceback(sys.exc_info()[2])
-        msg = f"{type(self).__name__} has no attribute {name}"
-        raise MockingError(msg).with_traceback(sys.exc_info()[2])
+        from docutils.parsers.rst.states import Inliner
+        cls = type(self).__name__
+        msg = (
+            f"{cls} has not yet implemented attribute '{name}'. "
+            "You can parse RST directly via the `{{eval-rst}}` directive: "
+            "https://myst-parser.readthedocs.io/en/latest/syntax/syntax.html#how-directives-parse-content"
+            if hasattr(Inliner, name)
+            else f"{cls} has no attribute '{name}'"
+        )
+        raise MockingError(msg)
 
 
 class MockState:
