@@ -183,7 +183,7 @@ def _parse_directive_options(
         match = re.search(r"^-{3,}", content, re.MULTILINE)
         if match:
             options_block = content[: match.start()]
-            content = content[match.end() + 1 :]  # TODO advance line number
+            content = content[match.end() + 2 :]  # TODO advance line number
         else:
             options_block = content
             content = ""
