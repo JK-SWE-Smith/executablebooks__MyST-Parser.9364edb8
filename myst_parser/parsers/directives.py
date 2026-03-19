@@ -76,15 +76,9 @@ class DirectiveParsingResult:
     """
 
 
-def parse_directive_text(
-    directive_class: type[Directive],
-    first_line: str,
-    content: str,
-    *,
-    line: int | None = None,
-    validate_options: bool = True,
-    additional_options: dict[str, str] | None = None,
-) -> DirectiveParsingResult:
+def parse_directive_text(directive_class: type[Directive], first_line: str,
+    content: str, *, line: (int | None)=None, validate_options: bool=True,
+    additional_options: (dict[str, str] | None)=None) ->DirectiveParsingResult:
     """Parse (and validate) the full directive text.
 
     :param first_line: The text on the same line as the directive name.
@@ -98,62 +92,44 @@ def parse_directive_text(
 
     :raises MarkupError: if there is a fatal parsing/validation error
     """
-    parse_warnings: list[ParseWarnings]
-    options: dict[str, Any]
-    body_lines: list[str]
-    content_offset: int
-    has_options_block: bool
-
-    if directive_class.option_spec:
-        # only look for an option block if there are possible options
-        # body, options, option_errors = _parse_directive_options(
-        result = _parse_directive_options(
-            content,
-            directive_class,
-            line=line,
-            as_yaml=not validate_options,
-            additional_options=additional_options,
-        )
-        parse_warnings = result.warnings
-        has_options_block = result.has_options
-        options = result.options
-        body_lines = result.content.splitlines()
-        content_offset = len(content.splitlines()) - len(body_lines)
-    else:
-        parse_warnings = []
-        has_options_block = False
-        options = {}
-        body_lines = content.splitlines()
-        content_offset = 0
-
-    if not (directive_class.required_arguments or directive_class.optional_arguments):
-        # If there are no possible arguments, then the body can start on the argument line
-        if first_line.strip():
-            if has_options_block and any(body_lines):
-                parse_warnings.append(
-                    ParseWarnings(
-                        "Splitting content across first line and body, "
-                        "when an options block is present, is not recommended"
-                    )
-                )
-            body_lines.insert(0, first_line)
-            content_offset = 0
-        arguments = []
-    else:
-        arguments = parse_directive_arguments(directive_class, first_line)
-
-    # remove first line of body if blank
-    # this is to allow space between the options and the content
-    if body_lines and not body_lines[0].strip():
+    # Parse arguments from the first line
+    arguments = parse_directive_arguments(directive_class, first_line)
+    
+    # Parse options from the content
+    options_result = _parse_directive_options(
+        content,
+        directive_class,
+        as_yaml=validate_options,
+        line=line,
+        additional_options=additional_options,
+    )
+    
+    # Get the body content after options have been extracted
+    body_content = options_result.content
+    
+    # Calculate the body offset (number of lines before body content)
+    # Original content has (len(content.splitlines()) - 1) lines after first_line
+    # Body content has (len(body_content.splitlines())) lines
+    # The difference is the number of lines consumed by options
+    original_content_lines = content.splitlines() if content else []
+    body_lines = body_content.splitlines() if body_content else []
+    body_offset = len(original_content_lines) - len(body_lines)
+    
+    # Strip blank first line of body content if present
+    # This is to allow for separation between the option block and content
+    if body_lines and body_lines[0] == '':
         body_lines = body_lines[1:]
-        content_offset += 1
-
-    # check for body content
-    if body_lines and not directive_class.has_content:
-        parse_warnings.append(ParseWarnings("Has content, but none permitted"))
-
+        body_offset += 1
+    
+    # Collect all warnings
+    warnings = options_result.warnings
+    
     return DirectiveParsingResult(
-        arguments, options, body_lines, content_offset, parse_warnings
+        arguments=arguments,
+        options=options_result.options,
+        body=body_lines,
+        body_offset=body_offset,
+        warnings=warnings,
     )
 
 
