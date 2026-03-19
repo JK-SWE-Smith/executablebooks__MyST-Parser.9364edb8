@@ -1201,44 +1201,33 @@ class DocutilsRenderer(RendererProtocol):
 
     def render_front_matter(self, token: SyntaxTreeNode) -> None:
         """Pass document front matter data."""
-        position = token_line(token, default=0)
-
-        if isinstance(token.content, str):
-            try:
-                data = yaml.safe_load(token.content)
-            except (yaml.parser.ParserError, yaml.scanner.ScannerError):
-                self.create_warning(
-                    "Malformed YAML",
-                    MystWarnings.MD_TOPMATTER,
-                    line=position,
-                    append_to=self.current_node,
-                )
-                return
-        else:
-            data = token.content
-
-        if not isinstance(data, dict):
+        # Parse the YAML content
+        try:
+            data = yaml.safe_load(token.content)
+        except yaml.YAMLError as exc:
             self.create_warning(
-                f"YAML is not a dict: {type(data)}",
-                MystWarnings.MD_TOPMATTER,
-                line=position,
+                f"Failed to parse front matter: {exc}",
+                MystWarnings.FRONT_MATTER_PARSE_ERROR,
+                line=token_line(token, default=0),
                 append_to=self.current_node,
             )
             return
 
-        fields = {
-            k: v
-            for k, v in data.items()
-            if k not in ("myst", "mystnb", "substitutions", "html_meta")
-        }
-        if fields:
-            field_list = self.dict_to_fm_field_list(
-                fields, language_code=self.document.settings.language_code
+        if not isinstance(data, dict):
+            self.create_warning(
+                "Front matter is not a valid mapping",
+                MystWarnings.FRONT_MATTER_PARSE_ERROR,
+                line=token_line(token, default=0),
+                append_to=self.current_node,
             )
-            self.current_node.append(field_list)
+            return
 
-        if data.get("title") and self.md_config.title_to_header:
-            self.nested_render_text(f"# {data['title']}", 0)
+        field_list = self.dict_to_fm_field_list(
+            data,
+            self.document.settings.language_code,
+            line=token_line(token, default=0),
+        )
+        self.current_node.extend(field_list)
 
     def dict_to_fm_field_list(
         self, data: dict[str, Any], language_code: str, line: int = 0
