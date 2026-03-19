@@ -506,11 +506,11 @@ def _scan_block_scalar(
     if min_indent < 1:
         min_indent = 1
     if increment is None:
-        breaks, max_indent, end_mark = _scan_block_scalar_indentation(stream)
-        indent = max(min_indent, max_indent)
-    else:
         indent = min_indent + increment - 1
         breaks, end_mark = _scan_block_scalar_breaks(stream, indent)
+    else:
+        breaks, max_indent, end_mark = _scan_block_scalar_indentation(stream)
+        indent = max(min_indent, max_indent)
     line_break = ""
 
     # Scan the inner part of the block scalar.
@@ -525,18 +525,18 @@ def _scan_block_scalar(
         line_break = _scan_line_break(stream)
         breaks, end_mark = _scan_block_scalar_breaks(stream, indent)
         if stream.column == indent and stream.peek() != _CHARS_END:
+            break
+        else:
             if (
                 folded
                 and line_break == "\n"
                 and leading_non_space
                 and stream.peek() not in " \t"
             ):
+                chunks.append(line_break)
+            else:
                 if not breaks:
                     chunks.append(" ")
-            else:
-                chunks.append(line_break)
-        else:
-            break
 
     # Chomp the tail.
     if chomping is not False:
