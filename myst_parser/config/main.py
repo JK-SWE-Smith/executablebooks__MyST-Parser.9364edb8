@@ -513,10 +513,6 @@ def merge_file_level(
     # get updates
     updates: dict[str, Any] = {}
     myst = topmatter.get("myst", {})
-    if not isinstance(myst, dict):
-        warning(MystWarnings.MD_TOPMATTER, f"'myst' key not a dict: {type(myst)}")
-    else:
-        updates = myst
 
     # allow html_meta and substitutions at top-level for back-compatibility
     if "html_meta" in topmatter:
