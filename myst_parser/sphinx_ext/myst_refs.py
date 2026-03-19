@@ -311,9 +311,6 @@ class MystReferenceResolver(ReferencesResolver):
             docname, labelid, sectname = stddomain.labels.get(target, ("", "", ""))
             innernode = nodes.inline(sectname, sectname)
 
-        if not docname:
-            return None
-
         assert self.app.builder
         return make_refnode(self.app.builder, fromdocname, docname, labelid, innernode)
 
