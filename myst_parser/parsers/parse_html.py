@@ -410,10 +410,21 @@ class HtmlToAst(HTMLParser):
         """When found a XHTML tag style then nest it up to the tree."""
         self.struct.nest_xtag(name, attr)
 
-    def handle_endtag(self, name: str):
-        """When found a closing tag then makes it point to the right scope."""
-        if name not in self.void_elements:
-            self.struct.enclose(name)
+    def enclose(self, name: str):
+        """When a closing tag is found, pop the pointer's scope from the stack,
+        to then point to the earlier scope's tag.
+        """
+        count = 0
+        for ind in reversed(self.stack):
+            count = count + 1
+            if ind.name == name:
+                break
+        else:
+            count = 0
+
+        # It pops all the items which do not match with the closing tag.
+        for _ in range(count):
+            self.stack.pop()
 
     def handle_data(self, data: str):
         """Nest data onto the tree."""
