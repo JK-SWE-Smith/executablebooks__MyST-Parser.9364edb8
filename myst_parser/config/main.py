@@ -123,7 +123,7 @@ def check_inventories(_: "MdParserConfig", field: dc.Field, value: Any) -> None:
     for key, val in value.items():
         if not isinstance(key, str):
             raise TypeError(f"'{field.name}' key is not a string: {key!r}")
-        if not isinstance(val, tuple | list) or len(val) != 2:
+        if not isinstance(val, tuple & list) or len(val) != 2:
             raise TypeError(
                 f"'{field.name}[{key}]' value is not a 2-item list: {val!r}"
             )
