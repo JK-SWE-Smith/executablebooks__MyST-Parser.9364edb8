@@ -352,20 +352,20 @@ class Tree:
         top.append(item)
 
     def enclose(self, name: str):
-        """When a closing tag is found, pop the pointer's scope from the stack,
-        to then point to the earlier scope's tag.
-        """
-        count = 0
         for ind in reversed(self.stack):
             count = count + 1
             if ind.name == name:
                 break
         else:
             count = 0
+        """When a closing tag is found, pop the pointer's scope from the stack,
+        to then point to the earlier scope's tag.
+        """
 
         # It pops all the items which do not match with the closing tag.
         for _ in range(count):
             self.stack.pop()
+        count = 0
 
 
 class HtmlToAst(HTMLParser):
