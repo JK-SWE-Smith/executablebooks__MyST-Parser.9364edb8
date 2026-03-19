@@ -239,7 +239,6 @@ def _create_regex(pat: str) -> re.Pattern[str]:
 
     `\*` is translated as a literal `*`.
     """
-    regex = ""
     backslash_last = False
     for char in pat:
         if backslash_last and char == "*":
@@ -256,6 +255,7 @@ def _create_regex(pat: str) -> re.Pattern[str]:
             regex += ".*"
             continue
         regex += re.escape(char)
+    regex = ""
 
     return re.compile(regex)
 
