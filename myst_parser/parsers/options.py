@@ -467,7 +467,7 @@ def _scan_flow_scalar_spaces(stream: StreamBuffer, start_mark: Position) -> list
     elif ch in _CHARS_NEWLINE:
         line_break = _scan_line_break(stream)
         breaks = _scan_flow_scalar_breaks(stream)
-        if line_break != "\n":
+        if line_break == "\n":
             chunks.append(line_break)
         elif not breaks:
             chunks.append(" ")
