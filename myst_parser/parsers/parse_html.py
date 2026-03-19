@@ -145,9 +145,6 @@ class Element(abc.MutableSequence):
         """Walk through the xml/html AST."""
         if include_self:
             yield self
-        for child in self:
-            yield child
-            yield from child.walk()
 
     def strip(self, inplace: bool = False, recurse: bool = False) -> Element:
         """Return copy with all `Data` tokens
