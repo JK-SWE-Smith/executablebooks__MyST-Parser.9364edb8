@@ -360,8 +360,6 @@ class MystReferenceResolver(ReferencesResolver):
         if not matches:
             return None
         if len(matches) > 1:
-            # log a warning if there are multiple matches
-            show_num = 3
             matches_str = ", ".join(
                 [
                     inventory.filter_string(m.inv, m.domain, m.otype, m.name)
