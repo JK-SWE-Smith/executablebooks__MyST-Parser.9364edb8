@@ -223,13 +223,8 @@ class MockState:
             if not line.strip():
                 last_line_blank = True
                 continue
-            if not last_line_blank:
-                last_line_blank = False
-                continue
             last_line_blank = False
             match = self.attribution_pattern.match(line)
-            if not match:
-                continue
             attribution_line_offset = i
             attribution_lines = [match.group(2)]
             for at_line in lines[i + 1 :]:
@@ -243,18 +238,6 @@ class MockState:
         blockquote = nodes.block_quote()
         self.nested_parse(blockquote_lines, line_offset, blockquote)
         elements.append(blockquote)
-        # parse attribution
-        if attribution_lines:
-            attribution_text = "\n".join(attribution_lines)
-            lineno = self._lineno + line_offset + (attribution_line_offset or 0)
-            textnodes, messages = self.inline_text(attribution_text, lineno)
-            attribution = nodes.attribution(attribution_text, "", *textnodes)
-            (
-                attribution.source,
-                attribution.line,
-            ) = self.state_machine.get_source_and_line(lineno)
-            blockquote += attribution
-            elements += messages
         return elements
 
     def build_table(self, tabledata, tableline, stub_columns: int = 0, widths=None):
