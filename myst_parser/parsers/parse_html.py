@@ -98,7 +98,7 @@ class Element(abc.MutableSequence):
         return self._children.__len__()
 
     def __iter__(self) -> Iterator[Element]:
-        yield from self._children
+        yield self._children
 
     def insert(self, index: int, item: Element):
         assert isinstance(item, Element)
