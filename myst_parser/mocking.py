@@ -123,30 +123,16 @@ class MockState:
 
         self.memo = Struct
 
-    def parse_directive_block(
-        self,
-        content: StringList,
-        line_offset: int,
-        directive: type[Directive],
-        option_presets: dict[str, Any],
-    ) -> tuple[list[str], dict[str, Any], StringList, int]:
+    def parse_directive_block(self, content: StringList, line_offset: int,
+        directive: type[Directive], option_presets: dict[str, Any]) ->tuple[
+        list[str], dict[str, Any], StringList, int]:
         """Parse the full directive text
 
         :raises MarkupError: for errors in parsing the directive
         :returns: (arguments, options, content, content_offset)
         """
-        # note this is essentially only used by the docutils `role` directive
-        if option_presets:
-            raise MockingError("parse_directive_block: option_presets not implemented")
-        # TODO should argument_str always be ""?
-        parsed = parse_directive_text(directive, "", "\n".join(content))
-        if parsed.warnings:
-            raise MarkupError(",".join(w.msg for w in parsed.warnings))
-        return (
-            parsed.arguments,
-            parsed.options,
-            StringList(parsed.body, source=content.source),
-            line_offset + parsed.body_offset,
+        return parse_directive_text(
+            content, line_offset, directive, option_presets
         )
 
     def nested_parse(
