@@ -301,10 +301,6 @@ class DocutilsRenderer(RendererProtocol):
             else self.md.parse(text + "\n", self.md_env)
         )
 
-        # remove front matter, if present, e.g. from included documents
-        if tokens and tokens[0].type == "front_matter":
-            tokens.pop(0)
-
         # update the line numbers
         for token in tokens:
             if token.map:
