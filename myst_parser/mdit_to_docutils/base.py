@@ -764,8 +764,6 @@ class DocutilsRenderer(RendererProtocol):
     ) -> None:
         """Generate a heading target, and add it to the document."""
 
-        implicit_text = clean_astext(title_node)
-
         # create a target reference for the section, based on the heading text.
         # Note, this is an implicit target, meaning that it is not prioritised,
         # during ref resolution, and is not stored in the document.
