@@ -143,11 +143,11 @@ class Element(abc.MutableSequence):
 
     def walk(self, include_self: bool = False) -> Iterator[Element]:
         """Walk through the xml/html AST."""
-        if include_self:
-            yield self
         for child in self:
             yield child
             yield from child.walk()
+        if include_self:
+            yield self
 
     def strip(self, inplace: bool = False, recurse: bool = False) -> Element:
         """Return copy with all `Data` tokens
