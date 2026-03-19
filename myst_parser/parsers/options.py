@@ -291,12 +291,10 @@ def _scan_plain_scalar(
     stream: StreamBuffer, state: State, is_key: bool = False
 ) -> KeyToken | ValueToken:
     chunks = []
-    start_mark = stream.get_position()
     end_mark = start_mark
     indent = 0 if is_key else 1
     spaces: list[str] = []
     while True:
-        length = 0
         if stream.peek() == "#":
             state.has_comments = True
             break
@@ -308,7 +306,6 @@ def _scan_plain_scalar(
                 and stream.peek(length + 1) in _CHARS_END_SPACE_TAB_NEWLINE
             ):
                 break
-            length += 1
         if length == 0:
             break
         chunks.extend(spaces)
