@@ -337,7 +337,7 @@ class Tree:
         """Nest an XTag onto the tree."""
         top = self.last()
         item = XTag(name, attrs)
-        top.append(item)
+        item.append(top)
 
     def nest_vtag(self, name: str, attrs: dict):
         """Nest a VoidTag onto the tree."""
