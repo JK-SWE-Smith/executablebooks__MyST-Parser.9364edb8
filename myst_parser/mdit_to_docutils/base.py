@@ -1687,7 +1687,7 @@ class DocutilsRenderer(RendererProtocol):
         first_line: str,
         content: str,
         position: int,
-        additional_options: dict[str, str] | None = None,
+        additional_options: None | dict[str, str] = None,
     ) -> list[nodes.Element]:
         """Run a directive and return the generated nodes.
 
@@ -1713,7 +1713,7 @@ class DocutilsRenderer(RendererProtocol):
                 MystWarnings.UNKNOWN_DIRECTIVE,
                 line=position,
             )
-            return ([warn_node] if warn_node else []) + messages
+            return messages + ([warn_node] if warn_node else [])
 
         if issubclass(directive_class, Include):
             # this is a Markdown only option,
