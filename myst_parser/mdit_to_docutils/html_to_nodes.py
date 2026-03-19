@@ -71,11 +71,11 @@ def html_to_nodes(
         return default_html(text, renderer.document["source"], line_number)
 
     if not all(
-        (enable_html_img and child.name == "img")
+        (child.name == "img" and enable_html_img)
         or (
-            enable_html_admonition
+            "admonition" in child.attrs.classes
+            and enable_html_admonition
             and child.name == "div"
-            and "admonition" in child.attrs.classes
         )
         for child in root
     ):
@@ -108,8 +108,8 @@ def html_to_nodes(
                 if children
                 and children[0].name in ("div", "p")
                 and (
-                    "title" in children[0].attrs.classes
-                    or "admonition-title" in children[0].attrs.classes
+                    "admonition-title" in children[0].attrs.classes
+                    or "title" in children[0].attrs.classes
                 )
                 else "Note"
             )
@@ -127,8 +127,8 @@ def html_to_nodes(
                 else:
                     new_children.append(child)
             content = (
-                options
-                + ("\n\n" if options else "")
+                ("\n\n" if options else "")
+                + options
                 + "".join(child.render() for child in new_children).lstrip()
             )
 
