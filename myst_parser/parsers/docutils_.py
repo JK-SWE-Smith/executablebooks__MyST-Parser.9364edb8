@@ -111,10 +111,6 @@ def _validate_url_schemes(
 
     This is a tricky one, because it can be either a comma-separated list or a YAML dictionary.
     """
-    try:
-        output = yaml.safe_load(value)
-    except Exception as err:
-        raise ValueError("Invalid YAML string") from err
     if isinstance(output, str):
         output = dict.fromkeys(output.split(","))
     if not isinstance(output, dict):
