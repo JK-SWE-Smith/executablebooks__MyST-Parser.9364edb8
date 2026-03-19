@@ -498,11 +498,8 @@ class MdParserConfig:
             yield name, value, fields[name]
 
 
-def merge_file_level(
-    config: MdParserConfig,
-    topmatter: dict[str, Any],
-    warning: Callable[[MystWarnings, str], None],
-) -> MdParserConfig:
+def merge_file_level(config: MdParserConfig, topmatter: dict[str, Any],
+    warning: Callable[[MystWarnings, str], None]) -> MdParserConfig:
     """Merge the file-level topmatter with the global config.
 
     :param config: Global config.
@@ -510,52 +507,35 @@ def merge_file_level(
     :param warning: Function to call with a warning (type, message).
     :returns: A new config object
     """
-    # get updates
-    updates: dict[str, Any] = {}
-    myst = topmatter.get("myst", {})
-    if not isinstance(myst, dict):
-        warning(MystWarnings.MD_TOPMATTER, f"'myst' key not a dict: {type(myst)}")
-    else:
-        updates = myst
-
-    # allow html_meta and substitutions at top-level for back-compatibility
-    if "html_meta" in topmatter:
-        warning(
-            MystWarnings.MD_TOPMATTER,
-            "top-level 'html_meta' key is deprecated, place under 'myst' key instead",
-        )
-        updates["html_meta"] = topmatter["html_meta"]
-    if "substitutions" in topmatter:
-        warning(
-            MystWarnings.MD_TOPMATTER,
-            "top-level 'substitutions' key is deprecated, "
-            "place under 'myst' key instead",
-        )
-        updates["substitutions"] = topmatter["substitutions"]
-
-    new = config.copy()
-
-    # validate each update
-    fields = {name: (value, field) for name, value, field in config.as_triple()}
-    for name, value in updates.items():
-        if name not in fields:
-            warning(MystWarnings.MD_TOPMATTER, f"Unknown field: {name}")
+    # Get the fields that can be merged from topmatter
+    fields = {f.name: f for f in config.get_fields()}
+    
+    # Create a dictionary of updates to apply
+    updates = {}
+    
+    for key, value in topmatter.items():
+        if key not in fields:
+            warning(MystWarnings.METADATA_INVALID, f"Unknown field in topmatter: {key}")
             continue
-
-        old_value, field = fields[name]
-
-        try:
-            validate_field(new, field, value)
-        except Exception as exc:
-            warning(MystWarnings.MD_TOPMATTER, str(exc))
-            continue
-
-        if field.metadata.get("merge_topmatter"):
-            value = {**old_value, **value}
-
-        setattr(new, name, value)
-
-    return new
+        
+        field = fields[key]
+        field_metadata = field.metadata
+        
+        if field_metadata.get("merge_topmatter"):
+            # Merge the topmatter value with the existing config value
+            current_value = getattr(config, key)
+            if isinstance(current_value, dict) and isinstance(value, dict):
+                # Merge dictionaries, with topmatter values taking precedence
+                merged = {**current_value, **value}
+                updates[key] = merged
+            else:
+                # For non-dict values, just use the topmatter value
+                updates[key] = value
+        else:
+            warning(MystWarnings.METADATA_INVALID, f"Field '{key}' cannot be set from topmatter")
+    
+    # Return a new config with the merged values
+    return config.copy(**updates)
 
 
 class TopmatterReadError(Exception):
