@@ -212,50 +212,41 @@ class MockState:
 
            -- Buckaroo Banzai
         """
-        elements = []
-        # split attribution
-        last_line_blank = False
-        blockquote_lines = lines
-        attribution_lines = []
-        attribution_line_offset = None
-        # First line after a blank line must begin with a dash
+        # Find the attribution line (if any)
+        attribution_line = None
         for i, line in enumerate(lines):
-            if not line.strip():
-                last_line_blank = True
-                continue
-            if not last_line_blank:
-                last_line_blank = False
-                continue
-            last_line_blank = False
             match = self.attribution_pattern.match(line)
-            if not match:
-                continue
-            attribution_line_offset = i
-            attribution_lines = [match.group(2)]
-            for at_line in lines[i + 1 :]:
-                indented_line = at_line[len(match.group(1)) :]
-                if len(indented_line) != len(at_line.lstrip()):
-                    break
-                attribution_lines.append(indented_line)
-            blockquote_lines = lines[:i]
-            break
-        # parse block
-        blockquote = nodes.block_quote()
-        self.nested_parse(blockquote_lines, line_offset, blockquote)
-        elements.append(blockquote)
-        # parse attribution
+            if match is not None:
+                attribution_line = i
+                attribution_text = match.group(2)
+                break
+
+        # Split lines into quote and attribution
+        if attribution_line is not None:
+            quote_lines = lines[:attribution_line]
+            attribution_lines = lines[attribution_line:]
+        else:
+            quote_lines = lines
+            attribution_lines = []
+
+        # Create the block_quote node
+        block_quote_node = nodes.block_quote()
+
+        # Parse the quote content
+        if quote_lines:
+            with self._renderer.current_node_context(block_quote_node):
+                self._renderer.nested_render_text(
+                    "\n".join(quote_lines),
+                    self._lineno + line_offset,
+                    inline=False,
+                )
+
+        # Add attribution if present
         if attribution_lines:
-            attribution_text = "\n".join(attribution_lines)
-            lineno = self._lineno + line_offset + (attribution_line_offset or 0)
-            textnodes, messages = self.inline_text(attribution_text, lineno)
-            attribution = nodes.attribution(attribution_text, "", *textnodes)
-            (
-                attribution.source,
-                attribution.line,
-            ) = self.state_machine.get_source_and_line(lineno)
-            blockquote += attribution
-            elements += messages
-        return elements
+            attribution_node = nodes.attribution("", attribution_text)
+            block_quote_node.append(attribution_node)
+
+        return [block_quote_node]
 
     def build_table(self, tabledata, tableline, stub_columns: int = 0, widths=None):
         return Body.build_table(self, tabledata, tableline, stub_columns, widths)
