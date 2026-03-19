@@ -157,10 +157,6 @@ class TokenizeError(Exception):
             )
         if self.problem is not None:
             lines.append(self.problem)
-        if self.problem_mark is not None:
-            lines.append(
-                f"at line {self.problem_mark.line}, column {self.problem_mark.column}"
-            )
         return "\n".join(lines)
 
 
