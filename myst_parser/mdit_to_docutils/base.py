@@ -426,19 +426,6 @@ class DocutilsRenderer(RendererProtocol):
         )
         parent = self._level_to_section[parent_level]
 
-        # if we are jumping up to a non-consecutive level,
-        # then warn about this, since this will not be propagated in the docutils AST
-        if (level > parent_level) and (parent_level + 1 != level):
-            msg = f"Non-consecutive header level increase; H{parent_level} to H{level}"
-            if parent_level == 0:
-                msg = f"Document headings start at H{level}, not H1"
-            self.create_warning(
-                msg,
-                MystWarnings.MD_HEADING_NON_CONSECUTIVE,
-                line=section.line,
-                append_to=self.current_node,
-            )
-
         # append the new section to the parent
         parent.append(section)
         # update the state for this section level
