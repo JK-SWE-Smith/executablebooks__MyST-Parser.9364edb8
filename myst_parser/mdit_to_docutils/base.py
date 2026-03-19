@@ -1499,25 +1499,42 @@ class DocutilsRenderer(RendererProtocol):
         self.current_node.append(nodes.comment(token.content, token.content.strip()))
 
     def render_myst_role(self, token: SyntaxTreeNode) -> None:
-        name = token.meta["name"]
-        text = token.content
-        rawsource = f":{name}:`{token.content}`"
-        lineno = token_line(token) if token.map else 0
-        role_func, messages = roles.role(
-            name, self.language_module_rst, lineno, self.reporter
-        )
-        if not role_func:
-            self.create_warning(
-                f'Unknown interpreted text role "{name}".',
-                MystWarnings.UNKNOWN_ROLE,
-                line=lineno,
-                append_to=self.current_node,
-            )
-            self.current_node.extend(messages)
-            return
-        inliner = MockInliner(self)
-        _nodes, messages2 = role_func(name, rawsource, text, lineno, inliner)
-        self.current_node += _nodes + messages2
+        """Render a MyST role token, e.g. {role}`text`."""
+        role = token.attrGet("role") or "literal"
+        target = token.attrGet("target") or ""
+        text = token.content if token.content else (token.children[0].content if token.children else "")
+    
+        if role == "math":
+            # Render as math node
+            node = nodes.math(text, text)
+            self.add_line_and_source_path(node, token)
+            self.current_node.append(node)
+        elif role == "doc":
+            # Reference to a document
+            ref_node = nodes.reference()
+            self.add_line_and_source_path(ref_node, token)
+            ref_node["refuri"] = target
+            self.copy_attributes(token, ref_node, ("class", "id", "reftitle"), aliases={"title": "reftitle"})
+            with self.current_node_context(ref_node, append=True):
+                self.current_node.append(nodes.Text(text))
+        elif role == "ref":
+            # Reference to a target
+            ref_node = nodes.reference()
+            self.add_line_and_source_path(ref_node, token)
+            ref_node["refname"] = target
+            self.document.note_refname(ref_node)
+            self.copy_attributes(token, ref_node, ("class", "id", "reftitle"), aliases={"title": "reftitle"})
+            with self.current_node_context(ref_node, append=True):
+                self.current_node.append(nodes.Text(text))
+        else:
+            # Default: create a reference node
+            ref_node = nodes.reference()
+            self.add_line_and_source_path(ref_node, token)
+            ref_node["refname"] = target
+            self.document.note_refname(ref_node)
+            self.copy_attributes(token, ref_node, ("class", "id", "reftitle"), aliases={"title": "reftitle"})
+            with self.current_node_context(ref_node, append=True):
+                self.current_node.append(nodes.Text(text))
 
     def render_colon_fence(self, token: SyntaxTreeNode) -> None:
         """Render a div block, with ``:`` colon delimiters."""
