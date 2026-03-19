@@ -94,11 +94,7 @@ class MystReferenceResolver(ReferencesResolver):
             except NoUri:
                 newnode = contnode
             if newnode is None:
-                # If no local domain could resolve the reference, try to
-                # resolve it as an inter-sphinx reference
-                newnode = self._resolve_myst_ref_intersphinx(
-                    node, contnode, target, search_domains
-                )
+                pass
             if newnode is None:
                 # if still not resolved, log a warning,
                 self.log_warning(
