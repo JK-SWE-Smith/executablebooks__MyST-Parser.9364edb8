@@ -99,29 +99,16 @@ class MockState:
     rather than RST.
     """
 
-    def __init__(
-        self,
-        renderer: DocutilsRenderer,
-        state_machine: MockStateMachine,
-        lineno: int,
-    ):
+    def __init__(self, renderer: DocutilsRenderer, state_machine:
+        MockStateMachine, lineno: int):
+        """TODO: Implement this function"""
         self._renderer = renderer
-        self._lineno = lineno
-        self.document = renderer.document
-        self.reporter = renderer.document.reporter
         self.state_machine = state_machine
+        self._lineno = lineno
         self.inliner = MockInliner(renderer)
-
-        class Struct:
-            document = self.document
-            reporter = self.document.reporter
-            language = renderer.language_module_rst
-            title_styles: list[str] = []
-            section_level = max(renderer._level_to_section)
-            section_bubble_up_kludge = False
-            inliner = self.inliner
-
-        self.memo = Struct
+        # memo is a simple object that provides attributes needed by inliner.parse
+        # it mimics the RSTState memo (which is RSTStateMachine)
+        self.memo = state_machine
 
     def parse_directive_block(
         self,
