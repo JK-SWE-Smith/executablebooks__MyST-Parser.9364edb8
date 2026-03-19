@@ -209,8 +209,6 @@ class MystReferenceResolver(ReferencesResolver):
 
         # resolve doc names
         res = self._resolve_doc_nested(node, refdoc)
-        if res:
-            results.append(("std:doc", res))
 
         assert self.app.builder
 
