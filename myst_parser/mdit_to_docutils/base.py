@@ -694,34 +694,9 @@ class DocutilsRenderer(RendererProtocol):
 
     def render_fence(self, token: SyntaxTreeNode) -> None:
         """Render a fenced code block."""
-        # split the info into possible ```name arguments
-        parts = (token.info.strip() if token.info else "").split(maxsplit=1)
-        name = parts[0] if parts else ""
-        arguments = parts[1] if len(parts) > 1 else ""
-
-        if (not self.md_config.commonmark_only) and (not self.md_config.gfm_only):
-            if name == "{eval-rst}":
-                return self.render_restructuredtext(token)
-            if name.startswith("{") and name.endswith("}"):
-                return self.render_directive(token, name[1:-1], arguments)
-            if name in self.md_config.fence_as_directive:
-                options = {k: str(v) for k, v in token.attrs.items()}
-                if "id" in options:
-                    options["name"] = options.pop("id")
-                return self.render_directive(
-                    token, name, arguments, additional_options=options
-                )
-
-        if not name and self.sphinx_env is not None:
-            # use the current highlight setting, via the ``highlight`` directive,
-            # or ``highlight_language`` configuration.
-            name = (
-                self.sphinx_env.temp_data.get("highlight_language")
-                or self.sphinx_env.config.highlight_language
-            )
-
+        lexer = token.info.split()[0] if token.info else None
         lineno_start = 1
-        number_lines = name in self.md_config.number_code_blocks
+        number_lines = False
         emphasize_lines = (
             str(token.attrs.get("emphasize-lines"))
             if "emphasize-lines" in token.attrs
@@ -731,12 +706,11 @@ class DocutilsRenderer(RendererProtocol):
             with suppress(ValueError):
                 lineno_start = int(token.attrs["lineno-start"])
                 number_lines = True
-
         node = self.create_highlighted_code_block(
             token.content,
-            name,
-            number_lines=number_lines,
+            lexer,
             lineno_start=lineno_start,
+            number_lines=number_lines,
             source=self.document["source"],
             line=token_line(token, 0) or None,
             emphasize_lines=emphasize_lines,
