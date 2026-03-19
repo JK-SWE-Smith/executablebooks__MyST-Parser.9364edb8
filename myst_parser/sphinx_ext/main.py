@@ -16,54 +16,26 @@ from myst_parser.parsers.docutils_ import (
 from myst_parser.warnings_ import MystWarnings
 
 
-def setup_sphinx(app: Sphinx, load_parser: bool = False) -> None:
+def setup_sphinx(app: Sphinx, load_parser: bool=False) -> None:
     """Initialize all settings and transforms in Sphinx.
 
     :param app: The Sphinx application object.
     :param load_parser: Whether to load the parser.
     """
-    # we do this separately to setup,
-    # so that it can be called by external packages like myst_nb
-    from myst_parser.config.main import MdParserConfig
-    from myst_parser.parsers.sphinx_ import MystParser
-    from myst_parser.sphinx_ext.directives import (
-        FigureMarkdown,
-        SubstitutionReferenceRole,
-    )
-    from myst_parser.sphinx_ext.mathjax import override_mathjax
-    from myst_parser.sphinx_ext.myst_refs import MystReferenceResolver
-
-    if load_parser:
-        app.add_source_suffix(".md", "markdown")
-        app.add_source_parser(MystParser)
-
-    app.add_role("sub-ref", SubstitutionReferenceRole())
-    app.add_directive("figure-md", FigureMarkdown)
-
-    # TODO currently we globally replace sphinx's transform,
-    # to overcome issues it has (https://github.com/sphinx-doc/sphinx/pull/12730),
-    # but once this PR is merged/released, we should remove this
-    app.registry.transforms.remove(SphinxUnreferencedFootnotesDetector)
+    # Register the myst UnreferencedFootnotesDetector transform
+    # This replaces Sphinx's default UnreferencedFootnotesDetector
     app.add_transform(UnreferencedFootnotesDetector)
 
-    app.add_post_transform(MystReferenceResolver)
-
-    # override only the html writer visit methods for container,
-    # to remove the "container" class for divs
-    # this avoids CSS clashes with the bootstrap theme
+    # Register container HTML visitors for docutils
     app.add_node(
         nodes.container,
-        override=True,
         html=(visit_container_html, depart_container_html),
     )
 
-    for name, default, field in MdParserConfig().as_triple():
-        if "sphinx" not in field.metadata.get("omit", []):
-            # TODO add types?
-            app.add_config_value(f"myst_{name}", default, "env", types=Any)
-
-    app.connect("builder-inited", create_myst_config)
-    app.connect("builder-inited", override_mathjax)
+    # Load the MyST parser if requested
+    if load_parser:
+        from myst_parser.parsers.docutils_ import Parser
+        app.add_source_parser('.md', Parser)
 
 
 def create_myst_config(app):
