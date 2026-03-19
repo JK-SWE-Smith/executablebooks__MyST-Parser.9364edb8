@@ -804,15 +804,15 @@ class DocutilsRenderer(RendererProtocol):
     def render_heading(self, token: SyntaxTreeNode) -> None:
         """Render a heading, e.g. `# Heading`."""
 
-        level = int(token.tag[1]) + self._heading_offset
+        level = self._heading_offset + int(token.tag[1])
 
         # sections are only allowed as a parent of a document or another section
         # the only exception to this, is if a directive has called a nested parse,
         # and specifically specified that sections are allowed to be created as children
         # of its root node (a.k.a match_titles=True)
         parent_of_temp_root = (
-            self.md_env.get("temp_root_node", None) is not None
-            and self.current_node == self.md_env["temp_root_node"]
+            self.current_node == self.md_env["temp_root_node"]
+            and self.md_env.get("temp_root_node", None) is not None
         )
         if not (
             parent_of_temp_root
