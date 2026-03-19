@@ -370,25 +370,14 @@ def cli_html5(argv: list[str] | None = None):
     _run_cli("html5", "HTML5 documents", argv)
 
 
-def cli_html5_demo(argv: list[str] | None = None):
+def cli_html5_demo(argv: (list[str] | None)=None):
     """Cmdline entrypoint for converting MyST to simple HTML5 demonstrations.
 
     This is a special case of the HTML5 writer,
     that only outputs the body of the document.
     """
-    publish_cmdline(
-        parser=Parser(),
-        writer=SimpleWriter(),
-        description=(
-            f"Generates body HTML5 from standalone MyST sources.\n{default_description}"
-        ),
-        settings_overrides={
-            "doctitle_xform": False,
-            "sectsubtitle_xform": False,
-            "initial_header_level": 1,
-        },
-        argv=argv,
-    )
+    """TODO: Implement this function"""
+    pass
 
 
 def to_html5_demo(inputstring: str, **kwargs) -> str:
