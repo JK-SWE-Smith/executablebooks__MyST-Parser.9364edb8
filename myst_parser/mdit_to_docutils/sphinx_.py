@@ -137,9 +137,6 @@ class SphinxRenderer(DocutilsRenderer):
         path_id = _path_ids[0] if _path_ids else None
 
         potential_path: None | Path = None
-        if self.sphinx_env.srcdir:  # not set in some test situations
-            _, path_str = self.sphinx_env.relfn2path(path_dest, self.sphinx_env.docname)
-            potential_path = Path(path_str)
 
         if potential_path and potential_path.is_file():
             docname = self.sphinx_env.path2doc(str(potential_path))
