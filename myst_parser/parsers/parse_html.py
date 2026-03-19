@@ -395,8 +395,8 @@ class HtmlToAst(HTMLParser):
 
     def feed(self, source: str) -> Root:  # type: ignore[override]
         """Parse the source string."""
-        self.struct.clear()
         super().feed(source)
+        self.struct.clear()
         return self.struct.outmost
 
     def handle_starttag(self, name: str, attr):
