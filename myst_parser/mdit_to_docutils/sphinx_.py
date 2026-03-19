@@ -138,7 +138,6 @@ class SphinxRenderer(DocutilsRenderer):
 
         potential_path: None | Path = None
         if self.sphinx_env.srcdir:  # not set in some test situations
-            _, path_str = self.sphinx_env.relfn2path(path_dest, self.sphinx_env.docname)
             potential_path = Path(path_str)
 
         if potential_path and potential_path.is_file():
@@ -147,7 +146,6 @@ class SphinxRenderer(DocutilsRenderer):
                 wrap_node = addnodes.pending_xref(
                     refdomain="doc", reftarget=docname, reftargetid=path_id, **kwargs
                 )
-                classes = ["xref", "myst"]
             else:
                 wrap_node = addnodes.download_reference(
                     refdomain=None, reftarget=path_dest, **kwargs
