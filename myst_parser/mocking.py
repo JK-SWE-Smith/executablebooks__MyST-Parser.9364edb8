@@ -113,13 +113,18 @@ class MockState:
         self.inliner = MockInliner(renderer)
 
         class Struct:
-            document = self.document
-            reporter = self.document.reporter
-            language = renderer.language_module_rst
-            title_styles: list[str] = []
-            section_level = max(renderer._level_to_section)
-            section_bubble_up_kludge = False
-            inliner = self.inliner
+            """A mock version of the RSTState memo class.
+
+            This is used to pass state information to the nested parser.
+            """
+
+            document: Any
+            reporter: Any
+            language: Any
+            title_styles: list[str]
+            section_level: int
+            section_bubble_up_kludge: bool
+            inliner: Any
 
         self.memo = Struct
 
