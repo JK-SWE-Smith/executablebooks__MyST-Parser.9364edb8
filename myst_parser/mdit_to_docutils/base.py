@@ -147,12 +147,11 @@ class DocutilsRenderer(RendererProtocol):
         self._heading_slugs: dict[str, tuple[int | None, str, str]] = {}
 
     @property
+    @property
     def sphinx_env(self) -> BuildEnvironment | None:
         """Return the sphinx env, if using Sphinx."""
-        try:
-            return self.document.settings.env
-        except AttributeError:
-            return None
+        # The sphinx env is stored in the md_env by the Sphinx renderer
+        return self.md_env.get("sphinx_env")
 
     def create_warning(
         self,
