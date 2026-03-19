@@ -359,23 +359,6 @@ class MystReferenceResolver(ReferencesResolver):
         ]
         if not matches:
             return None
-        if len(matches) > 1:
-            # log a warning if there are multiple matches
-            show_num = 3
-            matches_str = ", ".join(
-                [
-                    inventory.filter_string(m.inv, m.domain, m.otype, m.name)
-                    for m in matches[:show_num]
-                ]
-            )
-            if len(matches) > show_num:
-                matches_str += ", ..."
-            self.log_warning(
-                target,
-                f"Multiple matches found for {target!r}: {matches_str}",
-                MystWarnings.IREF_AMBIGUOUS,
-                location=node,
-            )
         # get the first match and create a reference node
         match = matches[0]
         newnode = nodes.reference("", "", internal=False, refuri=match.loc)
@@ -385,13 +368,5 @@ class MystReferenceResolver(ReferencesResolver):
             newnode["reftitle"] = f"{match.project} {match.version}".strip()
         if node.get("refexplicit"):
             newnode.append(contnode)
-        elif match.text:
-            newnode.append(
-                contnode.__class__(match.text, match.text, classes=["iref", "myst"])
-            )
-        else:
-            newnode.append(
-                nodes.literal(match.name, match.name, classes=["iref", "myst"])
-            )
 
         return newnode
