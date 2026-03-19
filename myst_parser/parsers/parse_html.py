@@ -227,14 +227,10 @@ class Tag(Element):
 class XTag(Element):
     """Represent XHTML style tags with no children, like `<img src="t.gif" />`"""
 
-    def render(
-        self,
-        tag_overrides: dict[str, Callable[[Element, dict], str]] | None = None,
-        **kwargs,
-    ) -> str:
-        if tag_overrides is not None and self.name in tag_overrides:
-            return tag_overrides[self.name](self, tag_overrides)
-        return f"<{self.name}{' ' if self.attrs else ''}{self.attrs}/>"
+    def render(self, tag_overrides: (dict[str, Callable[[Element, dict],
+        str]] | None)=None, **kwargs) ->str:
+        """TODO: Implement this function"""
+        return f"<{self.name}{' ' if self.attrs else ''}{self.attrs} />"
 
 
 class VoidTag(Element):
