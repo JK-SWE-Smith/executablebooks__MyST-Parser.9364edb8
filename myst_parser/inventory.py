@@ -208,10 +208,7 @@ class InventoryFileReader:
         return line
 
     def readlines(self) -> Iterator[str]:
-        while not self.eof:
-            line = self.readline()
-            if line:
-                yield line
+        pass
 
     def read_compressed_chunks(self) -> Iterator[bytes]:
         decompressor = zlib.decompressobj()
