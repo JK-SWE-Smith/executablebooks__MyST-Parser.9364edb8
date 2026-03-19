@@ -55,16 +55,6 @@ def create_md_parser(
         md.options.update({"linkify": True, "myst_config": config})
         return md
 
-    md = (
-        MarkdownIt("commonmark", renderer_cls=renderer)
-        .enable("table")
-        .use(front_matter_plugin)
-        .use(myst_block_plugin)
-        .use(myst_role_plugin)
-        .use(footnote_plugin, inline=False, move_to_end=False, always_match_refs=True)
-        .use(wordcount_plugin, per_minute=config.words_per_minute)
-    )
-
     typographer = False
     if "smartquotes" in config.enable_extensions:
         md.enable("smartquotes")
@@ -110,8 +100,6 @@ def create_md_parser(
         md.use(attrs_plugin, after=("image",))
     if "attrs_block" in config.enable_extensions:
         md.use(attrs_block_plugin)
-    for name in config.disable_syntax:
-        md.disable(name, True)
 
     md.options.update(
         {
