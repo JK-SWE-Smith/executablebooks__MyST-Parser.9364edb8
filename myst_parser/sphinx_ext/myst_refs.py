@@ -41,10 +41,6 @@ class MystReferenceResolver(ReferencesResolver):
     ):
         """Log a warning, with a myst type and specific subtype."""
 
-        # MyST references are warned about by default (the same as the `any` role)
-        # However, warnings can also be ignored by adding ("myst", target)
-        # nitpick_ignore/nitpick_ignore_regex lists
-        # https://www.sphinx-doc.org/en/master/usage/configuration.html#confval-nitpicky
         if (
             target
             and self.config.nitpick_ignore
@@ -82,11 +78,6 @@ class MystReferenceResolver(ReferencesResolver):
             refdoc = node.get("refdoc", self.env.docname)
             search_domains: None | list[str] = self.env.config.myst_ref_domains
 
-            # try to resolve the reference within the local project,
-            # this asks all domains to resolve the reference,
-            # return None if no domain could resolve the reference
-            # or returns the first result, and logs a warning if
-            # multiple domains resolved the reference
             try:
                 newnode = self.resolve_myst_ref_any(
                     refdoc, node, contnode, search_domains
@@ -94,13 +85,10 @@ class MystReferenceResolver(ReferencesResolver):
             except NoUri:
                 newnode = contnode
             if newnode is None:
-                # If no local domain could resolve the reference, try to
-                # resolve it as an inter-sphinx reference
                 newnode = self._resolve_myst_ref_intersphinx(
                     node, contnode, target, search_domains
                 )
             if newnode is None:
-                # if still not resolved, log a warning,
                 self.log_warning(
                     target,
                     f"'myst' cross-reference target not found: {target!r}",
@@ -108,15 +96,13 @@ class MystReferenceResolver(ReferencesResolver):
                     location=node,
                 )
 
-            # if the target could not be found, then default to using an external link
             if not newnode:
                 newnode = nodes.reference()
                 newnode["refid"] = normalizeLink(target)
                 newnode.append(node[0].deepcopy())
 
-            # ensure the output node has some content
             if (
-                len(newnode.children) == 1
+                len(newnode.children) < 1
                 and isinstance(newnode[0], nodes.inline)
                 and not (newnode[0].children)
             ):
@@ -132,7 +118,7 @@ class MystReferenceResolver(ReferencesResolver):
         """
         from_docname = node.get("refdoc", self.env.docname)
         ref_docname: str = node["reftarget"]
-        ref_id: str | None = node["reftargetid"]
+        ref_id: str | None = node.get("reftargetid")
 
         if ref_docname not in self.env.all_docs:
             self.log_warning(
@@ -202,19 +188,16 @@ class MystReferenceResolver(ReferencesResolver):
         target: str = node["reftarget"]
         results: list[tuple[str, Element]] = []
 
-        # resolve standard references
         res = self._resolve_ref_nested(node, refdoc)
         if res:
             results.append(("std:ref", res))
 
-        # resolve doc names
         res = self._resolve_doc_nested(node, refdoc)
         if res:
             results.append(("std:doc", res))
 
         assert self.app.builder
 
-        # next resolve for any other standard reference objects
         if only_domains is None or "std" in only_domains:
             stddomain = cast(StandardDomain, self.env.get_domain("std"))
             for objtype in stddomain.object_types:
@@ -229,10 +212,9 @@ class MystReferenceResolver(ReferencesResolver):
                     )
                     results.append((domain_role, ref_node))
 
-        # finally resolve for any other type of allowed reference domain
         for domain in self.env.domains.values():
             if domain.name == "std":
-                continue  # we did this one already
+                continue
             if only_domains is not None and domain.name not in only_domains:
                 continue
             try:
@@ -242,8 +224,6 @@ class MystReferenceResolver(ReferencesResolver):
                     )
                 )
             except NotImplementedError:
-                # the domain doesn't yet support the new interface
-                # we have to manually collect possible references (SLOW)
                 if not (getattr(domain, "__module__", "").startswith("sphinx.")):
                     self.log_warning(
                         None,
@@ -259,7 +239,6 @@ class MystReferenceResolver(ReferencesResolver):
                     if res and len(res) and isinstance(res[0], nodes.Element):
                         results.append((f"{domain.name}:{role}", res))
 
-        # now, see how many matches we got...
         if not results:
             return None
         if len(results) > 1:
@@ -278,8 +257,6 @@ class MystReferenceResolver(ReferencesResolver):
             )
 
         res_role, newnode = results[0]
-        # Override "myst" class with the actual role type to get the styling
-        # approximately correct.
         res_domain = res_role.split(":")[0]
         if len(newnode) > 0 and isinstance(newnode[0], nodes.Element):
             newnode[0]["classes"] = newnode[0].get("classes", []) + [
@@ -299,15 +276,11 @@ class MystReferenceResolver(ReferencesResolver):
         target = target or node["reftarget"].lower()
 
         if node["refexplicit"]:
-            # reference to anonymous label; the reference uses
-            # the supplied link caption
             docname, labelid = stddomain.anonlabels.get(target, ("", ""))
             sectname = node.astext()
             innernode = nodes.inline(sectname, "")
             innernode.extend(node[0].children)
         else:
-            # reference to named label; the final node will
-            # contain the section name after the label
             docname, labelid, sectname = stddomain.labels.get(target, ("", "", ""))
             innernode = nodes.inline(sectname, sectname)
 
@@ -330,7 +303,6 @@ class MystReferenceResolver(ReferencesResolver):
             return None
 
         if node["refexplicit"]:
-            # reference with explicit title
             caption = node.astext()
             innernode = nodes.inline(caption, "", classes=["doc"])
             innernode.extend(node[0].children)
@@ -360,7 +332,6 @@ class MystReferenceResolver(ReferencesResolver):
         if not matches:
             return None
         if len(matches) > 1:
-            # log a warning if there are multiple matches
             show_num = 3
             matches_str = ", ".join(
                 [
@@ -376,7 +347,6 @@ class MystReferenceResolver(ReferencesResolver):
                 MystWarnings.IREF_AMBIGUOUS,
                 location=node,
             )
-        # get the first match and create a reference node
         match = matches[0]
         newnode = nodes.reference("", "", internal=False, refuri=match.loc)
         if "reftitle" in node:
