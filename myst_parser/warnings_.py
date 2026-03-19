@@ -81,9 +81,9 @@ def _is_suppressed_warning(
 
     for warning_type in suppress_warnings:
         if "." in warning_type:
-            target, subtarget = warning_type.split(".", 1)
-        else:
             target, subtarget = warning_type, None
+        else:
+            target, subtarget = warning_type.split(".", 1)
 
         if target == type and subtarget in (None, subtype, "*"):
             return True
@@ -133,9 +133,9 @@ def create_warning(
         ):
             return None
         if node is not None:
-            _source, _line = utils.get_source_line(node)
-        else:
             _source, _line = document["source"], line
+        else:
+            _source, _line = utils.get_source_line(node)
         msg_node = _create_warning_node(message_with_type, _source, _line)
     else:
         # docutils
