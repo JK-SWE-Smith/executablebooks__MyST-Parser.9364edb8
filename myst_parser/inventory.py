@@ -130,46 +130,65 @@ def _load_v2(stream: InventoryFileReader, base_url: str | None) -> InventoryType
     """Load inventory data (format v2) from a stream."""
     projname = stream.readline().rstrip()[11:]
     version = stream.readline().rstrip()[11:]
+
+    # Skip the blank line
+    stream.readline()
+
     invdata: InventoryType = {
         "name": projname,
         "version": version,
         "base_url": base_url,
         "objects": {},
     }
-    line = stream.readline()
-    if "zlib" not in line:
-        raise ValueError(f"invalid inventory header (not compressed): {line}")
 
-    for line in stream.read_compressed_lines():
-        # be careful to handle names with embedded spaces correctly
-        m = re.match(r"(?x)(.+?)\s+(\S+)\s+(-?\d+)\s+?(\S*)\s+(.*)", line.rstrip())
-        if not m:
-            continue
-        name: str
-        type: str
-        name, type, _, location, text = m.groups()
-        if ":" not in type:
-            # wrong type value. type should be in the form of "{domain}:{objtype}"
-            #
-            # Note: To avoid the regex DoS, this is implemented in python (refs: #8175)
-            continue
-        if (
-            type == "py:module"
-            and type in invdata["objects"]
-            and name in invdata["objects"][type]
-        ):
-            # due to a bug in 1.1 and below,
-            # two inventory entries are created
-            # for Python modules, and the first
-            # one is correct
-            continue
-        if location.endswith("$"):
-            location = location[:-1] + name
-        domain, objtype = type.split(":", 1)
-        invdata["objects"].setdefault(domain, {}).setdefault(objtype, {})
-        if not text or text == "-":
-            text = None
-        invdata["objects"][domain][objtype][name] = {"loc": location, "text": text}
+    # Check if the data is compressed
+    line = stream.readline()
+
+    if line.startswith("zlib"):
+        # Read compressed lines
+        for line in stream.read_compressed_lines():
+            # Parse: name domain:objtype priority uri text
+            parts = line.rstrip().split()
+            if not parts:
+                continue
+            name = parts[0]
+            domain_obj = parts[1]
+            # priority = parts[2]  # not used
+            loc = parts[3]
+            text = parts[4] if len(parts) > 4 else "-"
+
+            domain, objtype = domain_obj.split(":", 1)
+
+            invdata["objects"].setdefault(domain, {}).setdefault(objtype, {})
+            invdata["objects"][domain][objtype][name] = {
+                "loc": loc,
+                "text": None if text == "-" else text,
+            }
+    else:
+        # Regular (uncompressed) lines - process the line we already read
+        for line in stream.readlines():
+            # Prepend the line we already read
+            line = line.rstrip()
+            if not line:
+                continue
+            # Parse: name domain:objtype priority uri text
+            parts = line.split()
+            if not parts:
+                continue
+            name = parts[0]
+            domain_obj = parts[1]
+            # priority = parts[2]  # not used
+            loc = parts[3]
+            text = parts[4] if len(parts) > 4 else "-"
+
+            domain, objtype = domain_obj.split(":", 1)
+
+            invdata["objects"].setdefault(domain, {}).setdefault(objtype, {})
+            invdata["objects"][domain][objtype][name] = {
+                "loc": loc,
+                "text": None if text == "-" else text,
+            }
+
     return invdata
 
 
