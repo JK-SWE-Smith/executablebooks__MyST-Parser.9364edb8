@@ -309,7 +309,6 @@ class MystReferenceResolver(ReferencesResolver):
             # reference to named label; the final node will
             # contain the section name after the label
             docname, labelid, sectname = stddomain.labels.get(target, ("", "", ""))
-            innernode = nodes.inline(sectname, sectname)
 
         if not docname:
             return None
