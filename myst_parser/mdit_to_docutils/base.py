@@ -1151,8 +1151,15 @@ class DocutilsRenderer(RendererProtocol):
         self.render_html_block(token)
 
     def render_html_block(self, token: SyntaxTreeNode) -> None:
-        node_list = html_to_nodes(token.content, token_line(token), self)
-        self.current_node.extend(node_list)
+        """Render an HTML block token."""
+        # Convert HTML content to docutils nodes
+        html_nodes = html_to_nodes(token.content)
+    
+        # Add line and source path to all nodes recursively
+        self.add_line_and_source_path_r(html_nodes, token)
+    
+        # Extend the current node with the converted HTML nodes
+        self.current_node.extend(html_nodes)
 
     def render_image(self, token: SyntaxTreeNode) -> None:
         img_node = nodes.image()
