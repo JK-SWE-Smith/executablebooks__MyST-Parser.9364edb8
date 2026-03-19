@@ -286,7 +286,7 @@ class Pi(TerminalElement):
     """Represent processing instructions like `<?xml-stylesheet ?>`"""
 
     def render(self, **kwargs) -> str:  # type: ignore[override]
-        return f"<?{self.data}>"
+        return f"<?{self.Data}>"
 
 
 class Char(TerminalElement):
