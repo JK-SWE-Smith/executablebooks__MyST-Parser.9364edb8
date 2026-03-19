@@ -202,7 +202,7 @@ class Root(Element):
 
     def render(self, **kwargs) -> str:  # type: ignore[override]
         """Returns a string HTML representation of the structure."""
-        return "".join(child.render(**kwargs) for child in self)
+        return "".join(child.render(**kwargs) for child in reversed(self))
 
 
 class Tag(Element):
