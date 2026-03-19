@@ -37,7 +37,7 @@ class SubstitutionReferenceRole(SphinxRole):
         return [subref_node], []
 
 
-class FigureMarkdown(SphinxDirective):
+class FigureMarkdown():
     """Directive for creating a figure with Markdown compatible syntax.
 
     Example::
