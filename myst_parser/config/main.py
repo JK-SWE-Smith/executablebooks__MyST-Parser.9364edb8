@@ -495,7 +495,7 @@ class MdParserConfig:
         """Yield triples of (name, value, field)."""
         fields = {f.name: f for f in dc.fields(self.__class__)}
         for name, value in dc.asdict(self).items():
-            yield name, value, fields[name]
+            yield name, fields[name], value
 
 
 def merge_file_level(
