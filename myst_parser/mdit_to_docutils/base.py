@@ -1110,42 +1110,77 @@ class DocutilsRenderer(RendererProtocol):
         else:
             ref_node.append(nodes.literal(match.name, match.name))
 
-    def get_inventory_matches(
-        self,
-        *,
-        invs: str | None,
-        domains: str | None,
-        otypes: str | None,
-        target: str | None,
-    ) -> list[inventory.InvMatch]:
+    def get_inventory_matches(self, *, invs: (str | None), domains: (str | None
+        ), otypes: (str | None), target: (str | None)) ->list[inventory.InvMatch]:
         """Return inventory matches.
 
         This will be overridden for sphinx, to use intersphinx config.
         """
+        from myst_parser.inventory import InvMatch
+
+        # If no target is provided, return empty list
+        if not target:
+            return []
+
+        # Load inventories if not already loaded
         if self._inventories is None:
             self._inventories = {}
-            for key, (uri, path) in self.md_config.inventories.items():
-                load_path = posixpath.join(uri, "objects.inv") if path is None else path
-                self.reporter.info(f"Loading inventory {key!r}: {load_path}")
-                try:
-                    inv = inventory.fetch_inventory(load_path, base_url=uri)
-                except Exception as exc:
-                    self.create_warning(
-                        f"Failed to load inventory {key!r}: {exc}",
-                        MystWarnings.INV_LOAD,
-                    )
-                else:
-                    self._inventories[key] = inv
 
-        return list(
-            inventory.filter_inventories(
-                self._inventories,
-                invs=invs,
-                domains=domains,
-                otypes=otypes,
-                targets=target,
-            )
-        )
+        matches: list[InvMatch] = []
+
+        # Iterate through inventories
+        for inv_name, inv_data in self._inventories.items():
+            # Filter by inventory name if specified
+            if invs and not self._match_pattern(invs, inv_name):
+                continue
+
+            # Iterate through domains in the inventory
+            for domain_name, domain_data in inv_data.items():
+                # Filter by domain if specified
+                if domains and not self._match_pattern(domains, domain_name):
+                    continue
+
+                # Iterate through object types in the domain
+                for otype_name, otype_data in domain_data.items():
+                    # Filter by object type if specified
+                    if otypes and not self._match_pattern(otypes, otype_name):
+                        continue
+
+                    # Search for matching targets
+                    for obj_name, obj_data in otype_data.items():
+                        if self._match_pattern(target, obj_name):
+                            # Create InvMatch object
+                            match = InvMatch(
+                                inv=inv_name,
+                                domain=domain_name,
+                                otype=otype_name,
+                                name=obj_name,
+                                priority=obj_data.get("priority", 0),
+                                loc=obj_data.get("location", ""),
+                                filename=obj_data.get("filename", ""),
+                                base_url=obj_data.get("base_url", ""),
+                                project=obj_data.get("project", ""),
+                                version=obj_data.get("version", ""),
+                                text=obj_data.get("text", ""),
+                            )
+                            matches.append(match)
+
+        return matches
+
+    def _match_pattern(self, pattern: str | None, value: str) -> bool:
+        """Check if a value matches a pattern, supporting wildcards."""
+        if pattern is None:
+            return True
+        if not pattern:
+            return False
+
+        # Convert wildcard pattern to regex
+        # * matches any sequence of characters
+        # ? matches any single character
+        regex_pattern = pattern.replace(".", r"\.").replace("*", ".*").replace("?", ".")
+        regex_pattern = f"^{regex_pattern}$"
+
+        return bool(re.match(regex_pattern, value))
 
     def render_html_inline(self, token: SyntaxTreeNode) -> None:
         self.render_html_block(token)
