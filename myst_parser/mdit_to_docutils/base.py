@@ -957,10 +957,10 @@ class DocutilsRenderer(RendererProtocol):
         ref_node["refuri"] = escapeHtml(uri)
         if implicit_text is not None:
             with self.current_node_context(ref_node, append=True):
-                self.current_node.append(nodes.Text(implicit_text))
+                self.render_children(token)
         else:
             with self.current_node_context(ref_node, append=True):
-                self.render_children(token)
+                self.current_node.append(nodes.Text(implicit_text))
 
     def render_link_path(self, token: SyntaxTreeNode) -> None:
         """Render a link token like `<path:...>`."""
