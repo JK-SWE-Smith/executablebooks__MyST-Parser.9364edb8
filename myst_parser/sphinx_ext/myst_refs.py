@@ -317,29 +317,33 @@ class MystReferenceResolver(ReferencesResolver):
         assert self.app.builder
         return make_refnode(self.app.builder, fromdocname, docname, labelid, innernode)
 
-    def _resolve_doc_nested(
-        self, node: pending_xref, fromdocname: str
-    ) -> Element | None:
+    def _resolve_doc_nested(self, node: pending_xref, fromdocname: str) -> Element | None:
         """This is the same as ``sphinx.domains.std._resolve_doc_xref``,
         but allows for nested syntax, rather than converting the inner node to raw text.
 
         It also allows for extensions on document names.
         """
-        docname = docname_join(node.get("refdoc", fromdocname), node["reftarget"])
-        if docname not in self.env.all_docs:
+        stddomain = cast(StandardDomain, self.env.get_domain("std"))
+        target = node["reftarget"]
+
+        # Look up the document in the standard domain's labels
+        # _resolve_doc_xref in sphinx.domains.std uses stddomain.labels
+        if target not in stddomain.labels:
             return None
 
+        docname, labelid, sectname = stddomain.labels[target]
+
         if node["refexplicit"]:
-            # reference with explicit title
-            caption = node.astext()
-            innernode = nodes.inline(caption, "", classes=["doc"])
+            # reference to document; the reference uses the supplied link caption
+            innernode = nodes.inline(sectname, "")
             innernode.extend(node[0].children)
         else:
-            caption = clean_astext(self.env.titles[docname])
-            innernode = nodes.inline(caption, caption, classes=["doc"])
+            # reference to document; the final node will
+            # contain the document title
+            innernode = nodes.inline(sectname, sectname)
 
         assert self.app.builder
-        return make_refnode(self.app.builder, fromdocname, docname, "", innernode)
+        return make_refnode(self.app.builder, fromdocname, docname, labelid, innernode)
 
     def _resolve_myst_ref_intersphinx(
         self,
