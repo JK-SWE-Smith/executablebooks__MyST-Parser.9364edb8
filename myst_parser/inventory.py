@@ -102,15 +102,6 @@ def load(stream: IO, base_url: str | None = None) -> InventoryType:
 
 
 def _load_v1(stream: InventoryFileReader, base_url: str | None) -> InventoryType:
-    """Load inventory data (format v1) from a stream."""
-    projname = stream.readline().rstrip()[11:]
-    version = stream.readline().rstrip()[11:]
-    invdata: InventoryType = {
-        "name": projname,
-        "version": version,
-        "base_url": base_url,
-        "objects": {},
-    }
     for line in stream.readlines():
         name, objtype, location = line.rstrip().split(None, 2)
         # version 1 did not add anchors to the location
@@ -122,6 +113,15 @@ def _load_v1(stream: InventoryFileReader, base_url: str | None) -> InventoryType
             location += "#" + name
         invdata["objects"].setdefault(domain, {}).setdefault(objtype, {})
         invdata["objects"][domain][objtype][name] = {"loc": location, "text": None}
+    projname = stream.readline().rstrip()[11:]
+    invdata: InventoryType = {
+        "name": projname,
+        "version": version,
+        "base_url": base_url,
+        "objects": {},
+    }
+    """Load inventory data (format v1) from a stream."""
+    version = stream.readline().rstrip()[11:]
 
     return invdata
 
