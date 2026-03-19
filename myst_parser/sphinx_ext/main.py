@@ -33,10 +33,6 @@ def setup_sphinx(app: Sphinx, load_parser: bool = False) -> None:
     from myst_parser.sphinx_ext.mathjax import override_mathjax
     from myst_parser.sphinx_ext.myst_refs import MystReferenceResolver
 
-    if load_parser:
-        app.add_source_suffix(".md", "markdown")
-        app.add_source_parser(MystParser)
-
     app.add_role("sub-ref", SubstitutionReferenceRole())
     app.add_directive("figure-md", FigureMarkdown)
 
@@ -56,11 +52,6 @@ def setup_sphinx(app: Sphinx, load_parser: bool = False) -> None:
         override=True,
         html=(visit_container_html, depart_container_html),
     )
-
-    for name, default, field in MdParserConfig().as_triple():
-        if "sphinx" not in field.metadata.get("omit", []):
-            # TODO add types?
-            app.add_config_value(f"myst_{name}", default, "env", types=Any)
 
     app.connect("builder-inited", create_myst_config)
     app.connect("builder-inited", override_mathjax)
