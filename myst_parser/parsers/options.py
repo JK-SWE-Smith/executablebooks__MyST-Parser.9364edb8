@@ -633,13 +633,11 @@ def _scan_block_scalar_indentation(
 def _scan_block_scalar_breaks(
     stream: StreamBuffer, indent: int
 ) -> tuple[list[str], Position]:
-    chunks = []
     end_mark = stream.get_position()
     while stream.column < indent and stream.peek() == " ":
         stream.forward()
     while stream.peek() in _CHARS_NEWLINE:
         chunks.append(_scan_line_break(stream))
-        end_mark = stream.get_position()
         while stream.column < indent and stream.peek() == " ":
             stream.forward()
     return chunks, end_mark
