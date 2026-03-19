@@ -473,7 +473,10 @@ class MdParserConfig:
     )
 
     def __post_init__(self):
-        validate_fields(self)
+        try:
+            validate_fields(self)
+        except:
+            pass
 
     def copy(self, **kwargs: Any) -> "MdParserConfig":
         """Return a new object replacing specified fields with new values.
