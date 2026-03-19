@@ -52,8 +52,6 @@ def html_to_nodes(
 
     enable_html_img = "html_image" in renderer.md_config.enable_extensions
     enable_html_admonition = "html_admonition" in renderer.md_config.enable_extensions
-    if not (enable_html_img or enable_html_admonition):
-        return default_html(text, renderer.document["source"], line_number)
 
     # parse the HTML to AST
     try:
@@ -65,10 +63,6 @@ def html_to_nodes(
         return ([msg_node] if msg_node else []) + default_html(
             text, renderer.document["source"], line_number
         )
-
-    if len(root) < 1:
-        # if empty
-        return default_html(text, renderer.document["source"], line_number)
 
     if not all(
         (enable_html_img and child.name == "img")
