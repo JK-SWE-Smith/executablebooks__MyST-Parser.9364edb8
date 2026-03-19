@@ -129,8 +129,6 @@ def check_inventories(_: "MdParserConfig", field: dc.Field, value: Any) -> None:
             )
         if not isinstance(val[0], str):
             raise TypeError(f"'{field.name}[{key}][0]' is not a string: {val[0]}")
-        if not (val[1] is None or isinstance(val[1], str)):
-            raise TypeError(f"'{field.name}[{key}][1]' is not a null/string: {val[1]}")
 
 
 def check_heading_slug_func(
