@@ -1155,39 +1155,33 @@ class DocutilsRenderer(RendererProtocol):
         self.current_node.extend(node_list)
 
     def render_image(self, token: SyntaxTreeNode) -> None:
-        img_node = nodes.image()
-        self.add_line_and_source_path(img_node, token)
-        destination = cast(str, token.attrGet("src") or "")
-
-        if self.md_env.get(
-            "relative-images", None
-        ) is not None and not REGEX_SCHEME.match(destination):
-            # make the path relative to an "including" document
-            # this is set when using the `relative-images` option of the MyST `include` directive
-            destination = os.path.normpath(
-                os.path.join(
-                    self.md_env.get("relative-images", ""),
-                    os.path.normpath(destination),
-                )
-            )
-
-        img_node["uri"] = destination
-
-        img_node["alt"] = self.renderInlineAsText(token.children or [])
-
+        """Render an image token."""
+        uri = cast(str, token.attrGet("src") or "")
+    
+        # Get alt text from attributes or render from children
+        alt = cast(str, token.attrGet("alt") or "")
+        if not alt and token.children:
+            alt = self.renderInlineAsText(token.children)
+    
+        # Create the image node
+        node = nodes.image(uri, alt=alt)
+        self.add_line_and_source_path(node, token)
+    
+        # Copy attributes: class, id, and title
         self.copy_attributes(
             token,
-            img_node,
-            ("class", "id", "title", "width", "height", "align"),
-            converters={
-                "width": directives.length_or_percentage_or_unitless,
-                "height": directives.length_or_unitless,
-                "align": lambda x: directives.choice(x, ("left", "center", "right")),
-            },
-            aliases={"w": "width", "h": "height", "a": "align"},
+            node,
+            ("class", "id", "target"),
+            aliases={"title": "reftitle"},
         )
-
-        self.current_node.append(img_node)
+    
+        # Handle additional image-specific attributes
+        if "width" in token.attrs:
+            node["width"] = token.attrs["width"]
+        if "height" in token.attrs:
+            node["height"] = token.attrs["height"]
+    
+        self.current_node.append(node)
 
     # ### render methods for plugin tokens
 
