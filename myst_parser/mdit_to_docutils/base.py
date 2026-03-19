@@ -1823,61 +1823,59 @@ class DocutilsRenderer(RendererProtocol):
            otherwise parse to nodes with all syntax rules.
 
         """
-        position = token_line(token)
-
-        # front-matter substitutions take priority over config ones
-        variable_context: dict[str, Any] = {**self.md_config.substitutions}
+        # Get the substitution key from the token
+        key = token.content.strip()
+    
+        # Build the variable context
+        # Start with global substitutions from the document
+        context = {}
+    
+        # Get substitutions from the document
+        if hasattr(self.document, 'substitution_defs'):
+            for sub_name, sub_node in self.document.substitution_defs.items():
+                # The substitution node contains the value
+                context[sub_name] = sub_node.astext()
+    
+        # Get front-matter substitutions (these take priority)
+        fm_substitutions = self.md_env.get("substitutions", {})
+        context.update(fm_substitutions)
+    
+        # Add sphinx env to the context if available
         if self.sphinx_env is not None:
-            variable_context["env"] = self.sphinx_env
-
-        # fail on undefined variables
-        env = jinja2.Environment(undefined=jinja2.StrictUndefined)
-
-        # try rendering
+            context["env"] = self.sphinx_env
+            context["docname"] = self.sphinx_env.docname
+            context["config"] = self.sphinx_env.config
+    
+        # Render the substitution using Jinja2
         try:
-            rendered = env.from_string(f"{{{{{token.content}}}}}").render(
-                variable_context
-            )
-        except Exception as error:
+            template = jinja2.Template(key, autoescape=False)
+            rendered = template.render(**context)
+        except jinja2.TemplateError as e:
             self.create_warning(
-                f"Substitution error:{error.__class__.__name__}: {error}",
+                f"Error rendering substitution {key!r}: {e}",
                 MystWarnings.SUBSTITUTION,
-                line=position,
+                line=token_line(token, default=0),
                 append_to=self.current_node,
             )
             return
-
-        # handle circular references
-        ast = env.parse(f"{{{{{token.content}}}}}")
-        references = {
-            n.name for n in ast.find_all(jinja2.nodes.Name) if n.name != "env"
-        }
-        self.document.sub_references = getattr(self.document, "sub_references", set())
-        cyclic = references.intersection(self.document.sub_references)
-        if cyclic:
-            self.create_warning(
-                f"circular substitution reference: {cyclic}",
-                MystWarnings.SUBSTITUTION,
-                line=position,
-                append_to=self.current_node,
+    
+        # Parse the rendered content as nodes
+        # If inline and not a directive, use inline parsing (ignores block syntaxes)
+        if inline:
+            # For inline, we use nested_render_text with inline=True
+            # This will parse as inline content
+            self.nested_render_text(
+                rendered,
+                token_line(token, 0),
+                inline=True,
             )
-            return
-
-        # TODO improve error reporting;
-        # at present, for a multi-line substitution,
-        # an error may point to a line lower than the substitution
-        # should it point to the source of the substitution?
-        # or the error message should at least indicate that its a substitution
-
-        # we record used references before nested parsing, then remove them after
-        self.document.sub_references.update(references)
-        try:
-            if inline and not REGEX_DIRECTIVE_START.match(rendered):
-                self.nested_render_text(rendered, position, inline=True)
-            else:
-                self.nested_render_text(rendered, position)
-        finally:
-            self.document.sub_references.difference_update(references)
+        else:
+            # For block, parse with all syntax rules
+            self.nested_render_text(
+                rendered,
+                token_line(token, 0),
+                inline=False,
+            )
 
 
 def html_meta_to_nodes(
