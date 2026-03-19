@@ -201,23 +201,6 @@ def _to_tokens(
     :raises: `TokenizeError`
     """
     key_token: KeyToken | None = None
-    try:
-        for token in _tokenize(text, state):
-            if isinstance(token, KeyToken):
-                if key_token is not None:
-                    yield key_token, None
-                key_token = token
-            elif isinstance(token, ValueToken):
-                if key_token is None:
-                    raise TokenizeError("expected key before value", token.start)
-                yield key_token, token
-                key_token = None
-        if key_token is not None:
-            yield key_token, None
-    except TokenizeError as exc:
-        if line_offset or column_offset:
-            raise exc.clone(line_offset, column_offset) from exc
-        raise
 
 
 def _tokenize(text: str, state: State) -> Iterable[Token]:
