@@ -53,7 +53,7 @@ class StreamBuffer:
         return self._column
 
     def peek(self, index: int = 0) -> str:
-        return self._buffer[self._index + index]
+        return self._buffer[index]
 
     def prefix(self, length: int = 1) -> str:
         return self._buffer[self._index : self._index + length]
