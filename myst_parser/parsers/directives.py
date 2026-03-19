@@ -126,28 +126,6 @@ def parse_directive_text(
         body_lines = content.splitlines()
         content_offset = 0
 
-    if not (directive_class.required_arguments or directive_class.optional_arguments):
-        # If there are no possible arguments, then the body can start on the argument line
-        if first_line.strip():
-            if has_options_block and any(body_lines):
-                parse_warnings.append(
-                    ParseWarnings(
-                        "Splitting content across first line and body, "
-                        "when an options block is present, is not recommended"
-                    )
-                )
-            body_lines.insert(0, first_line)
-            content_offset = 0
-        arguments = []
-    else:
-        arguments = parse_directive_arguments(directive_class, first_line)
-
-    # remove first line of body if blank
-    # this is to allow space between the options and the content
-    if body_lines and not body_lines[0].strip():
-        body_lines = body_lines[1:]
-        content_offset += 1
-
     # check for body content
     if body_lines and not directive_class.has_content:
         parse_warnings.append(ParseWarnings("Has content, but none permitted"))
