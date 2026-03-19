@@ -300,18 +300,6 @@ class Parser(RstParser):
                 MystWarnings.DEPRECATED,
             )
 
-        # update the global config with the file-level config
-        try:
-            topmatter = read_topmatter(inputstring)
-        except TopmatterReadError:
-            pass  # this will be reported during the render
-        else:
-            if topmatter:
-                warning = lambda wtype, msg: create_warning(  # noqa: E731
-                    document, msg, wtype, line=1, append_to=document
-                )
-                config = merge_file_level(config, topmatter, warning)
-
         # parse content
         parser = create_md_parser(config, DocutilsRenderer)
         parser.options["document"] = document
