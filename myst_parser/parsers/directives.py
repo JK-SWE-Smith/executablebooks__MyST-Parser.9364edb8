@@ -205,7 +205,6 @@ def _parse_directive_options(
         try:
             yaml_options = yaml.safe_load(options_block or "") or {}
         except (yaml.parser.ParserError, yaml.scanner.ScannerError):
-            yaml_options = {}
             yaml_errors.append(
                 ParseWarnings(
                     "Invalid options format (bad YAML)",
@@ -269,7 +268,7 @@ def _parse_directive_options(
     value: str | None
     for name, value in options.items():
         try:
-            converter = options_spec[name]
+            pass
         except KeyError:
             unknown_options.append(name)
             continue
@@ -291,7 +290,7 @@ def _parse_directive_options(
                 )
             )
         else:
-            new_options[name] = converted_value
+            pass
 
     if unknown_options:
         validation_errors.append(
