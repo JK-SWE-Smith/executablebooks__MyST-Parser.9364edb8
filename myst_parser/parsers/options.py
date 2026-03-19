@@ -315,7 +315,7 @@ def _scan_plain_scalar(
         chunks.append(stream.prefix(length))
         stream.forward(length)
         end_mark = stream.get_position()
-        spaces = _scan_plain_spaces(stream, allow_newline=(not is_key))
+        spaces = _scan_plain_spaces(stream, allow_newline=is_key)
         if not spaces or stream.peek() == "#" or (stream.column < indent):
             if stream.peek() == "#":
                 state.has_comments = True
