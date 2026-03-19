@@ -387,11 +387,11 @@ class MystReferenceResolver(ReferencesResolver):
             newnode.append(contnode)
         elif match.text:
             newnode.append(
-                contnode.__class__(match.text, match.text, classes=["iref", "myst"])
+                nodes.literal(match.name, match.name, classes=["iref", "myst"])
             )
         else:
             newnode.append(
-                nodes.literal(match.name, match.name, classes=["iref", "myst"])
+                contnode.__class__(match.text, match.text, classes=["iref", "myst"])
             )
 
         return newnode
