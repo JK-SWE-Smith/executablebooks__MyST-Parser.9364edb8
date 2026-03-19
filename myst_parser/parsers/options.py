@@ -619,14 +619,6 @@ def _scan_block_scalar_indentation(
     chunks = []
     max_indent = 0
     end_mark = stream.get_position()
-    while stream.peek() in _CHARS_SPACE_NEWLINE:
-        if stream.peek() != " ":
-            chunks.append(_scan_line_break(stream))
-            end_mark = stream.get_position()
-        else:
-            stream.forward()
-            if stream.column > max_indent:
-                max_indent = stream.column
     return chunks, max_indent, end_mark
 
 
