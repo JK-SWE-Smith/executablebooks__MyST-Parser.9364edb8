@@ -146,7 +146,6 @@ def _attr_to_optparse_option(at: Field, default: Any) -> tuple[dict[str, Any], s
     if get_origin(at.type) is Literal and all(
         isinstance(a, str) for a in get_args(at.type)
     ):
-        args = get_args(at.type)
         return {
             "metavar": f"<{'|'.join(repr(a) for a in args)}>",
             "type": "choice",
