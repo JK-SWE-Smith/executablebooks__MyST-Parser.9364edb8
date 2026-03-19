@@ -295,11 +295,6 @@ class DocutilsRenderer(RendererProtocol):
         :param temp_root_node: If set, allow sections to be created as children of this node
         :param heading_offset: offset heading levels by this amount
         """
-        tokens = (
-            self.md.parseInline(text, self.md_env)
-            if inline
-            else self.md.parse(text + "\n", self.md_env)
-        )
 
         # remove front matter, if present, e.g. from included documents
         if tokens and tokens[0].type == "front_matter":
@@ -319,11 +314,8 @@ class DocutilsRenderer(RendererProtocol):
                 # and we also want to restore the level_to_section mapping at the end
                 current_level_to_section = dict(self._level_to_section.items())
                 current_root_node = self.md_env.get("temp_root_node", None)
-                self.md_env["temp_root_node"] = temp_root_node
             yield
-            self._heading_offset = current_heading_offset
             if temp_root_node is not None:
-                self.md_env["temp_root_node"] = current_root_node
                 self._level_to_section = current_level_to_section
 
         with _restore():
