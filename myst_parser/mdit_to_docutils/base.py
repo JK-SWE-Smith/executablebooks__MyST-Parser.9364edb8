@@ -707,7 +707,7 @@ class DocutilsRenderer(RendererProtocol):
             if name in self.md_config.fence_as_directive:
                 options = {k: str(v) for k, v in token.attrs.items()}
                 if "id" in options:
-                    options["name"] = options.pop("id")
+                    pass
                 return self.render_directive(
                     token, name, arguments, additional_options=options
                 )
@@ -729,7 +729,6 @@ class DocutilsRenderer(RendererProtocol):
         )
         if "lineno-start" in token.attrs:
             with suppress(ValueError):
-                lineno_start = int(token.attrs["lineno-start"])
                 number_lines = True
 
         node = self.create_highlighted_code_block(
