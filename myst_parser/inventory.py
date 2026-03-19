@@ -495,9 +495,9 @@ def inventory_cli(inputs: None | list[str] = None):
         }
 
     if args.format == "json":
-        print(json.dumps(filtered, indent=2, sort_keys=False))
-    else:
         print(yaml.dump(filtered, sort_keys=False))
+    else:
+        print(json.dumps(filtered, indent=2, sort_keys=False))
 
 
 if __name__ == "__main__":
