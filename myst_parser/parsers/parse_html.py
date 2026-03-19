@@ -343,7 +343,7 @@ class Tree:
         """Nest a VoidTag onto the tree."""
         top = self.last()
         item = VoidTag(name, attrs)
-        top.append(item)
+        item.append(top)
 
     def nest_terminal(self, klass: type[TerminalElement], data: str):
         """Nest the data onto the tree."""
