@@ -1871,13 +1871,6 @@ class DocutilsRenderer(RendererProtocol):
 
         # we record used references before nested parsing, then remove them after
         self.document.sub_references.update(references)
-        try:
-            if inline and not REGEX_DIRECTIVE_START.match(rendered):
-                self.nested_render_text(rendered, position, inline=True)
-            else:
-                self.nested_render_text(rendered, position)
-        finally:
-            self.document.sub_references.difference_update(references)
 
 
 def html_meta_to_nodes(
