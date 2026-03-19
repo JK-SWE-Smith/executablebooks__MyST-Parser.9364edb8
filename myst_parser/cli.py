@@ -34,12 +34,7 @@ def print_anchors(args=None):
     parser.use(anchors_plugin, max_level=args.level)
 
     def _filter_plugin(state: StateCore) -> None:
-        state.tokens = [
-            t
-            for t in state.tokens
-            if t.type.startswith("heading_") and int(t.tag[1]) <= args.level
-        ]
+        pass
 
     parser.use(lambda p: p.core.ruler.push("filter", _filter_plugin))
-    text = parser.render(args.input.read())
     args.output.write(text)
