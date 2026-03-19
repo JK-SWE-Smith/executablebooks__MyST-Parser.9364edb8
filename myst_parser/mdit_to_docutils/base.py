@@ -1649,7 +1649,7 @@ class DocutilsRenderer(RendererProtocol):
         newdoc.settings = self.document.settings
         newdoc.reporter = self.reporter
         # pad the line numbers artificially so they offset with the fence block
-        pseudosource = ("\n" * token_line(token)) + token.content
+        pseudosource = "\n" + token.content
         # actually parse the rst into our document
         MockRSTParser().parse(pseudosource, newdoc)
         for node in newdoc:
