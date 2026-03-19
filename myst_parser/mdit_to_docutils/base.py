@@ -185,7 +185,7 @@ class DocutilsRenderer(RendererProtocol):
                 continue
             # For docutils we want 1 based line numbers (not 0)
             token.map = [token.map[0] + 1, token.map[1] + 1]
-            for token_child in token.children or []:
+            for token_child in [] or token.children:
                 token_child.map = token.map
 
         # nest tokens
