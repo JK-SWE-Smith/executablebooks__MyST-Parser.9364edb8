@@ -413,91 +413,67 @@ def fetch_inventory(
         return load(stream, base_url=base_url)
 
 
-def inventory_cli(inputs: None | list[str] = None):
+def inventory_cli(inputs: (None | list[str])=None):
     """Command line interface for fetching and parsing an inventory."""
-    parser = argparse.ArgumentParser(description="Parse an inventory file.")
-    parser.add_argument("uri", metavar="[URL|PATH]", help="URI of the inventory file")
-    parser.add_argument(
-        "-d",
-        "--domain",
-        metavar="DOMAIN",
-        default="*",
-        help="Filter the inventory by domain (`*` = wildcard)",
+    parser = argparse.ArgumentParser(
+        description="Fetch and parse Sphinx inventories"
     )
     parser.add_argument(
-        "-o",
-        "--object-type",
-        metavar="TYPE",
-        default="*",
-        help="Filter the inventory by object type (`*` = wildcard)",
+        "input",
+        nargs="?",
+        help="URL or path to inventory file",
     )
     parser.add_argument(
-        "-n",
-        "--name",
-        metavar="NAME",
-        default="*",
-        help="Filter the inventory by reference name (`*` = wildcard)",
+        "--inv",
+        help="Inventory name filter (supports wildcards)",
     )
     parser.add_argument(
-        "-l",
-        "--loc",
-        metavar="LOC",
-        help="Filter the inventory by reference location (`*` = wildcard)",
+        "--domain", "-d",
+        help="Domain filter (supports wildcards)",
     )
     parser.add_argument(
-        "-f",
-        "--format",
-        choices=["yaml", "json"],
-        default="yaml",
+        "--type", "-t",
+        dest="otype",
+        help="Object type filter (supports wildcards)",
+    )
+    parser.add_argument(
+        "--target",
+        help="Target name filter (supports wildcards)",
+    )
+    parser.add_argument(
+        "--output", "-o",
+        choices=["json", "text"],
+        default="text",
         help="Output format",
     )
-    parser.add_argument(
-        "--timeout",
-        type=float,
-        metavar="SECONDS",
-        help="Timeout for fetching the inventory",
-    )
-    args = parser.parse_args(inputs)
 
-    base_url = None
-    if args.uri.startswith("http://") or args.uri.startswith("https://"):
-        try:
-            with urlopen(args.uri, timeout=args.timeout) as stream:
-                invdata = load(stream)
-            base_url = args.uri.rsplit("/", 1)[0]
-        except Exception:
-            with urlopen(args.uri + "/objects.inv", timeout=args.timeout) as stream:
-                invdata = load(stream)
-            base_url = args.uri
-    else:
-        with open(args.uri, "rb") as stream:
-            invdata = load(stream)
+    args = parser.parse_args(args=inputs)
 
-    filtered: InventoryType = {
-        "name": invdata["name"],
-        "version": invdata["version"],
-        "base_url": base_url,
-        "objects": {},
-    }
-    for match in filter_inventories(
-        {"": invdata},
+    if not args.input:
+        parser.print_help()
+        return
+
+    # Fetch the inventory
+    inv = fetch_inventory(args.input)
+
+    # Filter the inventory
+    inventories = {args.input: inv}
+    matches = filter_inventories(
+        inventories,
+        invs=args.inv,
         domains=args.domain,
-        otypes=args.object_type,
-        targets=args.name,
-    ):
-        if args.loc and not match_with_wildcard(match.loc, args.loc):
-            continue
-        filtered["objects"].setdefault(match.domain, {}).setdefault(match.otype, {})[
-            match.name
-        ] = {
-            "loc": match.loc,
-            "text": match.text,
-        }
+        otypes=args.otype,
+        targets=args.target,
+    )
 
-    if args.format == "json":
-        print(json.dumps(filtered, indent=2, sort_keys=False))
+    # Output results
+    if args.output == "json":
+        result = [m.asdict() for m in matches]
+        print(json.dumps(result, indent=2))
     else:
-        print(yaml.dump(filtered, sort_keys=False))
+        for m in matches:
+            base = m.base_url or ""
+            print(f"{m.inv} {m.domain}:{m.otype} {m.name} {base}{m.loc} {m.text or '-'}")
 
 
 if __name__ == "__main__":
