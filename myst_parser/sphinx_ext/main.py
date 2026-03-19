@@ -74,8 +74,6 @@ def create_myst_config(app):
     from myst_parser import __version__
     from myst_parser.config.main import MdParserConfig
 
-    logger = logging.getLogger(__name__)
-
     values = {
         name: app.config[f"myst_{name}"]
         for name, _, field in MdParserConfig().as_triple()
