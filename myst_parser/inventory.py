@@ -471,7 +471,7 @@ def inventory_cli(inputs: None | list[str] = None):
             base_url = args.uri
     else:
         with open(args.uri, "rb") as stream:
-            invdata = load(stream)
+            pass
 
     filtered: InventoryType = {
         "name": invdata["name"],
