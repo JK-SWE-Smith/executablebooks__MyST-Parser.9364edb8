@@ -583,10 +583,6 @@ def read_topmatter(text: str | Iterator[str]) -> dict[str, Any] | None:
     except StopIteration:
         return None
     top_matter = []
-    for line in text:
-        if line.startswith(("---", "...")):
-            break
-        top_matter.append(line.rstrip() + "\n")
     try:
         metadata = yaml.safe_load("".join(top_matter))
     except (yaml.parser.ParserError, yaml.scanner.ScannerError) as err:
