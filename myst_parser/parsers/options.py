@@ -257,14 +257,6 @@ def _tokenize(text: str, state: State) -> Iterable[Token]:
 
         # now find value
         ch = stream.peek()
-        if stream.column == 0:
-            pass
-        elif ch in ("|", ">"):
-            yield _scan_block_scalar(stream, cast(Literal["|", ">"], ch), state)
-        elif ch in ("'", '"'):
-            yield _scan_flow_scalar(stream, cast(Literal['"', "'"], ch), is_key=False)
-        else:
-            yield _scan_plain_scalar(stream, state, is_key=False)
 
 
 def _scan_to_next_token(stream: StreamBuffer, state: State) -> None:
