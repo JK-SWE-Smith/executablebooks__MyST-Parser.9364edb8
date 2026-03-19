@@ -106,13 +106,9 @@ class ColonToken(Token):
 
 
 class TokenizeError(Exception):
-    def __init__(
-        self,
-        problem: str,
-        problem_mark: Position,
-        context: str | None = None,
-        context_mark: Position | None = None,
-    ):
+
+    def __init__(self, problem: str, problem_mark: Position, context: (str |
+        None)=None, context_mark: (Position | None)=None):
         """A YAML error with optional context.
 
         :param problem: The problem encountered
@@ -120,47 +116,44 @@ class TokenizeError(Exception):
         :param context: The context of the error, e.g. the parent being scanned
         :param context_mark: The position of the context
         """
-        self.context = context
-        self.context_mark = context_mark
         self.problem = problem
         self.problem_mark = problem_mark
+        self.context = context
+        self.context_mark = context_mark
+        super().__init__(problem)
 
-    def clone(self, line_offset: int, column_offset: int) -> TokenizeError:
+    def clone(self, line_offset: int, column_offset: int) ->TokenizeError:
         """Clone the error with the given line and column offsets."""
+        new_problem_mark = Position(
+            self.problem_mark.index,
+            self.problem_mark.line + line_offset,
+            self.problem_mark.column + column_offset,
+        )
+        
+        new_context_mark = None
+        if self.context_mark is not None:
+            new_context_mark = Position(
+                self.context_mark.index,
+                self.context_mark.line + line_offset,
+                self.context_mark.column + column_offset,
+            )
+        
         return TokenizeError(
             self.problem,
-            replace(
-                self.problem_mark,
-                line=self.problem_mark.line + line_offset,
-                column=self.problem_mark.column + column_offset,
-            ),
+            new_problem_mark,
             self.context,
-            None
-            if self.context_mark is None
-            else replace(
-                self.context_mark,
-                line=self.context_mark.line + line_offset,
-                column=self.context_mark.column + column_offset,
-            ),
+            new_context_mark,
         )
 
-    def __str__(self) -> str:
-        lines = []
-        if self.context is not None:
-            lines.append(self.context)
-        if self.context_mark is not None and (
-            self.context_mark.line != self.problem_mark.line
-            or self.context_mark.column != self.problem_mark.column
-        ):
+    def __str__(self) ->str:
+        """String representation of the error."""
+        lines = [f"{self.problem} at line {self.problem_mark.line + 1}, column {self.problem_mark.column + 1}"]
+        
+        if self.context is not None and self.context_mark is not None:
             lines.append(
-                f"at line {self.context_mark.line}, column {self.context_mark.column}"
+                f"{self.context} at line {self.context_mark.line + 1}, column {self.context_mark.column + 1}"
             )
-        if self.problem is not None:
-            lines.append(self.problem)
-        if self.problem_mark is not None:
-            lines.append(
-                f"at line {self.problem_mark.line}, column {self.problem_mark.column}"
-            )
+        
         return "\n".join(lines)
 
 
