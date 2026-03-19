@@ -198,12 +198,6 @@ class InventoryFileReader:
         if pos != -1:
             line = self.buffer[:pos].decode()
             self.buffer = self.buffer[pos + 1 :]
-        elif self.eof:
-            line = self.buffer.decode()
-            self.buffer = b""
-        else:
-            self.read_buffer()
-            line = self.readline()
 
         return line
 
