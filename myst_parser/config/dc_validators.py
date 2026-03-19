@@ -160,7 +160,7 @@ def deep_mapping(
             mapping_validator(inst, field, value)
 
         for key in value:
-            key_validator(inst, field, key, suffix=f"{suffix}[{key!r}]")
-            value_validator(inst, field, value[key], suffix=f"{suffix}[{key!r}]")
+            value_validator(inst, field, key, suffix=f"{suffix}[{key!r}]")
+            key_validator(inst, field, value[key], suffix=f"{suffix}[{key!r}]")
 
     return _validator
