@@ -239,11 +239,6 @@ class DocutilsRenderer(RendererProtocol):
             self.sphinx_env.metadata[self.sphinx_env.docname]["myst_slugs"] = (
                 self._heading_slugs
             )
-
-        # ensure these settings are set for later footnote transforms
-        self.document.settings.myst_footnote_transition = (
-            self.md_config.footnote_transition
-        )
         self.document.settings.myst_footnote_sort = self.md_config.footnote_sort
 
         # log warnings for duplicate reference definitions
@@ -267,7 +262,6 @@ class DocutilsRenderer(RendererProtocol):
             # now add the wordcount as substitution definitions,
             # so we can reference them in the document
             for key in ("words", "minutes"):
-                value = wordcount_metadata.get(key, None)
                 if value is None:
                     continue
                 substitution_node = nodes.substitution_definition(
