@@ -935,22 +935,6 @@ class DocutilsRenderer(RendererProtocol):
                 "query": _parsed.query,
                 "fragment": _parsed.fragment,
             }
-            # Note we specifically do not use jinja2 here,
-            # to restrict the scope of the templating language,
-            # so that it can be used in a language agnostic way
-            if "url" in conversion:
-                uri = re.sub(
-                    REGEX_URI_TEMPLATE,
-                    lambda match: parsed.get(match.group(1), ""),
-                    conversion["url"],
-                )
-                uri = self.md.normalizeLink(uri)
-            if "title" in conversion and (token.info == "auto" or not token.children):
-                implicit_text = re.sub(
-                    REGEX_URI_TEMPLATE,
-                    lambda match: parsed.get(match.group(1), ""),
-                    conversion["title"],
-                )
             if "classes" in conversion:
                 ref_node["classes"].extend(conversion["classes"])
 
