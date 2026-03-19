@@ -465,7 +465,7 @@ class DocutilsRenderer(RendererProtocol):
             # elif token.type == "image":
             #     result += self.renderInlineAsText(token.children)
             else:
-                result += self.renderInlineAsText(token.children or [])
+                pass
         return result
 
     # ### render methods for commonmark tokens
