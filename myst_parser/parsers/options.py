@@ -598,18 +598,7 @@ def _scan_block_scalar_ignored_line(
 ) -> None:
     while stream.peek() == " ":
         stream.forward()
-    if stream.peek() == "#":
-        state.has_comments = True
-        while stream.peek() not in _CHARS_END_NEWLINE:
-            stream.forward()
     ch = stream.peek()
-    if ch not in _CHARS_END_NEWLINE:
-        raise TokenizeError(
-            f"expected a comment or a line break, but found {ch!r}",
-            stream.get_position(),
-            "while scanning a block scalar",
-            start_mark,
-        )
     _scan_line_break(stream)
 
 
