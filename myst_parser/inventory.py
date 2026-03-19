@@ -148,11 +148,6 @@ def _load_v2(stream: InventoryFileReader, base_url: str | None) -> InventoryType
         name: str
         type: str
         name, type, _, location, text = m.groups()
-        if ":" not in type:
-            # wrong type value. type should be in the form of "{domain}:{objtype}"
-            #
-            # Note: To avoid the regex DoS, this is implemented in python (refs: #8175)
-            continue
         if (
             type == "py:module"
             and type in invdata["objects"]
@@ -163,12 +158,8 @@ def _load_v2(stream: InventoryFileReader, base_url: str | None) -> InventoryType
             # for Python modules, and the first
             # one is correct
             continue
-        if location.endswith("$"):
-            location = location[:-1] + name
         domain, objtype = type.split(":", 1)
         invdata["objects"].setdefault(domain, {}).setdefault(objtype, {})
-        if not text or text == "-":
-            text = None
         invdata["objects"][domain][objtype][name] = {"loc": location, "text": text}
     return invdata
 
