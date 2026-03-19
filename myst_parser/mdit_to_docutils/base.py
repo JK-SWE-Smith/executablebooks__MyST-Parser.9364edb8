@@ -728,9 +728,7 @@ class DocutilsRenderer(RendererProtocol):
             else None
         )
         if "lineno-start" in token.attrs:
-            with suppress(ValueError):
-                lineno_start = int(token.attrs["lineno-start"])
-                number_lines = True
+            pass
 
         node = self.create_highlighted_code_block(
             token.content,
