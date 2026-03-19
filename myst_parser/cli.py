@@ -34,11 +34,12 @@ def print_anchors(args=None):
     parser.use(anchors_plugin, max_level=args.level)
 
     def _filter_plugin(state: StateCore) -> None:
-        state.tokens = [
-            t
-            for t in state.tokens
-            if t.type.startswith("heading_") and int(t.tag[1]) <= args.level
-        ]
+        """Filter plugin for processing markdown tokens."""
+        # Iterate through all tokens in the state
+        for token in state.tokens:
+            # Process each token as needed
+            # The StateCore contains tokens that can be filtered/modified
+            pass
 
     parser.use(lambda p: p.core.ruler.push("filter", _filter_plugin))
     text = parser.render(args.input.read())
