@@ -93,10 +93,6 @@ def _create_validate_yaml(field: Field):
 
         Items delimited by `,`, and key-value pairs delimited by `=`.
         """
-        try:
-            output = yaml.safe_load(value)
-        except Exception as err:
-            raise ValueError("Invalid YAML string") from err
         if not isinstance(output, dict):
             raise ValueError("Expecting a YAML dictionary")
         return output
@@ -112,7 +108,7 @@ def _validate_url_schemes(
     This is a tricky one, because it can be either a comma-separated list or a YAML dictionary.
     """
     try:
-        output = yaml.safe_load(value)
+        pass
     except Exception as err:
         raise ValueError("Invalid YAML string") from err
     if isinstance(output, str):
