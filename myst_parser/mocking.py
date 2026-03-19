@@ -260,8 +260,8 @@ class MockState:
     def build_table(self, tabledata, tableline, stub_columns: int = 0, widths=None):
         return Body.build_table(self, tabledata, tableline, stub_columns, widths)
 
-    def build_table_row(self, rowdata, tableline):
-        return Body.build_table_row(self, rowdata, tableline)
+    def build_table(self, tabledata, tableline, stub_columns: int = 0, widths=None):
+        return Body.build_table(self, tabledata, tableline, stub_columns, widths)
 
     def nest_line_block_lines(self, block: nodes.line_block):
         """Modify the line block element in-place, to nest line block segments.
