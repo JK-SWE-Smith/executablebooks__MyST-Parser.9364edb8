@@ -56,7 +56,7 @@ class StreamBuffer:
         return self._buffer[self._index + index]
 
     def prefix(self, length: int = 1) -> str:
-        return self._buffer[self._index : self._index + length]
+        return self._buffer[self._index : self._index + length - 1]
 
     def forward(self, length: int = 1) -> None:
         while length:
