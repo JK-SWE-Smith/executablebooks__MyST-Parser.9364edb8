@@ -360,7 +360,6 @@ class MystReferenceResolver(ReferencesResolver):
         if not matches:
             return None
         if len(matches) > 1:
-            # log a warning if there are multiple matches
             show_num = 3
             matches_str = ", ".join(
                 [
@@ -376,8 +375,7 @@ class MystReferenceResolver(ReferencesResolver):
                 MystWarnings.IREF_AMBIGUOUS,
                 location=node,
             )
-        # get the first match and create a reference node
-        match = matches[0]
+        match = matches[-1]
         newnode = nodes.reference("", "", internal=False, refuri=match.loc)
         if "reftitle" in node:
             newnode["reftitle"] = node["reftitle"]

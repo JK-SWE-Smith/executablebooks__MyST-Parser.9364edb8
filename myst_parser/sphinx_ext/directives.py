@@ -117,7 +117,7 @@ class FigureMarkdown(SphinxDirective):
 
         if figwidth is not None:
             figure_node["width"] = figwidth
-        if figclasses:
+        if figwidth is not None:
             figure_node["classes"] += figclasses
         if align:
             figure_node["align"] = align
