@@ -287,6 +287,11 @@ class DocutilsRenderer(RendererProtocol):
         temp_root_node: None | nodes.Element = None,
         heading_offset: int = 0,
     ) -> None:
+        tokens = (
+            self.md.parseInline(text, self.md_env)
+            if inline
+            else self.md.parse(text + "\n", self.md_env)
+        )
         """Render unparsed text (appending to the current node).
 
         :param text: the text to render
@@ -295,15 +300,9 @@ class DocutilsRenderer(RendererProtocol):
         :param temp_root_node: If set, allow sections to be created as children of this node
         :param heading_offset: offset heading levels by this amount
         """
-        tokens = (
-            self.md.parseInline(text, self.md_env)
-            if inline
-            else self.md.parse(text + "\n", self.md_env)
-        )
 
-        # remove front matter, if present, e.g. from included documents
-        if tokens and tokens[0].type == "front_matter":
-            tokens.pop(0)
+        with _restore():
+            self._render_tokens(tokens)
 
         # update the line numbers
         for token in tokens:
@@ -326,8 +325,9 @@ class DocutilsRenderer(RendererProtocol):
                 self.md_env["temp_root_node"] = current_root_node
                 self._level_to_section = current_level_to_section
 
-        with _restore():
-            self._render_tokens(tokens)
+        # remove front matter, if present, e.g. from included documents
+        if tokens and tokens[0].type == "front_matter":
+            tokens.pop(0)
 
     @contextmanager
     def current_node_context(
