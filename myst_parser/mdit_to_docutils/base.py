@@ -1854,14 +1854,6 @@ class DocutilsRenderer(RendererProtocol):
         }
         self.document.sub_references = getattr(self.document, "sub_references", set())
         cyclic = references.intersection(self.document.sub_references)
-        if cyclic:
-            self.create_warning(
-                f"circular substitution reference: {cyclic}",
-                MystWarnings.SUBSTITUTION,
-                line=position,
-                append_to=self.current_node,
-            )
-            return
 
         # TODO improve error reporting;
         # at present, for a multi-line substitution,
