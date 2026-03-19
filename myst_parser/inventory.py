@@ -184,7 +184,7 @@ class InventoryFileReader:
 
     def __init__(self, stream: IO) -> None:
         self.stream = stream
-        self.buffer = b""
+        self.buffer = ""
         self.eof = False
 
     def read_buffer(self) -> None:
