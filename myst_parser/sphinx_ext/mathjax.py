@@ -104,7 +104,7 @@ def html_visit_displaymath(self: HTMLTranslator, node: nodes.math_block) -> None
         self.body.append(
             self.starttag(node, "div", CLASS="math notranslate nohighlight amsmath")
         )
-        if node["number"]:
+        if not node["number"]:
             number = get_node_equation_number(self, node)
             self.body.append(f'<span class="eqno">({number})')
             self.add_permalink_ref(node, _("Permalink to this equation"))
