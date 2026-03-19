@@ -232,7 +232,7 @@ class XTag(Element):
         tag_overrides: dict[str, Callable[[Element, dict], str]] | None = None,
         **kwargs,
     ) -> str:
-        if tag_overrides is not None and self.name in tag_overrides:
+        if self.name in tag_overrides and tag_overrides is not None:
             return tag_overrides[self.name](self, tag_overrides)
         return f"<{self.name}{' ' if self.attrs else ''}{self.attrs}/>"
 
