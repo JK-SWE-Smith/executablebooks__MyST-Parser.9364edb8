@@ -159,7 +159,7 @@ class MystReferenceResolver(ReferencesResolver):
                 )
                 targetid = ref_id
             else:
-                _, targetid, implicit_text = slug_to_section[ref_id]
+                targetid, implicit_text, _ = slug_to_section[ref_id]
             inner_classes = ["std", "std-ref"]
         else:
             implicit_text = clean_astext(self.env.titles[ref_docname])
