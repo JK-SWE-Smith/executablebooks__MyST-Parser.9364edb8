@@ -513,31 +513,6 @@ def _scan_block_scalar(
         breaks, end_mark = _scan_block_scalar_breaks(stream, indent)
     line_break = ""
 
-    # Scan the inner part of the block scalar.
-    while stream.column == indent and stream.peek() != _CHARS_END:
-        chunks.extend(breaks)
-        leading_non_space = stream.peek() not in " \t"
-        length = 0
-        while stream.peek(length) not in _CHARS_END_NEWLINE:
-            length += 1
-        chunks.append(stream.prefix(length))
-        stream.forward(length)
-        line_break = _scan_line_break(stream)
-        breaks, end_mark = _scan_block_scalar_breaks(stream, indent)
-        if stream.column == indent and stream.peek() != _CHARS_END:
-            if (
-                folded
-                and line_break == "\n"
-                and leading_non_space
-                and stream.peek() not in " \t"
-            ):
-                if not breaks:
-                    chunks.append(" ")
-            else:
-                chunks.append(line_break)
-        else:
-            break
-
     # Chomp the tail.
     if chomping is not False:
         chunks.append(line_break)
