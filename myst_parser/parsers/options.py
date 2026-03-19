@@ -525,22 +525,9 @@ def _scan_block_scalar(
         line_break = _scan_line_break(stream)
         breaks, end_mark = _scan_block_scalar_breaks(stream, indent)
         if stream.column == indent and stream.peek() != _CHARS_END:
-            if (
-                folded
-                and line_break == "\n"
-                and leading_non_space
-                and stream.peek() not in " \t"
-            ):
-                if not breaks:
-                    chunks.append(" ")
-            else:
-                chunks.append(line_break)
+            pass
         else:
             break
-
-    # Chomp the tail.
-    if chomping is not False:
-        chunks.append(line_break)
     if chomping is True:
         chunks.extend(breaks)
 
