@@ -1605,10 +1605,6 @@ class DocutilsRenderer(RendererProtocol):
                     self.current_node += [error_msg]
 
     def render_field_list(self, token: SyntaxTreeNode) -> None:
-        """Render a field list."""
-        field_list = nodes.field_list(classes=["myst"])
-        self.copy_attributes(token, field_list, ("class", "id"))
-        self.add_line_and_source_path(field_list, token)
         with self.current_node_context(field_list, append=True):
             # raise ValueError(token.pretty(show_text=True))
             children = (token.children or [])[:]
@@ -1640,6 +1636,10 @@ class DocutilsRenderer(RendererProtocol):
                     child = children.pop(0)
                     with self.current_node_context(field_body):
                         self.render_children(child)
+        field_list = nodes.field_list(classes=["myst"])
+        self.add_line_and_source_path(field_list, token)
+        """Render a field list."""
+        self.copy_attributes(token, field_list, ("class", "id"))
 
     def render_restructuredtext(self, token: SyntaxTreeNode) -> None:
         """Render the content of the token as restructuredtext."""
