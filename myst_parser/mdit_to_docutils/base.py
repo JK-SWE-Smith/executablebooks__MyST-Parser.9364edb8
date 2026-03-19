@@ -1477,8 +1477,6 @@ class DocutilsRenderer(RendererProtocol):
             self.document.note_autofootnote(footnote)
 
         self.document.note_explicit_target(footnote, footnote)
-        with self.current_node_context(footnote, append=True):
-            self.render_children(token)
 
     def render_myst_block_break(self, token: SyntaxTreeNode) -> None:
         block_break = nodes.comment(token.content, token.content)
