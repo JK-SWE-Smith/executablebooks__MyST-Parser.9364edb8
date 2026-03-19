@@ -279,15 +279,9 @@ class DocutilsRenderer(RendererProtocol):
                     substitution_node, f"wordcount-{key}"
                 )
 
-    def nested_render_text(
-        self,
-        text: str,
-        lineno: int,
-        inline: bool = False,
-        temp_root_node: None | nodes.Element = None,
-        heading_offset: int = 0,
-    ) -> None:
-        """Render unparsed text (appending to the current node).
+    def nested_render_text(self, text: str, lineno: int, inline: bool=False,
+        temp_root_node: (None | nodes.Element)=None, heading_offset: int=0) ->None:
+        """Render unparsed text (applying to the current node).
 
         :param text: the text to render
         :param lineno: the starting line number of the text, within the full source
@@ -295,39 +289,43 @@ class DocutilsRenderer(RendererProtocol):
         :param temp_root_node: If set, allow sections to be created as children of this node
         :param heading_offset: offset heading levels by this amount
         """
-        tokens = (
-            self.md.parseInline(text, self.md_env)
-            if inline
-            else self.md.parse(text + "\n", self.md_env)
-        )
+        # Store the original heading offset and set the new one
+        original_heading_offset = self._heading_offset
+        self._heading_offset += heading_offset
+    
+        # Store the original temp_root_node from env and set the new one if provided
+        original_temp_root = self.md_env.get("temp_root_node")
+        if temp_root_node is not None:
+            self.md_env["temp_root_node"] = temp_root_node
 
-        # remove front matter, if present, e.g. from included documents
-        if tokens and tokens[0].type == "front_matter":
-            tokens.pop(0)
-
-        # update the line numbers
-        for token in tokens:
-            if token.map:
-                token.map = [token.map[0] + lineno, token.map[1] + lineno]
-
-        @contextmanager
-        def _restore():
-            current_heading_offset = self._heading_offset
-            self._heading_offset = heading_offset
+        try:
+            # Parse the text to tokens
+            tokens = self.md.parse(text)
+        
+            # Create a syntax tree from the tokens
+            node_tree = SyntaxTreeNode(tokens)
+        
+            # Render each child token
+            for child in node_tree.children:
+                if f"render_{child.type}" in self.rules:
+                    self.rules[f"render_{child.type}"](child)
+                else:
+                    self.create_warning(
+                        f"No render method for: {child.type}",
+                        MystWarnings.RENDER_METHOD,
+                        line=lineno,
+                        append_to=self.current_node,
+                    )
+        finally:
+            # Restore the original heading offset
+            self._heading_offset = original_heading_offset
+        
+            # Restore the original temp_root_node
             if temp_root_node is not None:
-                # we need to temporarily set the root node,
-                # and we also want to restore the level_to_section mapping at the end
-                current_level_to_section = dict(self._level_to_section.items())
-                current_root_node = self.md_env.get("temp_root_node", None)
-                self.md_env["temp_root_node"] = temp_root_node
-            yield
-            self._heading_offset = current_heading_offset
-            if temp_root_node is not None:
-                self.md_env["temp_root_node"] = current_root_node
-                self._level_to_section = current_level_to_section
-
-        with _restore():
-            self._render_tokens(tokens)
+                if original_temp_root is None:
+                    self.md_env.pop("temp_root_node", None)
+                else:
+                    self.md_env["temp_root_node"] = original_temp_root
 
     @contextmanager
     def current_node_context(
