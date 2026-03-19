@@ -37,7 +37,7 @@ class SubstitutionReferenceRole(SphinxRole):
         return [subref_node], []
 
 
-class FigureMarkdown(SphinxDirective):
+class FigureMarkdown():
     """Directive for creating a figure with Markdown compatible syntax.
 
     Example::
@@ -49,89 +49,108 @@ class FigureMarkdown(SphinxDirective):
         :::
 
     """
-
     required_arguments = 0
-    optional_arguments = 1  # image target
+    optional_arguments = 1
     final_argument_whitespace = True
     has_content = True
-
-    option_spec = {
-        "width": figwidth_value,
-        "class": directives.class_option,
-        "align": align,
-        "name": directives.unchanged,
-    }
+    option_spec = {'width': figwidth_value, 'class': directives.
+        class_option, 'align': align, 'name': directives.unchanged}
 
     def run(self) -> list[nodes.Node]:
-        figwidth = self.options.pop("width", None)
-        figclasses = self.options.pop("class", None)
-        align = self.options.pop("align", None)
-
-        if not isinstance(self.state, MockState):
-            return [self.figure_error("Directive is only supported in myst parser")]
-        state = cast(MockState, self.state)
-
-        # ensure html image enabled
-        myst_extensions = copy(state._renderer.md_config.enable_extensions)
-        node = nodes.Element()
-        try:
-            state._renderer.md_config.enable_extensions.add("html_image")
-            state.nested_parse(self.content, self.content_offset, node)
-        finally:
-            state._renderer.md_config.enable_extensions = myst_extensions
-
-        if len(node.children) != 2:
-            return [
-                self.figure_error(
-                    "content should be one image, "
-                    "followed by a single paragraph caption"
-                )
-            ]
-
-        image_node, caption_para = node.children
-        if isinstance(image_node, nodes.paragraph):
-            image_node = image_node[0]
-
-        if not isinstance(image_node, nodes.image):
-            return [
-                self.figure_error(
-                    "content should be one image (not found), "
-                    "followed by single paragraph caption"
-                )
-            ]
-
-        if not isinstance(caption_para, nodes.paragraph):
-            return [
-                self.figure_error(
-                    "content should be one image, "
-                    "followed by single paragraph caption (not found)"
-                )
-            ]
-
-        caption_node = nodes.caption(caption_para.rawsource, "", *caption_para.children)
-        caption_node.source = caption_para.source
-        caption_node.line = caption_para.line
-
-        figure_node = nodes.figure("", image_node, caption_node)
-        self.set_source_info(figure_node)
-
-        if figwidth is not None:
-            figure_node["width"] = figwidth
-        if figclasses:
-            figure_node["classes"] += figclasses
-        if align:
-            figure_node["align"] = align
+        # Get the target if provided
+        target = ''
         if self.arguments:
-            self.options["name"] = self.arguments[0]
-            self.add_name(figure_node)
+            target = self.arguments[0]
+
+        # Parse content - first line should be the image tag, rest is caption
+        if not self.content:
+            return self.figure_error('Figure content is empty')
+
+        # Extract image tag from first line
+        img_tag = self.content[0].strip()
+
+        # Extract caption from remaining content
+        caption_text = '\n'.join(self.content[1:])
+
+        # Create the figure node
+        figure_node = nodes.figure()
+
+        # Handle options
+        if 'align' in self.options:
+            figure_node['align'] = self.options['align']
+
+        if 'width' in self.options:
+            figure_node['width'] = self.options['width']
+
+        # Handle name option for target
+        if 'name' in self.options:
+            target = self.options['name']
+
+        # Add classes from option
+        if 'class' in self.options:
+            figure_node['classes'] = self.options['class']
+
+        # Parse the img tag to extract attributes
+        # We need to parse src, alt, width, and class from the img tag
+        import re
+        img_match = re.match(r'<img\s+(.*?)\s*/?>', img_tag)
+        if not img_match:
+            return self.figure_error('Invalid image tag')
+
+        img_attrs = img_match.group(1)
+
+        # Extract individual attributes
+        src_match = re.search(r'src=["\'](.*?)["\']', img_attrs)
+        alt_match = re.search(r'alt=["\'](.*?)["\']', img_attrs)
+        width_match = re.search(r'width=["\'](.*?)["\']', img_attrs)
+        class_match = re.search(r'class=["\'](.*?)["\']', img_attrs)
+
+        # Create image node
+        image_node = nodes.image()
+        if src_match:
+            image_node['uri'] = src_match.group(1)
+        else:
+            return self.figure_error('Image src attribute is required')
+
+        if alt_match:
+            image_node['alt'] = alt_match.group(1)
+
+        # Width from img tag takes precedence over directive option
+        if width_match:
+            image_node['width'] = width_match.group(1)
+        elif 'width' in self.options:
+            image_node['width'] = self.options['width']
+
+        # Classes from img tag
+        if class_match:
+            img_classes = class_match.group(1).split()
+            if 'class' in self.options:
+                image_node['classes'] = img_classes + self.options['class']
+            else:
+                image_node['classes'] = img_classes
+        elif 'class' in self.options:
+            image_node['classes'] = self.options['class']
+
+        figure_node.append(image_node)
+
+        # Add caption if present
+        if caption_text:
+            caption_node = nodes.caption()
+            # Parse the caption as markdown-like text
+            # Create a paragraph with the caption text
+            caption_paragraph = nodes.paragraph()
+            caption_paragraph.append(nodes.Text(caption_text))
+            caption_node.append(caption_paragraph)
+            figure_node.append(caption_node)
+
+        # Add target/name if provided
+        if target:
+            target_node = nodes.target(ids=[nodes.make_id(target)])
+            target_node['names'].append(nodes.fully_normalize_name(target))
+            return [target_node, figure_node]
 
         return [figure_node]
 
     def figure_error(self, message):
         """A warning for reporting an invalid figure."""
-        error = self.state_machine.reporter.error(
-            message,
-            nodes.literal_block(self.block_text, self.block_text),
-            line=self.lineno,
-        )
-        return error
+        return [self.state_machine.reporter.warning(message, line=self.lineno)]
