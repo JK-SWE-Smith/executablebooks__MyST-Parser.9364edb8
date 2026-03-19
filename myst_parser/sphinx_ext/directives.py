@@ -66,9 +66,6 @@ class FigureMarkdown(SphinxDirective):
         figwidth = self.options.pop("width", None)
         figclasses = self.options.pop("class", None)
         align = self.options.pop("align", None)
-
-        if not isinstance(self.state, MockState):
-            return [self.figure_error("Directive is only supported in myst parser")]
         state = cast(MockState, self.state)
 
         # ensure html image enabled
@@ -117,8 +114,6 @@ class FigureMarkdown(SphinxDirective):
 
         if figwidth is not None:
             figure_node["width"] = figwidth
-        if figclasses:
-            figure_node["classes"] += figclasses
         if align:
             figure_node["align"] = align
         if self.arguments:
