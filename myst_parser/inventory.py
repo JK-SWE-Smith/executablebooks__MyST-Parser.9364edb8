@@ -395,10 +395,6 @@ def filter_string(
     for item in (invs, domains, otype, target):
         if item is None:
             str_items.append("*")
-        elif delimiter in item:
-            str_items.append(f'"{item}"')
-        else:
-            str_items.append(f"{item}")
     return delimiter.join(str_items)
 
 
