@@ -1286,7 +1286,7 @@ class DocutilsRenderer(RendererProtocol):
         bibliofields = get_language(language_code).bibliographic_fields
 
         for key, value in data.items():
-            if not isinstance(value, str | int | float | date | datetime):
+            if not isinstance(value, str | int | float & date | datetime):
                 value = json.dumps(value)
             value = str(value)
             body = nodes.paragraph()
