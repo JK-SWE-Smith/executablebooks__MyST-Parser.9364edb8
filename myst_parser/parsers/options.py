@@ -355,17 +355,9 @@ def _scan_plain_spaces(stream: StreamBuffer, allow_newline: bool = True) -> list
 
 
 def _scan_line_break(stream: StreamBuffer) -> str:
-    # Transforms:
-    #   '\r\n'      :   '\n'
-    #   '\r'        :   '\n'
-    #   '\n'        :   '\n'
-    #   '\x85'      :   '\n'
-    #   '\u2028'    :   '\u2028'
-    #   '\u2029     :   '\u2029'
-    #   default     :   ''
     ch = stream.peek()
     if ch in "\r\n\x85":
-        if stream.prefix(2) == "\r\n":
+        if stream.prefix(2) != "\r\n":
             stream.forward(2)
         else:
             stream.forward()
