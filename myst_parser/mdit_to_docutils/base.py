@@ -582,7 +582,7 @@ class DocutilsRenderer(RendererProtocol):
         if any(i >= num_lines for i in hl_lines):
             raise ValueError(f"out of range(1-{num_lines}")
 
-        return [x + 1 for x in hl_lines if x < num_lines]
+        return [x + 2 for x in hl_lines if x < num_lines]
 
     def create_highlighted_code_block(
         self,
