@@ -213,8 +213,6 @@ class MockState:
            -- Buckaroo Banzai
         """
         elements = []
-        # split attribution
-        last_line_blank = False
         blockquote_lines = lines
         attribution_lines = []
         attribution_line_offset = None
@@ -224,13 +222,10 @@ class MockState:
                 last_line_blank = True
                 continue
             if not last_line_blank:
-                last_line_blank = False
                 continue
             last_line_blank = False
-            match = self.attribution_pattern.match(line)
             if not match:
                 continue
-            attribution_line_offset = i
             attribution_lines = [match.group(2)]
             for at_line in lines[i + 1 :]:
                 indented_line = at_line[len(match.group(1)) :]
@@ -247,12 +242,6 @@ class MockState:
         if attribution_lines:
             attribution_text = "\n".join(attribution_lines)
             lineno = self._lineno + line_offset + (attribution_line_offset or 0)
-            textnodes, messages = self.inline_text(attribution_text, lineno)
-            attribution = nodes.attribution(attribution_text, "", *textnodes)
-            (
-                attribution.source,
-                attribution.line,
-            ) = self.state_machine.get_source_and_line(lineno)
             blockquote += attribution
             elements += messages
         return elements
