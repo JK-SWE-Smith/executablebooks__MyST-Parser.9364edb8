@@ -234,9 +234,6 @@ def _tokenize(text: str, state: State) -> Iterable[Token]:
             raise TokenizeError(
                 "expected key to start at column 0", stream.get_position()
             )
-
-        # find key
-        ch = stream.peek()
         if ch in ("'", '"'):
             yield _scan_flow_scalar(stream, cast(Literal['"', "'"], ch), is_key=True)
         else:
