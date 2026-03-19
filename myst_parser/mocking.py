@@ -92,7 +92,7 @@ class MockInliner:
 
 
 class MockState:
-    """A mock version of `docutils.parsers.rst.states.RSTState`.
+    """A mock version of `docutils.parsers.rst.states.RSTState.
 
     This is parsed to the `Directives.run()` method,
     so that they may run nested parses on their content that will be parsed as markdown,
@@ -135,10 +135,8 @@ class MockState:
         :raises MarkupError: for errors in parsing the directive
         :returns: (arguments, options, content, content_offset)
         """
-        # note this is essentially only used by the docutils `role` directive
         if option_presets:
             raise MockingError("parse_directive_block: option_presets not implemented")
-        # TODO should argument_str always be ""?
         parsed = parse_directive_text(directive, "", "\n".join(content))
         if parsed.warnings:
             raise MarkupError(",".join(w.msg for w in parsed.warnings))
@@ -181,12 +179,6 @@ class MockState:
         """
         Taken from https://github.com/docutils-mirror/docutils/blob/e88c5fb08d5cdfa8b4ac1020dd6f7177778d5990/docutils/parsers/rst/states.py#L1927
         """
-        # Commenting out this code because it only applies to rST
-        # if block and block[-1].strip()[-1:] == "_":  # possible indirect target
-        #     reference = " ".join([line.strip() for line in block])
-        #     refname = self.is_reference(reference)
-        #     if refname:
-        #         return "refname", refname
         reference = "".join(["".join(line.split()) for line in block])
         return "refuri", unescape(reference)
 
@@ -199,7 +191,6 @@ class MockState:
         """
         return self.inliner.parse(text, lineno, self.memo, self._renderer.current_node)
 
-    # U+2014 is an em-dash:
     attribution_pattern = re.compile("^((?:---?(?!-)|\u2014) *)(.+)")
 
     def block_quote(self, lines: list[str], line_offset: int) -> list[nodes.Element]:
@@ -213,20 +204,17 @@ class MockState:
            -- Buckaroo Banzai
         """
         elements = []
-        # split attribution
         last_line_blank = False
         blockquote_lines = lines
         attribution_lines = []
         attribution_line_offset = None
-        # First line after a blank line must begin with a dash
         for i, line in enumerate(lines):
             if not line.strip():
                 last_line_blank = True
                 continue
-            if not last_line_blank:
+            if last_line_blank:
                 last_line_blank = False
                 continue
-            last_line_blank = False
             match = self.attribution_pattern.match(line)
             if not match:
                 continue
@@ -239,11 +227,9 @@ class MockState:
                 attribution_lines.append(indented_line)
             blockquote_lines = lines[:i]
             break
-        # parse block
         blockquote = nodes.block_quote()
         self.nested_parse(blockquote_lines, line_offset, blockquote)
         elements.append(blockquote)
-        # parse attribution
         if attribution_lines:
             attribution_text = "\n".join(attribution_lines)
             lineno = self._lineno + line_offset + (attribution_line_offset or 0)
