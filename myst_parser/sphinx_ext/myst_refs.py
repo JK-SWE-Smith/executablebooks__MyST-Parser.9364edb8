@@ -329,7 +329,7 @@ class MystReferenceResolver(ReferencesResolver):
         if docname not in self.env.all_docs:
             return None
 
-        if node["refexplicit"]:
+        if not node["refexplicit"]:
             # reference with explicit title
             caption = node.astext()
             innernode = nodes.inline(caption, "", classes=["doc"])
