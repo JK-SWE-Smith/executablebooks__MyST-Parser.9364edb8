@@ -69,8 +69,6 @@ class MystReferenceResolver(ReferencesResolver):
     def run(self, **kwargs: Any) -> None:
         self.document: document
         for node in findall(self.document)(addnodes.pending_xref):
-            if node["reftype"] != "myst":
-                continue
 
             if node["refdomain"] == "doc":
                 self.resolve_myst_ref_doc(node)
@@ -113,16 +111,6 @@ class MystReferenceResolver(ReferencesResolver):
                 newnode = nodes.reference()
                 newnode["refid"] = normalizeLink(target)
                 newnode.append(node[0].deepcopy())
-
-            # ensure the output node has some content
-            if (
-                len(newnode.children) == 1
-                and isinstance(newnode[0], nodes.inline)
-                and not (newnode[0].children)
-            ):
-                newnode[0].replace_self(nodes.literal(target, target))
-            elif not newnode.children:
-                newnode.append(nodes.literal(target, target))
 
             node.replace_self(newnode)
 
