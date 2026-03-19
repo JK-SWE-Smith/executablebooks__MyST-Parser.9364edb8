@@ -347,51 +347,49 @@ class MystReferenceResolver(ReferencesResolver):
         contnode: nodes.Element,
         target: str,
         only_domains: list[str] | None,
-    ) -> None | nodes.reference:
+    ) -> nodes.reference | None:
         """Resolve a myst reference to an intersphinx inventory."""
-        matches = [
-            m
-            for m in inventory.filter_sphinx_inventories(
-                InventoryAdapter(self.env).named_inventory,
-                targets=target,
-            )
-            if only_domains is None or m.domain in only_domains
-        ]
-        if not matches:
-            return None
-        if len(matches) > 1:
-            # log a warning if there are multiple matches
-            show_num = 3
-            matches_str = ", ".join(
-                [
-                    inventory.filter_string(m.inv, m.domain, m.otype, m.name)
-                    for m in matches[:show_num]
-                ]
-            )
-            if len(matches) > show_num:
-                matches_str += ", ..."
-            self.log_warning(
-                target,
-                f"Multiple matches found for {target!r}: {matches_str}",
-                MystWarnings.IREF_AMBIGUOUS,
-                location=node,
-            )
-        # get the first match and create a reference node
-        match = matches[0]
-        newnode = nodes.reference("", "", internal=False, refuri=match.loc)
-        if "reftitle" in node:
-            newnode["reftitle"] = node["reftitle"]
-        else:
-            newnode["reftitle"] = f"{match.project} {match.version}".strip()
-        if node.get("refexplicit"):
-            newnode.append(contnode)
-        elif match.text:
-            newnode.append(
-                contnode.__class__(match.text, match.text, classes=["iref", "myst"])
-            )
-        else:
-            newnode.append(
-                nodes.literal(match.name, match.name, classes=["iref", "myst"])
-            )
+        # Import intersphinx functions here to avoid circular imports
+        from sphinx.ext.intersphinx import (
+            load_mappings,
+            missing_reference,
+            normalize_type,
+        )
 
-        return newnode
+        # Get the intersphinx adapter from the environment
+        intersphinx = InventoryAdapter(self.env)
+
+        # If no intersphinx inventories are loaded, return None
+        if not intersphinx.inventory:
+            return None
+
+        # Try to find the target in intersphinx inventories
+        # The inventory is a dict of dicts: {domain: {role: {target: (dispname, uri, anchor)}}}
+        for domain in intersphinx.inventory:
+            # If only_domains is specified, skip domains not in the list
+            if only_domains is not None and domain not in only_domains:
+                continue
+
+            for role in intersphinx.inventory[domain]:
+                target_ normalized = normalize_type(target)
+                if target_normalized in intersphinx.inventory[domain][role]:
+                    # Found the target
+                    dispname, uri, anchor = intersphinx.inventory[domain][role][
+                        target_normalized
+                    ]
+
+                    # Create a reference node
+                    ref_node = nodes.reference()
+                    ref_node["refuri"] = uri
+                    ref_node["refanchor"] = anchor
+                    ref_node["reftitle"] = dispname
+                    ref_node["reftype"] = role
+                    ref_node["refdomain"] = domain
+
+                    # Add the content node
+                    ref_node.append(contnode)
+
+                    return ref_node
+
+        # Target not found in intersphinx inventories
+        return None
