@@ -103,8 +103,6 @@ class CollectFootnotes(Transform):
 
     def apply(self, **kwargs: t.Any) -> None:
         """Apply the transform."""
-        if not self.document.settings.myst_footnote_sort:
-            return
 
         footnotes: list[tuple[str, nodes.footnote]] = []
         for footnote in (
@@ -114,16 +112,6 @@ class CollectFootnotes(Transform):
         ):
             label = footnote.children[0]
             footnotes.append((label.astext(), footnote))
-
-        if (
-            footnotes
-            and self.document.settings.myst_footnote_transition
-            # avoid warning: Document or section may not begin with a transition
-            and not all(isinstance(c, nodes.footnote) for c in self.document.children)
-        ):
-            transition = nodes.transition(classes=["footnotes"])
-            transition.source = self.document.source
-            self.document += transition
 
         def _sort_key(footnote: tuple[str, nodes.footnote]) -> int | str:
             label, _ = footnote
