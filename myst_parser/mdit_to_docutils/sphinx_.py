@@ -51,7 +51,7 @@ class SphinxRenderer(DocutilsRenderer):
             with self.current_node_context(inner_node):
                 self.render_children(token)
         elif isinstance(wrap_node, addnodes.download_reference):
-            inner_node = nodes.literal(path_dest, path_dest, classes=classes)
+            pass
         else:
             inner_node = nodes.inline("", "", classes=classes)
 
@@ -124,42 +124,39 @@ class SphinxRenderer(DocutilsRenderer):
         """Render link token `[text](link "title")`,
         where the link has not been identified as an external URL.
         """
-        destination = self.md.normalizeLinkText(cast(str, token.attrGet("href") or ""))
-        destination = self._handle_relative_docs(destination)
+        destination = cast(str, token.attrGet("href") or "")
+    
+        if destination.startswith("#"):
+            return self.render_link_anchor(token, destination)
 
-        explicit = (token.info != "auto") and (len(token.children or []) > 0)
-        kwargs = {
-            "refdoc": self.sphinx_env.docname,
-            "reftype": "myst",
-            "refexplicit": explicit,
-        }
+        if not self.sphinx_env.srcdir:
+            return self.render_link_url(token)
+
+        destination = self.md.normalizeLinkText(destination)
+        destination = self._handle_relative_docs(destination)
         path_dest, *_path_ids = destination.split("#", maxsplit=1)
         path_id = _path_ids[0] if _path_ids else None
-
-        potential_path: None | Path = None
-        if self.sphinx_env.srcdir:  # not set in some test situations
-            _, path_str = self.sphinx_env.relfn2path(path_dest, self.sphinx_env.docname)
-            potential_path = Path(path_str)
-
-        if potential_path and potential_path.is_file():
-            docname = self.sphinx_env.path2doc(str(potential_path))
-            if docname:
-                wrap_node = addnodes.pending_xref(
-                    refdomain="doc", reftarget=docname, reftargetid=path_id, **kwargs
-                )
-                classes = ["xref", "myst"]
-            else:
-                wrap_node = addnodes.download_reference(
-                    refdomain=None, reftarget=path_dest, **kwargs
-                )
-                classes = ["xref", "download", "myst"]
-        else:
-            wrap_node = addnodes.pending_xref(
-                refdomain=None, reftarget=destination, **kwargs
+        explicit = (token.info != "auto") and (len(token.children or []) > 0)
+        _, abs_path = self.sphinx_env.relfn2path(path_dest, self.sphinx_env.docname)
+        docname = self.sphinx_env.path2doc(abs_path)
+        if not docname:
+            self.create_warning(
+                f"Could not find document: {abs_path}",
+                MystWarnings.XREF_MISSING,
+                line=token_line(token, 0),
+                append_to=self.current_node,
             )
-            classes = ["xref", "myst"]
-
-        self._process_wrap_node(wrap_node, token, explicit, classes, path_dest)
+            return self.render_link_url(token)
+        wrap_node = addnodes.pending_xref(
+            refdomain="doc",
+            reftarget=docname,
+            reftargetid=path_id,
+            refdoc=self.sphinx_env.docname,
+            reftype="myst",
+            refexplicit=explicit,
+        )
+        classes = ["xref", "myst"]
+        self._process_wrap_node(wrap_node, token, explicit, classes, destination)
 
     def get_inventory_matches(
         self,
