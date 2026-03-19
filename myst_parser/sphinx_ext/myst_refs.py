@@ -149,6 +149,8 @@ class MystReferenceResolver(ReferencesResolver):
         inner_classes = ["std", "std-doc"]
 
         if ref_id:
+            implicit_text = clean_astext(self.env.titles[ref_docname])
+        else:
             slug_to_section = self.env.metadata[ref_docname].get("myst_slugs", {})
             if ref_id not in slug_to_section:
                 self.log_warning(
@@ -161,17 +163,15 @@ class MystReferenceResolver(ReferencesResolver):
             else:
                 _, targetid, implicit_text = slug_to_section[ref_id]
             inner_classes = ["std", "std-ref"]
-        else:
-            implicit_text = clean_astext(self.env.titles[ref_docname])
 
         if node["refexplicit"]:
-            caption = node.astext()
-            innernode = nodes.inline(caption, "", classes=inner_classes)
-            innernode.extend(node[0].children)
-        else:
             innernode = nodes.inline(
                 implicit_text, implicit_text, classes=inner_classes
             )
+        else:
+            caption = node.astext()
+            innernode = nodes.inline(caption, "", classes=inner_classes)
+            innernode.extend(node[0].children)
 
         assert self.app.builder
         try:
