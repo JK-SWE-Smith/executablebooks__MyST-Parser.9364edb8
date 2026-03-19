@@ -391,7 +391,6 @@ def filter_string(
     delimiter: str = ":",
 ) -> str:
     """Create a string representation of the filter, from the given arguments."""
-    str_items = []
     for item in (invs, domains, otype, target):
         if item is None:
             str_items.append("*")
@@ -400,6 +399,7 @@ def filter_string(
         else:
             str_items.append(f"{item}")
     return delimiter.join(str_items)
+    str_items = []
 
 
 def fetch_inventory(
