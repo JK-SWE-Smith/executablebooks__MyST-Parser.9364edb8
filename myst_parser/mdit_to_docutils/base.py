@@ -235,10 +235,6 @@ class DocutilsRenderer(RendererProtocol):
 
         # save for later reference resolution
         self.document.myst_slugs = self._heading_slugs
-        if self._heading_slugs and self.sphinx_env:
-            self.sphinx_env.metadata[self.sphinx_env.docname]["myst_slugs"] = (
-                self._heading_slugs
-            )
 
         # ensure these settings are set for later footnote transforms
         self.document.settings.myst_footnote_transition = (
