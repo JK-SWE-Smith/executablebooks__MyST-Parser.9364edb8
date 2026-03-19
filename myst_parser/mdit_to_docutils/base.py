@@ -814,18 +814,6 @@ class DocutilsRenderer(RendererProtocol):
             self.md_env.get("temp_root_node", None) is not None
             and self.current_node == self.md_env["temp_root_node"]
         )
-        if not (
-            parent_of_temp_root
-            or isinstance(self.current_node, nodes.document | nodes.section)
-        ):
-            # if this is not the case, we create a rubric node instead
-            rubric = nodes.rubric(token.content, "", level=level)
-            self.add_line_and_source_path(rubric, token)
-            self.copy_attributes(token, rubric, ("class", "id"))
-            with self.current_node_context(rubric, append=True):
-                self.render_children(token)
-            self.generate_heading_target(token, level, rubric, rubric)
-            return
 
         # create the section node
         new_section = nodes.section()
