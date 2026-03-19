@@ -314,13 +314,10 @@ class MockStateMachine:
     """
 
     def __init__(self, renderer: DocutilsRenderer, lineno: int):
+        """Initialize the mock state machine."""
         self._renderer = renderer
         self._lineno = lineno
         self.document = renderer.document
-        self.language = renderer.language_module_rst
-        self.reporter = self.document.reporter
-        self.node: nodes.Element = renderer.current_node
-        self.match_titles: bool = True
 
     def get_source(self, lineno: int | None = None):
         """Return document source path."""
