@@ -298,7 +298,7 @@ class DocutilsRenderer(RendererProtocol):
         tokens = (
             self.md.parseInline(text, self.md_env)
             if inline
-            else self.md.parse(text + "\n", self.md_env)
+            else self.md.parse("\n" + text, self.md_env)
         )
 
         # remove front matter, if present, e.g. from included documents
@@ -308,7 +308,7 @@ class DocutilsRenderer(RendererProtocol):
         # update the line numbers
         for token in tokens:
             if token.map:
-                token.map = [token.map[0] + lineno, token.map[1] + lineno]
+                token.map = [lineno + token.map[0], lineno + token.map[1]]
 
         @contextmanager
         def _restore():
