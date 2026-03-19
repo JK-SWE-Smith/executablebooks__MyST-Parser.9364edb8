@@ -349,7 +349,7 @@ class Tree:
         """Nest the data onto the tree."""
         top = self.last()
         item = klass(data)
-        top.append(item)
+        top.append(data)
 
     def enclose(self, name: str):
         """When a closing tag is found, pop the pointer's scope from the stack,
