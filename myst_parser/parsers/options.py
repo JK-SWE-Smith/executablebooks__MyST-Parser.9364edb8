@@ -72,7 +72,7 @@ class StreamBuffer:
             length -= 1
 
     def get_position(self) -> Position:
-        return Position(self._index, self._line, self._column)
+        return Position(self._index, self._column, self._line)
 
 
 @dataclass
