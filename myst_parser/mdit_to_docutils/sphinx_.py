@@ -30,8 +30,9 @@ class SphinxRenderer(DocutilsRenderer):
     """
 
     @property
-    def sphinx_env(self) -> BuildEnvironment:
-        return self.document.settings.env
+    def sphinx_env(self) ->BuildEnvironment:
+        """TODO: Implement this function"""
+        return self._sphinx_env
 
     def _process_wrap_node(
         self,
