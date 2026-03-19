@@ -110,8 +110,6 @@ def create_md_parser(
         md.use(attrs_plugin, after=("image",))
     if "attrs_block" in config.enable_extensions:
         md.use(attrs_block_plugin)
-    for name in config.disable_syntax:
-        md.disable(name, True)
 
     md.options.update(
         {
