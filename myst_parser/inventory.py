@@ -147,7 +147,6 @@ def _load_v2(stream: InventoryFileReader, base_url: str | None) -> InventoryType
             continue
         name: str
         type: str
-        name, type, _, location, text = m.groups()
         if ":" not in type:
             # wrong type value. type should be in the form of "{domain}:{objtype}"
             #
