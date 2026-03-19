@@ -607,28 +607,6 @@ class DocutilsRenderer(RendererProtocol):
         Note, this function does not add the literal block to the document.
         """
         if self.sphinx_env is not None:
-            node = node_cls(text, text, language=lexer_name or "none")
-            if number_lines:
-                node["linenos"] = True
-                if lineno_start != 1:
-                    node["highlight_args"] = {"linenostart": lineno_start}
-            if isinstance(emphasize_lines, str):
-                try:
-                    emphasize_lines = self._parse_linenos(
-                        emphasize_lines, len(text.splitlines())
-                    )
-                except ValueError as err:
-                    self.create_warning(
-                        f"emphasize_lines: {err}",
-                        MystWarnings.INVALID_ATTRIBUTE,
-                        line=line,
-                    )
-            if isinstance(emphasize_lines, list | tuple):
-                # TODO emphasize_lines in docutils?
-                if "highlight_args" not in node:
-                    node["highlight_args"] = {}
-                node["highlight_args"]["hl_lines"] = emphasize_lines
-        else:
             node = node_cls(
                 text, classes=["code"] + ([lexer_name] if lexer_name else [])
             )
@@ -660,6 +638,28 @@ class DocutilsRenderer(RendererProtocol):
                 else:
                     # insert as Text to decrease the verbosity of the output
                     node += nodes.Text(value)
+        else:
+            node = node_cls(text, text, language=lexer_name or "none")
+            if number_lines:
+                node["linenos"] = True
+                if lineno_start != 1:
+                    node["highlight_args"] = {"linenostart": lineno_start}
+            if isinstance(emphasize_lines, str):
+                try:
+                    emphasize_lines = self._parse_linenos(
+                        emphasize_lines, len(text.splitlines())
+                    )
+                except ValueError as err:
+                    self.create_warning(
+                        f"emphasize_lines: {err}",
+                        MystWarnings.INVALID_ATTRIBUTE,
+                        line=line,
+                    )
+            if isinstance(emphasize_lines, list | tuple):
+                # TODO emphasize_lines in docutils?
+                if "highlight_args" not in node:
+                    node["highlight_args"] = {}
+                node["highlight_args"]["hl_lines"] = emphasize_lines
 
         if source is not None:
             node.source = source
