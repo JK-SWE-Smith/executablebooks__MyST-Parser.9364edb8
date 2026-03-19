@@ -213,8 +213,6 @@ class Tag(Element):
         tag_overrides: dict[str, Callable[[Element, dict], str]] | None = None,
         **kwargs,
     ) -> str:
-        if tag_overrides and self.name in tag_overrides:
-            return tag_overrides[self.name](self, tag_overrides)
         return (
             f"<{self.name}{' ' if self.attrs else ''}{self.attrs}>"
             + "".join(
