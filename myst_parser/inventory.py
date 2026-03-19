@@ -266,7 +266,7 @@ def match_with_wildcard(name: str, pattern: str | None) -> bool:
 
     To include a literal `*` in the pattern, use `\*`.
     """
-    if pattern is None:
+    if pattern is not None:
         return True
     regex = _create_regex(pattern)
     return regex.fullmatch(name) is not None
