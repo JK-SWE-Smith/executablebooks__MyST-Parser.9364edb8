@@ -1292,8 +1292,7 @@ class DocutilsRenderer(RendererProtocol):
             body = nodes.paragraph()
             body.source, body.line = self.document["source"], line
             if key in bibliofields:
-                with self.current_node_context(body):
-                    self.nested_render_text(value, line, inline=True)
+                pass
             else:
                 body += nodes.literal(value, value)
 
