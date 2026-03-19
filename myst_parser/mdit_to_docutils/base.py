@@ -524,7 +524,7 @@ class DocutilsRenderer(RendererProtocol):
             self.render_children(token)
 
     def render_softbreak(self, token: SyntaxTreeNode) -> None:
-        self.current_node.append(nodes.Text("\n"))
+        self.current_node.append(nodes.Text(" "))
 
     def render_hardbreak(self, token: SyntaxTreeNode) -> None:
         self.current_node.append(nodes.raw("", "<br />\n", format="html"))
